@@ -739,3 +739,30 @@ img.cur{display:inline-block;width:14px;height:14px;object-fit:contain;vertical-
 .a2{max-height:calc(100vh - 24px);overflow:auto}
 .qa .a2-open{margin-top:10px}
 @media (prefers-reduced-motion:reduce){.a2-wrap .a2,.a2-wrap .a2-scrim{transition:none}}
+/* 図鑑の種類アイコン（ゲーム内と同じ形） */
+.sgi{display:inline-block;flex:none;width:18px;height:18px;margin-right:6px;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.ic-cre{-webkit-mask-image:url(../img/ui/cat-cre.webp);mask-image:url(../img/ui/cat-cre.webp)}
+.ic-plant{-webkit-mask-image:url(../img/ui/cat-plant.webp);mask-image:url(../img/ui/cat-plant.webp)}
+.ic-dish{-webkit-mask-image:url(../img/ui/cat-dish.webp);mask-image:url(../img/ui/cat-dish.webp)}
+.ic-furn{-webkit-mask-image:url(../img/ui/cat-furn.webp);mask-image:url(../img/ui/cat-furn.webp)}
+.tile.tci::before{display:none}
+.tile .tic{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#3b302b;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.tile .tic .sgi{width:20px;height:20px;margin:0;background:#fff6e2}
+/* ルミートレイルの種類アイコン */
+.tri{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-right:5px;vertical-align:-3px}
+.tri .sgi{width:18px;height:18px;margin:0}
+.tri.bub{width:24px;height:24px;border-radius:50%;background:#79aaa2;margin-right:6px;vertical-align:-7px}
+.tri.bub .sgi{width:16px;height:16px;background:#fff6e2}
+.subcats button .tri{margin-right:4px}
+/* Q&Aの種類 */
+.qa .qk{display:table;margin:0 0 4px;padding:1px 9px;font-size:12px;font-weight:700;border-radius:999px;background:var(--acc2);color:var(--acc2-ink)}
+.subcats .fqn{margin-left:5px;font-size:12px;opacity:.7}
+/* パックの中身（えらべるもの） */
+.picks{margin:10px 0 0;padding:10px 12px;background:var(--paper2);border-radius:14px}
+.picks .pk-h{margin:0 0 6px;font-size:14px;font-weight:700}
+.picks ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.picks li{display:flex;align-items:center;gap:10px}
+.picks img{width:48px;height:48px;flex:none;object-fit:contain}
+.picks li span{display:flex;flex-direction:column;line-height:1.35}
+.picks li b{font-size:14px}.picks li small{font-size:12px;color:var(--ink2)}
+.picks .note{margin:6px 0 0}
