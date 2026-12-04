@@ -72,7 +72,7 @@
   };
   const helpKey=()=>{let k=location.hash.replace(/^#\/?/,'')||'home';if(typeof SEG!=='undefined'&&SEG[k])k=k+'/'+SEG[k][0][0];return k;};
   const helpSeen=()=>{const v=ls.get('help',[]);return Array.isArray(v)?v:[];};
-  const helpBtn=()=>{const k=helpKey();return HELP[k]?`<button type="button" class="ph-help${helpSeen().includes(k)?'':' new'}" data-help="${k}" aria-haspopup="dialog"><span class="q" aria-hidden="true">?</span>このページの見かた</button>`:'';};
+  const helpBtn=()=>{const k=helpKey();return HELP[k]?`<button type="button" class="ph-help${helpSeen().includes(k)?'':' new'}" data-help="${k}" aria-haspopup="dialog"><span class="hq" aria-hidden="true">?</span>このページの見かた</button>`:'';};
   const helpBody=k=>`<p class="d-no">このページの見かた</p><h2 class="d-name">${esc(document.querySelector('.ph-ja')?.textContent||'')}</h2>${HELP[k].map(([h,t])=>`<h3 class="d-h">${h}</h3><p class="help-t">${t}</p>`).join('')}`;
   document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;const k=b.dataset.help;if(!HELP[k])return;const v=helpSeen();if(!v.includes(k)){v.push(k);ls.set('help',v);}b.classList.remove('new');openDetail(()=>helpBody(k),'このページの見かた');});
   const head=(en,ja,sub)=>`<section class="ph" data-sec="${(location.hash.split('/')[1]||'home').replace(/[^a-z]/g,'')}"><div class="wrap"><p class="ph-en">${en}</p><h1 class="ph-ja">${ja}</h1>${sub?`<p class="ph-sub">${sub}</p>`:''}${helpBtn()}</div></section>`;
@@ -84,6 +84,7 @@
   const fchip=c=>`<button type="button" class="fchip" data-f="${c[0]}" data-v="${c[1]||''}" aria-pressed="false">${c[2]}</button>`;
   const FSVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
   const isGrouped=chips=>!!(chips&&chips.length&&Array.isArray(chips[0][1]));
+  const kana=t=>t.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).toLowerCase();
   function searchBar(ph,chips){const G=isGrouped(chips);return `<div class="toolbar"><div class="wrap"><div class="sbar"><label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sr">検索</span><input class="q" type="search" placeholder="${ph}" autocomplete="off"></label>${G?`<button type="button" class="fbtn" aria-haspopup="dialog">${FSVG}<span>絞り込み</span><b class="fbadge" hidden></b></button>`:''}</div>${!G&&chips&&chips.length?`<div class="fchips">${chips.map(fchip).join('')}</div>`:''}${G?'<div class="factive" hidden></div>':''}<div class="listhead"><span class="rc"><b>0</b> 件</span><span class="sortSlot"></span></div></div></div>`;}
 
   function listView(el,o){
@@ -95,7 +96,7 @@
     const L=el.querySelector('.list'), M=el.querySelector('.more-wrap');
     if(o.sorts){el.querySelector('.sortSlot').innerHTML=`<label class="sortbox">並び替え <select>${o.sorts.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('')}</select></label>`;el.querySelector('.sortbox select').onchange=e=>{st.sort=e.target.value;st.n=60;draw();};}
     function draw(){
-      let xs=o.items.filter(x=>(!st.cat||st.cat==='all'||o.catOf(x)===st.cat)&&(!st.q||o.text(x).includes(st.q))&&o.pass(x,st.f));
+      let xs=o.items.filter(x=>(!st.cat||st.cat==='all'||o.catOf(x)===st.cat)&&(!st.q||kana(o.text(x)).includes(st.q))&&o.pass(x,st.f));
       if(o.sorter)xs=[...xs].sort(o.sorter[st.sort]);
       el.querySelector('.rc b').textContent=st.cnt=xs.length;sync();
       L.innerHTML=xs.length?xs.slice(0,st.n).map(o.card).join(''):`<li class="empty">条件に合うものがありません</li>`;
@@ -103,7 +104,7 @@
       reveal(L);
     }
     M.onclick=e=>{if(e.target.closest('.more')){st.n+=60;draw();}};
-    el.querySelector('.q').oninput=e=>{st.q=e.target.value.trim();st.n=60;draw();};
+    el.querySelector('input.q').oninput=e=>{st.q=kana(e.target.value.trim());st.n=60;draw();};
     /* 絞り込み：チップ・シート・選択中の条件の表示をそろえる */
     const sheetOpen=()=>$('#detailBody').dataset.filter==='1';
     function sync(){

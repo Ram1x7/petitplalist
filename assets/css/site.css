@@ -709,7 +709,7 @@ img.cur{display:inline-block;width:14px;height:14px;object-fit:contain;vertical-
 .step.on,.card.tr.got .step.on{background:color-mix(in srgb,var(--gold-fill) 24%,var(--paper2));border-color:var(--gold-fill);color:var(--ink)}
 .trw{gap:0 3px;font-size:10.5px;letter-spacing:-.02em}.trw>span{gap:1px}.trw img.cur,.trw img[src*=luka]{width:12px;height:12px}
 .ph-help{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 14px 6px 7px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--on-sky,var(--ink)) 45%,transparent);background:color-mix(in srgb,var(--on-sky,var(--ink)) 10%,transparent);color:var(--on-sky,var(--ink));font-size:13px;font-weight:700;line-height:1.2}
-.ph-help .q{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--star,var(--acc));color:#2a2a3a;font-family:var(--f-num);font-size:13px;font-weight:900}
+.ph-help .hq{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--star,var(--acc));color:#2a2a3a;font-family:var(--f-num);font-size:13px;font-weight:900}
 .ph-help.new::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff7a59;box-shadow:0 0 0 2px var(--sky,#2a5bc4)}
 .help-t{margin:0 0 6px;font-size:14px;line-height:1.85}
 .qa-form{position:relative;display:block;margin-bottom:14px;padding-right:44px;text-decoration:none;color:inherit;border:1.5px solid var(--acc)}
