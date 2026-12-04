@@ -593,6 +593,7 @@ body{background:var(--bg) var(--stardots);font-weight:500;padding-bottom:calc(92
 .breed{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .breed li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;border-radius:14px;background:var(--paper);border:1.5px solid var(--card-b);font-size:14px;font-weight:700}
 .breed i{font-style:normal;color:var(--ink2)}.breed b{color:var(--acc)}
+.breed span,.breed b{display:inline-flex;align-items:center;gap:4px}.breed img{width:28px;height:28px;flex:none;object-fit:contain}
 .meta .hp{font-size:12px;font-weight:700;color:var(--acc2)}
 #page{min-height:100vh;min-height:100svh}
 .list>.card{content-visibility:auto;contain-intrinsic-size:auto 104px}

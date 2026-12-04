@@ -1,5 +1,9 @@
 /* ぷちぷら図鑑 */
 (function(){
+  /* サイトのいちばん上の場所（例：/petitplalist/）。ページのURLや画像の場所は、ここをもとに作る */
+  const ROOT=new URL('../../',document.currentScript.src).pathname, AS=ROOT+'assets/';
+  const fixA=o=>{if(Array.isArray(o)){o.forEach((v,i)=>{if(typeof v==='string'){if(v.startsWith('assets/'))o[i]=ROOT+v;}else if(v&&typeof v==='object')fixA(v);});}else if(o&&typeof o==='object'){for(const k in o){const v=o[k];if(typeof v==='string'){if(v.startsWith('assets/'))o[k]=ROOT+v;}else if(v&&typeof v==='object')fixA(v);}}};
+  fixA(window.DEX);fixA(window.DEX_CRAFT);
   const D=window.DEX; // {cre,dish,plants,neighbors,motions,trail,trailCats,codes,events,gacha,img}
   const CRE=D.cre, DISH=D.dish, PL=D.plants, NB=D.neighbors, MO=D.motions, TR=D.trail, TC=D.trailCats, IMG=D.img;
   const KEY='petitpla-';
@@ -52,10 +56,10 @@
   const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
   const T_IC={'昼':'sun','夜':'moon','終日':'allday'},S_IC={'春':'sakura','夏':'summer','秋':'autumn','冬':'snowflake','通年':'allyear'},W_IC={'雨':'rain','雪':'snow','指定なし':'cloudsun'};
   /* 天気のアイコン（雨はまだ分からないので、前の絵のまま） */
-  const WXI={'晴れ':'sun','指定なし':'sun','雪':'snow'},wxImg=w=>`<img class="ic wxi" src="assets/img/ui/wx-${WXI[w]}.webp" alt="" width="20" height="20">`;
+  const WXI={'晴れ':'sun','指定なし':'sun','雪':'snow'},wxImg=w=>`<img class="ic wxi" src="${AS}img/ui/wx-${WXI[w]}.webp" alt="" width="20" height="20">`;
   const tIc=t=>ic(T_IC[t]||'allday')+t, sIc=a=>a.map(x=>ic(S_IC[x]||'allyear')).join('')+a.join('・'), wIc=w=>(WXI[w]?wxImg(w):ic(W_IC[w]||'cloudsun'))+w;
   const GLYPH={c:'check',cmax:'star',p:'check',d:'check',n:'check',m:'check',code:'check',f:'check'};
-  const RANKI='<img class="rank" src="assets/img/ui/rank.webp" alt="" width="16" height="16">',rank=(n=1)=>RANKI.repeat(n);
+  const RANKI='<img class="rank" src="'+AS+'img/ui/rank.webp" alt="" width="16" height="16">',rank=(n=1)=>RANKI.repeat(n);
   const rec=(kind,id,on,label,cls='')=>`<button type="button" class="rec rec-${kind} ${cls}${on?' on':''}" data-rec="${kind}:${id}" aria-pressed="${on}"${kind==='cmax'?' aria-label="大きさMAX"':''}><span class="mk" aria-hidden="true">${kind==='cmax'?RANKI:ic(GLYPH[kind])}</span><small>${label}</small></button>`;
 
   /* ページの見かた */
@@ -76,12 +80,15 @@
     'info/codes':[['このページで分かること','今使えるギフトコードと、もらえるものが分かります。'],['使い方','「コピー」をおして、ゲームの中で入力します。受け取ったら「受取済み」をおすと、そのコードは「受取済み」のところへ移ります。まちがえておしたときは、もう一度おすともどります。'],['知っておくとよいこと','コードは「有効なコード」と「期限切れ」に分けています。期限が近いコードは、残りの時間の色が変わります。期限がまだ分からないコードは「期限はしらべ中」と出ます。']],
     'record':[['このページで分かること','生き物・植物・料理などを、それぞれどれだけ集めたかが見られます。'],['使い方','記録をファイルにして残したり、そのファイルから記録をもどしたりできます。'],['知っておくとよいこと','記録は、このブラウザの中だけに残ります。ブラウザのデータを消すと記録も消えるので、ときどきバックアップをとっておくと安心です。']]
   };
-  const helpKey=()=>{let k=location.hash.replace(/^#\/?/,'')||'home';if(typeof SEG!=='undefined'&&SEG[k])k=k+'/'+SEG[k][0][0];return k;};
+  /* 今のページの名前（例：info/codes）。前の「#/info/codes」の形で開いたときは、新しいURLに直す */
+  const curKey=()=>{let p=decodeURI(location.pathname);p=p.startsWith(ROOT)?p.slice(ROOT.length):'';p=p.replace(/index\.html$/,'').replace(/^\/+|\/+$/g,'');return p||'home';};
+  const U=k=>{k=String(k||'').replace(/^\/+|\/+$/g,'');if(!k||k==='home')return ROOT;if(typeof SEG!=='undefined'&&SEG[k])k=k+'/'+SEG[k][0][0];return ROOT+k+'/';};
+  const helpKey=()=>{let k=curKey();if(typeof SEG!=='undefined'&&SEG[k])k=k+'/'+SEG[k][0][0];return k;};
   const helpSeen=()=>{const v=ls.get('help',[]);return Array.isArray(v)?v:[];};
   const helpBtn=()=>{const k=helpKey();return HELP[k]?`<button type="button" class="ph-help${helpSeen().includes(k)?'':' new'}" data-help="${k}" aria-haspopup="dialog"><span class="hq" aria-hidden="true">?</span>このページの見かた</button>`:'';};
   const helpBody=k=>`<p class="d-no">このページの見かた</p><h2 class="d-name">${esc(document.querySelector('.ph-ja')?.textContent||'')}</h2>${HELP[k].map(([h,t])=>`<h3 class="d-h">${h}</h3><p class="help-t">${t}</p>`).join('')}`;
   document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;const k=b.dataset.help;if(!HELP[k])return;const v=helpSeen();if(!v.includes(k)){v.push(k);ls.set('help',v);}b.classList.remove('new');openDetail(()=>helpBody(k),'このページの見かた');});
-  const head=(en,ja,sub)=>`<section class="ph" data-sec="${(location.hash.split('/')[1]||'home').replace(/[^a-z]/g,'')}"><div class="wrap"><p class="ph-en">${en}</p><h1 class="ph-ja">${ja}</h1>${sub?`<p class="ph-sub">${sub}</p>`:''}${helpBtn()}</div></section>`;
+  const head=(en,ja,sub)=>`<section class="ph" data-sec="${curKey().split('/')[0].replace(/[^a-z]/g,'')}"><div class="wrap"><p class="ph-en">${en}</p><h1 class="ph-ja">${ja}</h1>${sub?`<p class="ph-sub">${sub}</p>`:''}${helpBtn()}</div></section>`;
   const SEGI={creatures:'cre',plants:'plant',dishes:'dish',furniture:'furn',materials:'other'};
 const catIc=k=>SEGI[k]?`<i class="sgi ic-${SEGI[k]}" aria-hidden="true"></i>`:'';
 const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切り替え">${items.map(([k,l])=>`<a href="#/${base}/${k}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${catIc(k)}${l}</a>`).join('')}</nav></div>`;
@@ -239,7 +246,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const tmpTag='<span class="tmp-tag">仮</span>';
   const fmtH=h=>h>=24&&h%24===0?`${h/24}日`:`${h}時間`;
   const pImg=x=>{const m=IMG.plant[x.id];if(!m)return null;return m.base||(m.colors[0]&&m.colors[0].src)||null;};
-  const NOIMG='assets/img/ui/noimage.webp',noImg=(w=128)=>`<img class="noimg" src="${NOIMG}" alt="画像なし" width="${w}" height="${w}">`;
+  const NOIMG=''+AS+'img/ui/noimage.webp',noImg=(w=128)=>`<img class="noimg" src="${NOIMG}" alt="画像なし" width="${w}" height="${w}">`;
   const thumbOr=(src,txt,cls='')=>`<div class="thumb ${cls}"><img src="${src||NOIMG}" alt="" loading="lazy" width="56" height="56"${src?'':' class="noimg"'}></div>`;
   function plCard(x,i){const g=R.p.has(x.id),m=IMG.plant[x.id]||{forms:[],colors:[]};
     const sub=(m.colors.length?`${m.colors.length}色`:m.forms.length?`品質${m.forms.length+1}段階`:esc(x.how||'手に入れ方はしらべ中'))+(x.grow?`</span><span>成長 ${fmtH(x.grow.h)}`:'');
@@ -256,7 +263,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       ${x.grow?`<h3 class="d-h">育て方 ${tmpTag}</h3><dl class="d-grid"><div><dt>育つまでの時間</dt><dd>${fmtH(x.grow.h)}</dd></div><div><dt>種の値段</dt><dd>${x.grow.seed}</dd></div><div><dt>売ったときの値段（目安）</dt><dd>${x.grow.price}</dd></div><div><dt>育てられるレベル</dt><dd>${x.grow.lv!=null?`栽培レベル ${x.grow.lv} から`:'しらべ中'}</dd></div></dl>${TMP}`:''}
       ${m.forms.length?`<h3 class="d-h">品質のちがい</h3><ul class="variants">${tile(m.base,x.name)}${m.forms.map(f=>tile(f.src,f.label)).join('')}</ul><p class="note">「レインボーの夢幻の王様」など、とくべつな作物は、わかったら追加します。</p>`:''}
       ${m.colors.length?`<h3 class="d-h">色（${m.colors.length}色）</h3><ul class="variants">${m.colors.map(c=>tile(c.src,c.label)).join('')}</ul>`:''}
-      ${x.breed?`<h3 class="d-h">かけあわせ（交配） ${tmpTag}</h3><ul class="breed">${x.breed.map(([a,b,c])=>`<li><span>${esc(a)}</span><i>＋</i><span>${esc(b)}</span><i>→</i><b>${esc(c)}</b></li>`).join('')}</ul><p class="note">左の2色をかけ合わせると、右の色が生まれます。</p>${TMP}`:''}
+      ${x.breed?`<h3 class="d-h">かけあわせ（交配） ${tmpTag}</h3><ul class="breed">${x.breed.map(([a,b,c])=>{const cs=(IMG.plant[x.id]||{}).colors||[],f=l=>{const m=cs.find(y=>y.label===l);return m?`<img src="${m.src}" alt="" width="28" height="28" loading="lazy">`:'';};return `<li><span>${f(a)}${esc(a)}</span><i>＋</i><span>${f(b)}${esc(b)}</span><i>→</i><b>${f(c)}${esc(c)}</b></li>`;}).join('')}</ul><p class="note">左の2色をかけ合わせると、右の色が生まれます。</p>${TMP}`:''}
       ${!pImg(x)?'<p class="note">※ 画像は準備中です。</p>':''}${x.nodex?'<p class="note">※ ゲームの図鑑（万象フォリオ）にはのっていません。手に入れたかどうかを記録できるように、このサイトでのせています。</p>':''}<p class="note">色や品質がちがっても、同じ種類はまとめて1つとして記録します。</p>`;}
   const plantsPage=el=>{el.innerHTML=head('Plants','植物図鑑','色や品質がちがうものも、同じ種類ごとにまとめています。');
     return listView(el,{items:PL,cats:[['all','すべて'],['作物','作物'],['花','花'],['環境植物','環境植物'],['素材採集','素材採集'],['木の実','木の実']],catOf:PCAT,text:x=>x.name+x.colors.join(''),ph:'名前・色で検索',chips:[['un','','入手まだ']],pass:(x,f)=>!f.un||!R.p.has(x.id),card:plCard,detail:plDetail});};
@@ -281,7 +288,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     '忍び足':{img:'sneak',t:'しゃがんで歩くときに、生き物に気づかれにくくなる。',lv:{'Ⅰ':'25秒','Ⅱ':'40秒','Ⅲ':'60秒'}},
     'にじ色の水':{img:null,t:'食べてから180秒のあいだ、ときどき口からにじ色の水が出てしまう。ふしぎな料理だけの効果。',lv:{'':'180秒'}}};
   const bSplit=e=>{const m=e.match(/^(.+?)([ⅠⅡⅢ]?)$/);return [m[1],m[2]];};
-  const bIc=k=>BUFF[k]&&BUFF[k].img?`<img class="bic" src="assets/img/buff/${BUFF[k].img}.webp" alt="" width="20" height="20">`:'<span class="bic niji" aria-hidden="true"></span>';
+  const bIc=k=>BUFF[k]&&BUFF[k].img?`<img class="bic" src="${AS}img/buff/${BUFF[k].img}.webp" alt="" width="20" height="20">`:'<span class="bic niji" aria-hidden="true"></span>';
   const bTag=e=>{const [k]=bSplit(e);return `<span class="buff">${bIc(k)}${esc(e)}</span>`;};
   function bBox(x){
     if(!('eff' in x))return '<p class="note">しらべ中</p>';
@@ -325,7 +332,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     <li>お話で仲間になる住民（エササーニ・グレン・モーバ・モルス・トリクシー）には、親密度がない。</li></ul>${TMP}</details></section>`;
   const neighborsPage=el=>{el.innerHTML=head('Neighbors','住民一覧','誕生日や、どの銀河から来たかが見られます。住んでいる住民を記録できます。');
     return listView(el,{items:NB,cats:[['all','すべて'],['招待','招待できる'],['物語','お話で仲間になる']],catOf:x=>x.type,text:x=>x.name+x.title+x.galaxy+(x.pref?x.pref.gifts.join('')+x.pref.likes.join(''):''),ph:'名前・好きなもので検索',chips:[['記録',[['un','','未入居']]],['銀河',[['g','ヘシャ','ヘシャ'],['g','タファ','タファ'],['g','ノーヴァン','ノーヴァン'],['g','パシャ','パシャ']]]],pass:(x,f)=>(!f.g||x.galaxy===f.g)&&(!f.un||!R.n.has(x.id)),card:nbCard,detail:nbDetail,top:BOND});};
-  const JELLY='<img class="jelly" src="assets/img/ui/jelly.webp" alt="マーケットゼリー" width="18" height="18">';
+  const JELLY='<img class="jelly" src="'+AS+'img/ui/jelly.webp" alt="マーケットゼリー" width="18" height="18">';
   const moCard=(x,i)=>{const g=R.m.has(x.id);return `<li class="card rv mo${g?' got':''}" style="--i:${i%12}">${thumbOr(x.img,'')}
     <div class="body"><h2 class="name">${esc(x.name)}</h2><p class="tags">${x.price!=null?`<span class="mprice">${JELLY}${x.price}</span>`:x.dflt?'':'<span>交換の値段はしらべ中</span>'}<span>${esc(x.how||'')}</span></p></div><div class="recs">${rec('m',x.id,g,'入手')}</div></li>`;};
   const motionsPage=el=>{el.innerHTML=head('Motions','モーション一覧','持っているモーションを記録できます。');
@@ -333,12 +340,12 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       top:`<section class="panel jelly-note">${JELLY}<p><b>マーケットゼリー</b>で、スターマーケットの交換所のモーションと交換できます。数字は、交換に使うマーケットゼリーの数です。</p></section>`,
       sorts:[['no','番号順'],['pl','値段の安い順'],['ph','値段の高い順']],sorter:{no:(a,b)=>a.id-b.id,pl:(a,b)=>(a.price??999)-(b.price??999),ph:(a,b)=>(b.price??-1)-(a.price??-1)},card:moCard});};
   const trailDone=x=>R.tr[x.id]||0;
-  const TRI='<img class="cur" src="assets/img/ui/trail.webp" alt="トレイル" width="14" height="14">',LUKA='<img class="cur" src="assets/img/ui/luka.webp" alt="" width="18" height="18">';
+  const TRI='<img class="cur" src="'+AS+'img/ui/trail.webp" alt="トレイル" width="14" height="14">',LUKA='<img class="cur" src="'+AS+'img/ui/luka.webp" alt="" width="18" height="18">';
   function trCard(x,i){const n=x.stages.length,d=trailDone(x);
     return `<li class="card rv tr${d>=n?' got':''}" style="--i:${i%12}"><div class="body"><div class="meta"><span class="no trc">${trIc(x.cat,1)}${esc(TC.find(c=>c.id===x.cat)?.name||'その他')}</span>${x.tmp?tmpTag:''}<span class="stg">${d}<small>/${n}段階</small></span></div>
       <h2 class="name">${esc(x.name)}</h2><p class="how">${esc(x.how)}</p>
-      <ol class="steps" aria-label="段階の記録">${x.stages.map((g,k)=>`<li><button type="button" class="step${k<d?' on':''}" data-step="${x.id}:${k+1}" aria-pressed="${k<d}" aria-label="${k+1}段階目${g?`（目標${g}）`:''}">${k<d?'<img class="paw" src="assets/img/ui/step-on.webp" alt="" width="30" height="30">':'<i class="paw-off"></i>'}${g!=null?`<small>${g}</small>`:''}</button>${(x.rewards&&x.rewards[k]!=null)||(x.luka&&x.luka[k]!=null)?`<span class="trw">${x.rewards&&x.rewards[k]!=null?`<span>${TRI}${x.rewards[k]}</span>`:''}${x.luka&&x.luka[k]!=null?`<span>${LUKA}${x.luka[k]}</span>`:''}</span>`:''}</li>`).join('')}</ol></div></li>`;}
-  const trIc=(id,b)=>/^(0[1-9]|1[0-4])$/.test(id)?`<i class="tri${b?' bub':''}" aria-hidden="true"><i class="sgi" style="-webkit-mask-image:url(assets/img/ui/trail-${id}.webp);mask-image:url(assets/img/ui/trail-${id}.webp)"></i></i>`:'';
+      <ol class="steps" aria-label="段階の記録">${x.stages.map((g,k)=>`<li><button type="button" class="step${k<d?' on':''}" data-step="${x.id}:${k+1}" aria-pressed="${k<d}" aria-label="${k+1}段階目${g?`（目標${g}）`:''}">${k<d?'<img class="paw" src="'+AS+'img/ui/step-on.webp" alt="" width="30" height="30">':'<i class="paw-off"></i>'}${g!=null?`<small>${g}</small>`:''}</button>${(x.rewards&&x.rewards[k]!=null)||(x.luka&&x.luka[k]!=null)?`<span class="trw">${x.rewards&&x.rewards[k]!=null?`<span>${TRI}${x.rewards[k]}</span>`:''}${x.luka&&x.luka[k]!=null?`<span>${LUKA}${x.luka[k]}</span>`:''}</span>`:''}</li>`).join('')}</ol></div></li>`;}
+  const trIc=(id,b)=>/^(0[1-9]|1[0-4])$/.test(id)?`<i class="tri${b?' bub':''}" aria-hidden="true"><i class="sgi" style="-webkit-mask-image:url(${AS}img/ui/trail-${id}.webp);mask-image:url(${AS}img/ui/trail-${id}.webp)"></i></i>`:'';
   const trailPage=el=>{el.innerHTML=head('Lumi Trail','ルミートレイル','実績を段階ごとに記録できます。段階をおすと、そこまでクリアしたことになります。')+`<main class="wrap"><section class="panel trw-note"><p>${TRI}<b>トレイル</b>は、星の生活で使うお金です。段階をクリアすると、トレイルと${LUKA}<b>ルカ</b>（ルカの樹を育てるのに使うもの）がもらえます。段階の下の数字は、もらえるトレイルとルカの数です。まだ分からないところは、出していません。</p></section></main>`;
     const draw=listView(el,{items:TR,cats:[['all','すべて'],...TC.filter(c=>TR.some(x=>x.cat===c.id)).map(c=>[c.id,trIc(c.id)+c.name.replace('トレイル・','').replace('のトレイル','')])],catOf:x=>x.cat,text:x=>x.name+x.how,ph:'名前・内容で検索',
       chips:[['un','','未完了'],['started','','進行中']],pass:(x,f)=>(!f.un||trailDone(x)<x.stages.length)&&(!f.started||(trailDone(x)>0&&trailDone(x)<x.stages.length)),card:trCard,cls:'trail'});
@@ -595,7 +602,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
 
   /* 小島 */
   const IK=['鉱石','植物','作物','海の魚','川や湖の魚','水辺の生き物','沿岸生物','虫','陸の生き物','パズル','住民に会える'];
-  const isleIc=x=>`<i class="sgi" aria-hidden="true" style="-webkit-mask-image:url(assets/img/ui/isle-${x.ic}.webp);mask-image:url(assets/img/ui/isle-${x.ic}.webp)"></i>`;
+  const isleIc=x=>`<i class="sgi" aria-hidden="true" style="-webkit-mask-image:url(${AS}img/ui/isle-${x.ic}.webp);mask-image:url(${AS}img/ui/isle-${x.ic}.webp)"></i>`;
   function isCard(x,i){
     return `<li class="card rv" style="--i:${i%12}"><button type="button" class="hit" data-open="${x.id}" aria-label="${esc(x.name)}の詳細を見る"></button>${x.ic?`<div class="thumb isle">${isleIc(x)}</div>`:thumbOr(null,'')}
       <div class="body"><div class="meta"><span class="no">${x.gal} ${x.sea}</span><span class="hp">${esc(x.kind)}</span></div><h2 class="name">${esc(x.name)}${x.named?'':' '+tmpTag}</h2>
@@ -639,7 +646,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const ROUTES={'home':homePage,'now':nowPage,'zukan/creatures':creaturesPage,'zukan/plants':plantsPage,'zukan/dishes':dishesPage,'list/neighbors':neighborsPage,'list/motions':motionsPage,'list/trail':trailPage,'list/islets':isletsPage,'zukan/furniture':furniturePage,'zukan/materials':materialsPage,'calc':calcPage,'info/codes':codesPage,'info/events':eventsPage,'info/gacha':gachaPage,'info/faq':faqPage,'record':recordPage,'about/privacy':privacyPage,'about/terms':termsPage,'about/contact':contactPage};
   const SEG={zukan:[['creatures','生物'],['plants','植物'],['dishes','料理'],['furniture','家具'],['materials','その他']],list:[['neighbors','住民'],['islets','小島'],['motions','モーション'],['trail','ルミートレイル']],info:[['events','イベント'],['gacha','ガチャ'],['codes','ギフトコード'],['faq','Q&A']],about:[['privacy','プライバシー'],['terms','利用規約'],['contact','お問い合わせ']]};
   let redraw=null,INIT_F=null;
-  function route(){let k=location.hash.replace(/^#\/?/,'')||'home';if(SEG[k])k=k+'/'+SEG[k][0][0];if(!ROUTES[k])k='home';
+  function route(){let k=curKey();if(SEG[k]){k=k+'/'+SEG[k][0][0];history.replaceState(null,'',U(k));}if(!ROUTES[k])k='home';
     const top=k.split('/')[0];closeDetail(true);const el=$('#page');el.innerHTML='';
     const wrap=document.createElement('div');wrap.className='pg pg-'+top;
     let lim=false;try{lim=sessionStorage.getItem('petitpla-lim')==='1';sessionStorage.removeItem('petitpla-lim');}catch(_){}
@@ -647,9 +654,18 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     redraw=ROUTES[k](wrap)||null;el.appendChild(wrap);INIT_F=null;
     if(SEG[top])wrap.querySelector('.ph')?.insertAdjacentHTML('afterend',seg(SEG[top],k.split('/')[1],top));
     document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===top;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
-    document.body.dataset.page=top;document.title=(k==='home'?'ぷちぷら図鑑 | プチプラネット非公式図鑑':(wrap.querySelector('.ph-ja')?.textContent||'')+' | ぷちぷら図鑑');window.PPAnalytics&&PPAnalytics.page(document.title);scrollTo(0,0);
+    document.body.dataset.page=top;document.title=(k==='home'?'ぷちぷら図鑑 | プチプラネット非公式図鑑':(wrap.querySelector('.ph-ja')?.textContent||'')+'（プチプラネット）| ぷちぷら図鑑');window.PPAnalytics&&PPAnalytics.page(document.title);scrollTo(0,0);
     document.dispatchEvent(new CustomEvent('zukan:route'));}
-  addEventListener('hashchange',route);
+  /* ページの切りかえ：本当のURL（例：/petitplalist/info/codes/）を使う。サイトの中のリンクは読み込み直さずに切りかえる */
+  if(location.hash.startsWith('#/'))history.replaceState(null,'',U(location.hash.slice(2)));
+  addEventListener('popstate',route);
+  const fixLinks=r=>r.querySelectorAll&&r.querySelectorAll('a[href^="#/"]').forEach(a=>a.setAttribute('href',U(a.getAttribute('href').slice(2))));
+  fixLinks(document);document.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(h&&!h.startsWith('#')&&!/^[a-z]+:/i.test(h)&&!h.startsWith('/'))a.setAttribute('href',a.pathname+a.search);});
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches('a[href^="#/"]'))fixLinks(n.parentNode);else fixLinks(n);}}))).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('click',e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const a=e.target.closest('a[href]');if(!a||a.target||a.hasAttribute('download'))return;const h=a.getAttribute('href');if(h.startsWith('#')&&!h.startsWith('#/'))return;
+    const u=new URL(a.href,location.href);if(u.origin!==location.origin||!u.pathname.startsWith(ROOT)||/\.[a-z0-9]+$/i.test(u.pathname))return;
+    e.preventDefault();if(u.pathname!==location.pathname)history.pushState(null,'',u.pathname);route();});
 
   /* ================= record clicks ================= */
   function fx(b){if(reduce||!b)return;b.classList.remove('fx');void b.offsetWidth;b.classList.add('fx');}
@@ -675,7 +691,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     const st=A2IOS||!A2AND?[`画面の下にある <span class="a2-k">${SH}共有</span> をおします<small>見つからないときは、右下の「…」をおしてから「共有」をえらびます</small>`,'「<b>ホーム画面に追加</b>」をえらびます<small>見つからないときは、下へずらすか「もっと見る」をおします</small>','右上の「<b>追加</b>」をおします']
       :[`右上の <span class="a2-k">${MO}<span class="sr">メニュー</span></span> をおします`,'「<b>ホーム画面に追加</b>」をえらびます<small>「アプリをインストール」と出たときは、そちらでもだいじょうぶです</small>','「<b>追加</b>」または「<b>インストール</b>」をおします'];
     const w=document.createElement('div');w.className='a2-wrap';w.innerHTML=`<div class="a2-scrim"></div><section class="a2" role="dialog" aria-modal="true" aria-labelledby="a2t">
-      <div class="a2-top"><img src="assets/img/icon/icon-192.png" alt="" width="52" height="52"><h2 id="a2t">ホーム画面に追加して<br>使うのがおすすめです</h2></div>
+      <div class="a2-top"><img src="${AS}img/icon/icon-192.png" alt="" width="52" height="52"><h2 id="a2t">ホーム画面に追加して<br>使うのがおすすめです</h2></div>
       <p class="a2-why">アプリのように、ホーム画面からすぐに開けます。画面も広くつかえます。</p>
       <ol class="a2-steps">${st.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>
       <p class="a2-warn">ホーム画面から開いたときと、ブラウザで開いたときでは、<b>記録が別々</b>になることがあります。追加したあとは、ホーム画面から開いて使ってください。</p>

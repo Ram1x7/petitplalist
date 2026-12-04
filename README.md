@@ -8,8 +8,17 @@
 
 ビルドの手順はありません。GitHub Pages でそのまま配信される静的サイトです。
 
+ページごとにURLがあります（例：`info/codes/`）。各フォルダの `index.html` と `sitemap.xml` は、`index.html` をもとに `tools/pages.py` で作ります。`index.html` を直したら、かならず次を動かして作り直してください。
+
 ```
-index.html             ページ本体
+python3 tools/pages.py
+```
+
+```
+index.html             ページ本体（トップページ）
+<ページ名>/index.html   ページごとの入り口（tools/pages.py で作る）
+sitemap.xml            サイトマップ（tools/pages.py で作る）
+tools/pages.py         ページごとの入り口とサイトマップを作る
 404.html               見つからないページ
 assets/
   css/fonts.css        フォントの読み込み
@@ -17,6 +26,7 @@ assets/
   js/config.js         サイトの設定（アクセス解析の測定ID、お問い合わせフォームのURL）
   js/analytics.js      アクセス解析の読み込みと停止
   js/data.js           掲載データ
+  js/data-craft.js     家具・素材・小島のデータ
   js/app.js            画面の動き
   fonts/               フォント（SIL Open Font License 1.1。ライセンスは各フォルダの OFL.txt）
   img/                 画像
