@@ -716,7 +716,7 @@ img.cur{display:inline-block;width:14px;height:14px;object-fit:contain;vertical-
 .qa-form b{display:block;font-size:16px;margin-bottom:4px}.qa-form .note{display:block;margin:0}
 .qa-form .go{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--acc);font-weight:700}
 .sec.sub{font-size:16px;color:var(--ink2);margin-top:18px}
-.code.got{opacity:.75}
+.code.got .c-main{opacity:.7}
 
 /* ホーム画面に追加のおすすめ */
 .a2-scrim{position:fixed;inset:0;z-index:300;background:rgba(10,20,40,.45)}
@@ -745,6 +745,7 @@ img.cur{display:inline-block;width:14px;height:14px;object-fit:contain;vertical-
 .ic-plant{-webkit-mask-image:url(../img/ui/cat-plant.webp);mask-image:url(../img/ui/cat-plant.webp)}
 .ic-dish{-webkit-mask-image:url(../img/ui/cat-dish.webp);mask-image:url(../img/ui/cat-dish.webp)}
 .ic-furn{-webkit-mask-image:url(../img/ui/cat-furn.webp);mask-image:url(../img/ui/cat-furn.webp)}
+.ic-other{-webkit-mask-image:url(../img/ui/cat-other.webp);mask-image:url(../img/ui/cat-other.webp)}
 .tile.tci::before{display:none}
 .tile .tic{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#3b302b;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .tile .tic .sgi{width:20px;height:20px;margin:0;background:#fff6e2}
