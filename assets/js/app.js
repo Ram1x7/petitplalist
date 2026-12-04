@@ -51,7 +51,9 @@
   const rarBadge=r=>'';
   const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
   const T_IC={'昼':'sun','夜':'moon','終日':'allday'},S_IC={'春':'sakura','夏':'summer','秋':'autumn','冬':'snowflake','通年':'allyear'},W_IC={'雨':'rain','雪':'snow','指定なし':'cloudsun'};
-  const tIc=t=>ic(T_IC[t]||'allday')+t, sIc=a=>a.map(x=>ic(S_IC[x]||'allyear')).join('')+a.join('・'), wIc=w=>ic(W_IC[w]||'cloudsun')+w;
+  /* 天気のアイコン（雨はまだ分からないので、前の絵のまま） */
+  const WXI={'晴れ':'sun','指定なし':'sun','雪':'snow'},wxImg=w=>`<img class="ic wxi" src="assets/img/ui/wx-${WXI[w]}.webp" alt="" width="20" height="20">`;
+  const tIc=t=>ic(T_IC[t]||'allday')+t, sIc=a=>a.map(x=>ic(S_IC[x]||'allyear')).join('')+a.join('・'), wIc=w=>(WXI[w]?wxImg(w):ic(W_IC[w]||'cloudsun'))+w;
   const GLYPH={c:'check',cmax:'star',p:'check',d:'check',n:'check',m:'check',code:'check',f:'check'};
   const RANKI='<img class="rank" src="assets/img/ui/rank.webp" alt="" width="16" height="16">',rank=(n=1)=>RANKI.repeat(n);
   const rec=(kind,id,on,label,cls='')=>`<button type="button" class="rec rec-${kind} ${cls}${on?' on':''}" data-rec="${kind}:${id}" aria-pressed="${on}"${kind==='cmax'?' aria-label="大きさMAX"':''}><span class="mk" aria-hidden="true">${kind==='cmax'?RANKI:ic(GLYPH[kind])}</span><small>${label}</small></button>`;
@@ -65,7 +67,7 @@
     'zukan/furniture':[['このページで分かること','家具の手に入れ方と、作るのに使う素材が見られます。'],['使い方','カードをおすと、くわしい情報が出ます。持っている家具は記録できます。検索のらんの横のボタンで、手に入れ方や「自分で作れる」家具だけを出せます。'],['知っておくとよいこと','作れる家具は「材料計算のリストに入れる」をおすと、「材料計算」のページで必要な素材をまとめて計算できます。']],
     'zukan/materials':[['このページで分かること','ゲームの図鑑の「その他」にあたるページです。家具を作るのに使う素材と、その素材を使う家具が見られます。'],['使い方','カードをおすと、その素材を使う家具の一覧が出ます。並べかえで、使う家具が多い順や、名前の順にできます。']],
     'list/neighbors':[['このページで分かること','住民の誕生日、どの銀河から来たか、好きなものなどが見られます。'],['使い方','カードをおすと、くわしい情報が出ます。住んでいる住民は記録できます。上のボタンで「招待できる」「お話で仲間になる」に分けて見られます。検索では、好きなものの名前でも探せます。']],
-    'list/islets':[['このページで分かること','星の海の旅で行ける小島の一覧です。とれるものや、出てくる生き物・住民が分かります。'],['使い方','上のボタンで、星の海ごとに分けて見られます。検索のらんの横のボタンで、小島の種類や時間帯・天気からえらべます。'],['知っておくとよいこと','小島の名前は、正式な名前が分かるまでの仮の名前です。']],
+    'list/islets':[['このページで分かること','星の海の旅で行ける小島の一覧です。とれるものや、出てくる生き物・住民が分かります。'],['使い方','上のボタンで、星の海ごとに分けて見られます。検索のらんの横のボタンで、小島の種類や時間帯・天気からえらべます。'],['さ迷い案内板','小島には、旅人がのこした「さ迷い案内板」があることがあります。近くの「旅人の残響」をしらべて、なぞときを手伝うと「旅する漂流星」がもらえます。なぞときがある小島は、くわしい画面にやり方を書いています。'],['知っておくとよいこと','「仮」とついている小島の名前は、正式な名前が分かるまでの仮の名前です。ゲームで名前が分かった小島は、ゲームと同じ名前とアイコンにしています。']],
     'list/motions':[['このページで分かること','モーションの一覧です。スターマーケットの交換所でマーケットゼリーと交換できるものは、交換に使う数も分かります。'],['使い方','持っているモーションは記録できます。検索のらんの横のボタンで「入手まだ」「交換できるもの」「はじめから持っているもの」だけを出せます。']],
     'list/trail':[['このページで分かること','ゲームの「トレイルノート」にあるトレイルの一覧です。それぞれの段階のめあての数と、もらえるトレイル・ルカの数が分かります。'],['使い方','足あとをおすと、その段階までクリアしたことになります。最後にクリアした足あとをもう一度おすと、1つ前にもどります。上のボタンでなかまをえらんだり、「未完了」「進行中」でしぼりこんだりできます。'],['知っておくとよいこと','「仮」の印があるものは、まだたしかめていない数が入っています。数が分からない段階は、数を出していません。']],
     'calc':[['このページで分かること','作りたい家具と数をえらぶと、必要な素材の数をまとめて出します。'],['使い方','家具の名前で検索して「＋」をおすと、リストに入ります。数は「−」「＋」で変えられます。家具のくわしい情報にある「材料計算のリストに入れる」からも入れられます。'],['知っておくとよいこと','リストは、このブラウザの中に残ります。']],
@@ -154,7 +156,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     return `<div class="d-hero ${RAR[x.rarity]?.c||''}"><img src="${x.img}" alt="" width="128" height="128"></div>
       <p class="d-no">${CATN[x.cat]} ・ No.${CNO[x.id]}</p><h2 class="d-name">${esc(x.name.ja)}</h2><div class="d-badges">${rarBadge(x.rarity)}${limTag(x)}</div>
       <div class="d-recs">${rec('c',x.id,g,'入手','lg')}${rec('cmax',x.id,m,'MAX','gold lg')}</div>
-      <dl class="d-grid"><div><dt>生息環境</dt><dd>${x.place}</dd></div><div><dt>時間帯</dt><dd>${tIc(x.time)}</dd></div><div><dt>季節</dt><dd>${sIc(x.season)}</dd></div><div><dt>天気</dt><dd>${x.weather==='指定なし'?ic('cloudsun')+'指定なし':wIc(x.weather)}</dd></div><div><dt>地域</dt><dd>${x.area}</dd></div><div><dt>サイズ</dt><dd>${x.size||'しらべ中'}</dd></div></dl>
+      <dl class="d-grid"><div><dt>生息環境</dt><dd>${x.place}</dd></div><div><dt>時間帯</dt><dd>${tIc(x.time)}</dd></div><div><dt>季節</dt><dd>${sIc(x.season)}</dd></div><div><dt>天気</dt><dd>${x.weather==='指定なし'?wxImg('晴れ')+'指定なし':wIc(x.weather)}</dd></div><div><dt>地域</dt><dd>${x.area}</dd></div><div><dt>サイズ</dt><dd>${x.size||'しらべ中'}</dd></div></dl>
       <h3 class="d-h">売ったときの値段（大きさのランク別）</h3><div class="stars">${['1','2','3','MAX'].map((s,i)=>`<div class="${i===3?'mx':''}"><span aria-label="${i<3?'ランク'+s:'MAX'}">${i<3?rank(i+1):RANKI+s}</span>${i<3&&P[i]!=null?`<b>${P[i]}</b>`:'<b class="tbd">しらべ中</b>'}</div>`).join('')}</div>
       <p class="note">※ 数字は仮のものです。ゲームでたしかめたら、直します。</p>${twinNote(x)}${creIslets(x)}`;}
   const creChips=[['記録',[['un','','入手まだ'],['nomax','',RANKI+'MAXまだ']]],['季節',[['season','春',sIc(['春'])],['season','夏',sIc(['夏'])],['season','冬',sIc(['冬'])]]],['イベント',[['lim','',ic('snowflake')+'シーズン限定']]],['時間帯',[['time','昼',tIc('昼')],['time','夜',tIc('夜')]]],['天気',[['weather','雨',wIc('雨')],['weather','雪',wIc('雪')]]]];
@@ -181,7 +183,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const opt=(k,v,l)=>`<button type="button" class="fchip${RT[k]===v?' on':''}" data-rt="${k}" data-v="${v}" aria-pressed="${RT[k]===v}">${l}</button>`;
   const tgl=(k,l)=>`<button type="button" class="fchip${RT[k]?' on':''}" data-rtt="${k}" aria-pressed="${!!RT[k]}">${l}</button>`;
   const grp=(lab,body,one)=>`<section class="fgrp" aria-label="${lab}"><h3 class="d-h">${lab}${one?'<small>どれか1つ</small>':''}</h3><div class="fopts">${body}</div></section>`;
-  const rtGroups=()=>grp('時間帯',opt('time','昼',tIc('昼'))+opt('time','夜',tIc('夜')),1)+grp('季節',['春','夏','秋','冬'].map(s=>opt('season',s,sIc([s]))).join(''),1)+grp('天気',opt('weather','指定なし',ic('cloudsun')+'晴れ・くもり')+opt('weather','雨',wIc('雨'))+opt('weather','雪',wIc('雪')),1)+grp('場所',opt('galaxy','all','すべて')+opt('galaxy','ヘシャ','ヘシャ')+opt('galaxy','タファ','タファ'),1)+grp('表示',tgl('islet','スターランドもふくめる')+tgl('only','今だけの生き物')+tgl('un','入手まだ'));
+  const rtGroups=()=>grp('時間帯',opt('time','昼',tIc('昼'))+opt('time','夜',tIc('夜')),1)+grp('季節',['春','夏','秋','冬'].map(s=>opt('season',s,sIc([s]))).join(''),1)+grp('天気',opt('weather','指定なし',wxImg('晴れ')+'晴れ・くもり')+opt('weather','雨',wIc('雨'))+opt('weather','雪',wIc('雪')),1)+grp('場所',opt('galaxy','all','すべて')+opt('galaxy','ヘシャ','ヘシャ')+opt('galaxy','タファ','タファ'),1)+grp('表示',tgl('islet','スターランドもふくめる')+tgl('only','今だけの生き物')+tgl('un','入手まだ'));
   function nowPage(el){
     el.innerHTML=head('Now','いまとれる生き物','ゲームの中の時間や天気をえらぶと、今とれる生き物だけが出ます。')+`<main class="wrap rt">
       <section class="panel rt-clock"><div class="clk"><span class="clk-l">サーバー時間</span><b class="clk-t" id="sclk">--:--:--</b></div>
@@ -204,7 +206,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     /* 条件：今の条件を上に並べ、変えるときはシートで選ぶ */
     const P=el.querySelector('.rt-pills'),sheetOn=()=>$('#detailBody').dataset.filter==='rt';
     function sync(n){
-      const fixed=[['時間帯',tIc(RT.time)],['季節',sIc([RT.season])],['天気',RT.weather==='指定なし'?ic('cloudsun')+'晴れ・くもり':wIc(RT.weather)],['場所',RT.galaxy==='all'?'すべての場所':esc(RT.galaxy)]];
+      const fixed=[['時間帯',tIc(RT.time)],['季節',sIc([RT.season])],['天気',RT.weather==='指定なし'?wxImg('晴れ')+'晴れ・くもり':wIc(RT.weather)],['場所',RT.galaxy==='all'?'すべての場所':esc(RT.galaxy)]];
       const rm=[RT.only&&['only','今だけの生き物'],RT.un&&['un','入手まだ'],!RT.islet&&['islet','スターランドをのぞく']].filter(Boolean);
       P.innerHTML=fixed.map(([k,h])=>`<button type="button" class="rt-pill" data-edit aria-label="${k}：${esc(h.replace(/<[^>]*>/g,''))}（変える）">${h}</button>`).join('')+rm.map(([k,l])=>`<button type="button" class="fx" data-rx="${k}" aria-label="${l}の条件を外す">${l}${XSVG}</button>`).join('');
       if(!sheetOn())return;const B=$('#detailBody');
@@ -593,13 +595,15 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
 
   /* 小島 */
   const IK=['鉱石','植物','作物','海の魚','川や湖の魚','水辺の生き物','沿岸生物','虫','陸の生き物','パズル','住民に会える'];
+  const isleIc=x=>`<i class="sgi" aria-hidden="true" style="-webkit-mask-image:url(assets/img/ui/isle-${x.ic}.webp);mask-image:url(assets/img/ui/isle-${x.ic}.webp)"></i>`;
   function isCard(x,i){
-    return `<li class="card rv" style="--i:${i%12}"><button type="button" class="hit" data-open="${x.id}" aria-label="${esc(x.name)}の詳細を見る"></button>${thumbOr(null,'')}
-      <div class="body"><div class="meta"><span class="no">${x.gal} ${x.sea}</span><span class="hp">${esc(x.kind)}</span></div><h2 class="name">${esc(x.name)}</h2>
+    return `<li class="card rv" style="--i:${i%12}"><button type="button" class="hit" data-open="${x.id}" aria-label="${esc(x.name)}の詳細を見る"></button>${x.ic?`<div class="thumb isle">${isleIc(x)}</div>`:thumbOr(null,'')}
+      <div class="body"><div class="meta"><span class="no">${x.gal} ${x.sea}</span><span class="hp">${esc(x.kind)}</span></div><h2 class="name">${esc(x.name)}${x.named?'':' '+tmpTag}</h2>
       <p class="tags"><span>${x.time}</span>${x.weather==='雪'?'<span>雪</span>':''}${x.sp.slice(0,2).map(s=>`<span>${esc(spName(s))}</span>`).join('')}${x.cre.length?`<span>生き物 ${x.cre.length}種</span>`:''}${x.nb.map(n=>`<span>${esc(NBi[n].name)}</span>`).join('')}</p></div></li>`;}
   function isDetail(x){
-    return `<div class="d-hero">${noImg()}</div><p class="d-no">小島 ・ ${x.gal} ${x.sea}</p><h2 class="d-name">${esc(x.name)} ${tmpTag}</h2>
-      <dl class="d-grid"><div><dt>どんな小島</dt><dd>${esc(x.kind)}</dd></div><div><dt>場所</dt><dd>${x.gal}（${x.sea}）</dd></div><div><dt>時間帯</dt><dd>${tIc(x.time)}</dd></div><div><dt>天気</dt><dd>${x.weather==='雪'?wIc('雪'):ic('cloudsun')+'晴れ'}</dd></div></dl>
+    return `<div class="d-hero">${x.ic?`<div class="isle-hero">${isleIc(x)}</div>`:noImg()}</div><p class="d-no">小島 ・ ${x.gal} ${x.sea}</p><h2 class="d-name">${esc(x.name)}${x.named?'':' '+tmpTag}</h2>
+      <dl class="d-grid"><div><dt>どんな小島</dt><dd>${esc(x.kind)}</dd></div><div><dt>場所</dt><dd>${x.gal}（${x.sea}）</dd></div><div><dt>時間帯</dt><dd>${tIc(x.time)}</dd></div><div><dt>天気</dt><dd>${x.weather==='雪'?wIc('雪'):wxImg('晴れ')+'晴れ'}</dd></div></dl>
+      ${x.pz?`<h3 class="d-h">さ迷い案内板（なぞとき）</h3>${x.pzImg?`<figure class="pz-fig"><img src="${x.pzImg}" alt="${esc(x.name)}のなぞときの盤面" loading="lazy" width="960" height="524"><figcaption>コマが同じ色のマスにそろったところ</figcaption></figure>`:''}<p class="note">${esc(x.pz)}</p><p class="note">なぞときを手伝うと、「旅する漂流星」がもらえます。</p>`:''}
       <h3 class="d-h">たくさんとれるもの</h3>${x.sp.length?`<div class="pref">${x.sp.map(spTag).join('')}</div>`:'<p class="note">しらべ中</p>'}
       ${x.nb.length?`<h3 class="d-h">会える住民</h3><div class="pref">${x.nb.map(n=>go('n',n,NBi[n].name,'gift')).join('')}</div>`:''}
       <h3 class="d-h">出てくる生き物（${x.cre.length}種）</h3>${x.cre.length?`<div class="pref">${x.cre.map(c=>go('c',c,CREi[c].name.ja,R.c.has(c)?'gift':'')).join('')}</div><p class="note">色がついているのは、もう入手した生き物です。季節や時間で出てこないものもあります。</p>`:'<p class="note">この小島では、生き物はとれません。</p>'}${TMP}`;}
@@ -607,7 +611,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     return listView(el,{items:IS,cats:[['all','すべて'],['H83','ヘシャ H83'],['H84','ヘシャ H84'],['T31','タファ T31']],catOf:x=>x.sea,
       text:x=>x.name+x.kind+x.sp.map(spName).join('')+x.cre.map(c=>CREi[c].name.ja).join('')+x.nb.map(n=>NBi[n].name).join(''),ph:'小島・とれるもの・生き物で検索',
       chips:[['どんな小島',IK.map(k=>['k',k,k])],['時間帯',[['t','昼',tIc('昼')],['t','夜',tIc('夜')]]],['天気',[['w','雪',wIc('雪')]]]],
-      pass:(x,f)=>(!f.k||x.kind===f.k)&&(!f.t||x.time===f.t)&&(!f.w||x.weather===f.w),card:isCard,detail:isDetail,top:`<p class="note tmp">※ 小島の名前は、正式な名前がわかるまでの仮の名前です。</p>`});};
+      pass:(x,f)=>(!f.k||x.kind===f.k)&&(!f.t||x.time===f.t)&&(!f.w||x.weather===f.w),card:isCard,detail:isDetail,top:`<p class="note tmp">※ 「仮」とついている小島の名前は、正式な名前がわかるまでの仮の名前です。</p>`});};
 
   /* 材料計算 */
   const CALC={list:ls.get('calc',{}),have:ls.get('have',{})};
