@@ -177,9 +177,8 @@
   const rtGroups=()=>grp('時間帯',opt('time','昼',tIc('昼'))+opt('time','夜',tIc('夜')),1)+grp('季節',['春','夏','秋','冬'].map(s=>opt('season',s,sIc([s]))).join(''),1)+grp('天気',opt('weather','指定なし',ic('cloudsun')+'晴れ・くもり')+opt('weather','雨',wIc('雨'))+opt('weather','雪',wIc('雪')),1)+grp('場所',opt('galaxy','all','すべて')+opt('galaxy','ヘシャ','ヘシャ')+opt('galaxy','タファ','タファ'),1)+grp('表示',tgl('islet','スターランドもふくめる')+tgl('only','今だけの生き物')+tgl('un','入手まだ'));
   function nowPage(el){
     el.innerHTML=head('Now','いまとれる生き物','ゲームの中の時間や天気をえらぶと、今とれる生き物だけが出ます。')+`<main class="wrap rt">
-      <section class="panel rt-clock"><div class="clk"><span class="clk-l">このスマホなどの時計</span><b class="clk-t" id="clk">--:--:--</b></div>
+      <section class="panel rt-clock"><div class="clk"><span class="clk-l">サーバー時間</span><b class="clk-t" id="sclk">--:--:--</b></div>
         <div class="clk"><span class="clk-l">サーバー</span><label class="sel"><span class="sr">遊んでいるサーバー</span><select data-rtsel="server">${SERVERS.map(([v,l])=>`<option value="${v}"${RT.server===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
-        <div class="clk"><span class="clk-l">サーバー時間</span><b class="clk-t" id="sclk">--:--:--</b></div>
         <p class="note">ゲームの中の時間は、サーバーごとに決まっています。Asiaサーバーは日本時間と同じです。ほかのサーバーの時間はしらべ中です。サーバー時間は、ゲームの中のスマホの左上でも見られます。昼と夜が切りかわる時間がわかるまでは、「条件を変える」から自分でえらんでください。ログインボーナスは毎日 6:00（サーバー時間）に新しくなります。</p></section>
       <section class="panel rt-set"><div class="rt-top"><h2 class="rt-h">いまの条件</h2><button type="button" class="fbtn" aria-haspopup="dialog">${FSVG}<span>条件を変える</span></button></div><div class="rt-pills"></div></section>
       <div class="subcats rt-cats" role="tablist" aria-label="生き物の種類">${[['all','すべて'],['fish','水生生物'],['bug','陸生生物'],['shore','沿岸生物']].map(([k,l])=>`<button type="button" role="tab" data-rtcat="${k}" class="${RT.cat===k?'on':''}" aria-selected="${RT.cat===k}">${l}</button>`).join('')}</div>
@@ -221,7 +220,7 @@
     P.onclick=e=>{const x=e.target.closest('[data-rx]');if(x){const k=x.dataset.rx;RT[k]=k==='islet';commit();return;}if(e.target.closest('[data-edit]'))openSet();};
     el.querySelector('[data-rtsel]').onchange=e=>{RT.server=e.target.value;ls.set('rt',RT);tick();};
     L.addEventListener('click',e=>{const h=e.target.closest('[data-open]');if(h&&!e.target.closest('[data-rec]'))openDetail(()=>creDetail(CRE.find(x=>String(x.id)===h.dataset.open)));});
-    const C=el.querySelector('#clk'),SC=el.querySelector('#sclk');const tick=()=>{const c=C;if(c&&c.isConnected!==undefined){const d=new Date();c.textContent=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;if(SC)SC.textContent=RT.server==='asia'?d.toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour12:false}):'しらべ中';}};tick();clearInterval(window.__clk);window.__clk=setInterval(tick,1000);
+    const SC=el.querySelector('#sclk');const tick=()=>{if(SC)SC.textContent=RT.server==='asia'?new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour12:false}):'しらべ中';};tick();clearInterval(window.__clk);window.__clk=setInterval(tick,1000);
     draw(); return draw;
   }
 
@@ -364,7 +363,7 @@
       <dl class="d-grid"><div><dt>開始</dt><dd>${g.from.date.replace(/-/g,'/')}<small>${g.from.note}</small></dd></div><div><dt>終了</dt><dd>${end?fmtJ(end)+'<small>日本時間</small>':fmtLocal(g.to.local)+'<small>サーバー時間</small>'}</dd></div></dl>
       ${end?`<p class="pill ${end-now<7*864e5?'warn':''}">${leftTxt(end-now)}</p>`:`<p class="note">※ サーバー時間で発表されています。日本時間での残り時間は、サーバーとの時差がわかったら出します。</p>`}${g.rules?`<ul class="dots">${g.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}</div></li>`;};
   const gachaPage=el=>{el.innerHTML=head('Gacha','ガチャ情報','「星海の呼び舟」に今出ているものと、これから出るものです。')+`<main class="wrap"><ul class="stack one">${D.gacha.map(gachaRow).join('')}</ul></main>`;reveal(el);};
-  const FAQ=[['記録はどこに保存されますか？','このスマホやパソコンのブラウザの中にだけ保存されます。ほかの場所には送られません。スマホを買いかえる前などは、「記録」ページからバックアップをファイルに書き出してください。'],['MAXとレインボーは何がちがいますか？','MAXは、大きさのランク（◆の数）がいちばん上のもの、レインボーはとくべつな見た目のものです。どちらかを記録すると、「入手」も自動で記録されます。'],['「いまとれる生き物」の時間帯が自動で変わりません','昼と夜が切りかわる時間をまだしらべているので、今はゲームの中の様子を見て、自分でえらぶようにしています。わかったら、自動で切りかわるようにします。'],['のっている情報は、いつ新しくなりますか？','ゲームでたしかめたものから、じゅんばんに直していきます。'],['公式のサイトですか？','いいえ、ファンが作った非公式のサイトです。画像や名前などの権利は、HoYoverseにあります。']];
+  const FAQ=[['記録はどこに保存されますか？','このスマホやパソコンのブラウザの中にだけ保存されます。ほかの場所には送られません。スマホを買いかえる前などは、「記録」ページからバックアップをファイルに書き出してください。'],['MAXとレインボーは何がちがいますか？','MAXは、大きさのランク（◆の数）がいちばん上のもの、レインボーはとくべつな見た目のものです。どちらかを記録すると、「入手」も自動で記録されます。'],['「いまとれる生き物」の時間帯が自動で変わりません','昼と夜が切りかわる時間をまだしらべているので、今はゲームの中の様子を見て、自分でえらぶようにしています。わかったら、自動で切りかわるようにします。'],['のっている情報は、いつ新しくなりますか？','ゲームでたしかめたものから、じゅんばんに直していきます。'],['ホーム画面に追加するには？','スマホのホーム画面に追加すると、アプリのようにすぐに開けます。ホーム画面から開いたときと、ブラウザで開いたときでは、記録が別々になることがあります。追加したあとは、ホーム画面から開いて使ってください。<br><button type="button" class="btn a2-open" data-a2hs>追加のしかたを見る</button>'],['公式のサイトですか？','いいえ、ファンが作った非公式のサイトです。画像や名前などの権利は、HoYoverseにあります。']];
   const faqPage=el=>{el.innerHTML=head('Q&A','よくある質問','サイトの使い方や、記録のことについて。')+`<main class="wrap">${window.SITE&&SITE.formUrl?`<a class="panel rv qa-form" href="${SITE.formUrl}" target="_blank" rel="noopener noreferrer"><b>質問・まちがいの連絡はこちら</b><span class="note">ここにない質問や、まちがい・不具合の連絡は、お問い合わせフォーム（Google フォーム）から送れます。</span><span class="go" aria-hidden="true">→</span></a>`:''}<ul class="stack one">${FAQ.map(([q,a],i)=>`<li class="panel rv qa"><details${i===0?' open':''}><summary><span class="qm" aria-hidden="true">Q</span><span>${q}</span></summary><p>${a}</p></details></li>`).join('')}</ul></main>`;reveal(el);};
 
   /* ================= home & record ================= */
@@ -637,6 +636,26 @@
   scrim.onclick=()=>closeDetail();$('#detailClose').onclick=()=>closeDetail();addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();});
   let y0=null;sheet.addEventListener('touchstart',e=>{if(sheet.scrollTop<=0)y0=e.touches[0].clientY;},{passive:true});sheet.addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>90)closeDetail();y0=null;});
   let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800);}
+  /* ホーム画面に追加のおすすめ */
+  const A2UA=navigator.userAgent,A2IOS=/iPhone|iPad|iPod/.test(A2UA)||(/Macintosh/.test(A2UA)&&navigator.maxTouchPoints>1),A2AND=/Android/.test(A2UA);
+  const a2Stand=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  function a2Open(){if($('.a2'))return;const prev=document.activeElement;
+    const SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6v11h12V10h-2"/></svg>',MO='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+    const st=A2IOS||!A2AND?[`画面の下にある <span class="a2-k">${SH}共有</span> をおします<small>見つからないときは、右下の「…」をおしてから「共有」をえらびます</small>`,'「<b>ホーム画面に追加</b>」をえらびます<small>見つからないときは、下へずらすか「もっと見る」をおします</small>','右上の「<b>追加</b>」をおします']
+      :[`右上の <span class="a2-k">${MO}<span class="sr">メニュー</span></span> をおします`,'「<b>ホーム画面に追加</b>」をえらびます<small>「アプリをインストール」と出たときは、そちらでもだいじょうぶです</small>','「<b>追加</b>」または「<b>インストール</b>」をおします'];
+    const w=document.createElement('div');w.className='a2-wrap';w.innerHTML=`<div class="a2-scrim"></div><section class="a2" role="dialog" aria-modal="true" aria-labelledby="a2t">
+      <div class="a2-top"><img src="assets/img/icon/icon-192.png" alt="" width="52" height="52"><h2 id="a2t">ホーム画面に追加して<br>使うのがおすすめです</h2></div>
+      <p class="a2-why">アプリのように、ホーム画面からすぐに開けます。画面も広くつかえます。</p>
+      <ol class="a2-steps">${st.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>
+      <p class="a2-warn">ホーム画面から開いたときと、ブラウザで開いたときでは、<b>記録が別々</b>になることがあります。追加したあとは、ホーム画面から開いて使ってください。</p>
+      <div class="a2-btns"><button type="button" class="btn" data-a2="later">あとで</button><button type="button" class="btn solid" data-a2="ok">わかった</button></div></section>`;
+    document.body.appendChild(w);document.body.classList.add('lock');
+    const close=ok=>{if(ok)ls.set('a2hs',1);w.remove();removeEventListener('keydown',esc2);if(!openFn)document.body.classList.remove('lock');if(prev&&prev.focus)prev.focus({preventScroll:true});};
+    const esc2=e=>{if(e.key==='Escape')close(false);};addEventListener('keydown',esc2);
+    w.addEventListener('click',e=>{const b=e.target.closest('[data-a2]');if(b)close(b.dataset.a2==='ok');else if(e.target.classList.contains('a2-scrim'))close(false);});
+    requestAnimationFrame(()=>{w.classList.add('open');w.querySelector('[data-a2="ok"]').focus({preventScroll:true});});}
+  document.addEventListener('click',e=>{if(e.target.closest('[data-a2hs]'))a2Open();});
+  if((A2IOS||A2AND)&&!a2Stand()&&!ls.get('a2hs',0))setTimeout(()=>{if(!openFn)a2Open();},1200);
   route();
 })();
 
