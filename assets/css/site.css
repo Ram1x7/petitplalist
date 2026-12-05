@@ -785,3 +785,8 @@ img.cur{display:inline-block;width:14px;height:14px;object-fit:contain;vertical-
 .bgrid rect.bg-b,.bgrid i.bg-b{fill:#f4c542;background:#f4c542;stroke:#d9a520;stroke-width:1.5;border:1.5px solid #d9a520}
 .bgrid figcaption{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--ink2)}
 .bgrid figcaption span{display:flex;align-items:center;gap:8px}.bgrid figcaption i{width:16px;height:16px;border-radius:4px;box-sizing:border-box;flex:none}
+.qhow{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 8px}
+.qhow figure{margin:0;flex:1 1 140px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:14px;background:var(--paper);border:1.5px solid var(--card-b)}
+.qhow figcaption{font-size:13px;color:var(--ink2);text-align:center;line-height:1.5}.qhow figcaption b{display:block;color:var(--ink);font-size:14px}
+.qhow rect.q-a{fill:#e8604f;stroke:#c2473a;stroke-width:1.5}.qhow rect.q-b{fill:#f4c542;stroke:#d9a520;stroke-width:1.5}
+.qnote{margin:6px 0 4px}.qnote li{font-size:14px;line-height:1.7}

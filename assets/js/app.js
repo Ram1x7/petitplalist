@@ -254,6 +254,18 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       ${thumbOr(pImg(x),x.name,x.rar.length?RAR[x.rar.at(-1)]?.c||'':'')}<div class="body"><div class="meta"><span class="no">${PCAT(x)}</span></div><h2 class="name">${esc(x.name)}</h2><p class="tags"><span>${sub}</span></p></div>
       <div class="recs">${rec('p',x.id,g,'入手')}</div></li>`;}
   const bGrid=()=>{const c=24,r=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++){const inn=x>0&&x<4&&y>0&&y<4,ctr=x===2&&y===2,k=inn&&!ctr?((x+y)%2?'b':'a'):'e';r.push(`<rect x="${x*c+1}" y="${y*c+1}" width="${c-2}" height="${c-2}" rx="5" class="bg-${k}"/>`);}return `<svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="2色の花を3×3にたがいちがいに植え、まん中とまわりのマスをあけた図">${r.join('')}</svg>`;};
+  const qGrid=mix=>{const c=36,r=[];for(let y=0;y<3;y++)for(let x=0;x<3;x++){const k=mix&&(x+y)%2?'b':'a';r.push(`<rect x="${x*c+2}" y="${y*c+2}" width="${c-4}" height="${c-4}" rx="7" class="q-${k}"/>`);}return `<svg viewBox="0 0 112 112" width="104" height="104" role="img" aria-label="${mix?'2種類の作物をたがいちがいに植えた図':'同じ作物をまとめて植えた図'}">${r.join('')}</svg>`;};
+  const QHOW=`<h3 class="d-h">変わった作物・大きな作物の育て方</h3>
+    <div class="qhow"><figure>${qGrid(1)}<figcaption><b>変わった作物</b>ちがう種類の作物を、となりどうしに植える</figcaption></figure><figure>${qGrid(0)}<figcaption><b>大きな作物</b>同じ種類の作物を、まとめて植える</figcaption></figure></div>
+    <ul class="dots qnote"><li><b>変わった作物</b>：毎日水をあげると、実ったときに色や形がかわった実になることがあります。たがいちがいに植えると作りやすいです。かならずできるわけではないので、できなかったらもう一度育てましょう。</li>
+    <li><b>大きな作物</b>：毎日水をあげると、ふつうより大きな実になることがあります。ぎっしり植えると虫がつきやすいので、こまめに水をあげて土をかわかさないようにし、虫は虫捕り網でつかまえましょう。</li>
+    <li><b>育てられるようになるには</b>：ルカの樹をレベル2にして、栽培レベル1のタスクを終わらせます。</li></ul>
+    <h3 class="d-h">変わった作物・大きな作物の使いみち</h3>
+    <p class="pref"><b>栽培レベルを上げるときに使う</b></p><ul class="lvlist"><li><b>Lv.4</b><span>変わった作物を2こ収穫する</span></li><li><b>Lv.5</b><span>大きな作物を2こ収穫する</span></li><li><b>Lv.8</b><span>変わった作物を5こ収穫する</span></li><li><b>Lv.11</b><span>変わった作物と大きな作物を、10こずつ収穫する</span></li></ul>
+    <dl class="d-grid"><div class="w"><dt>夢幻の作物</dt><dd>同じ種類の、変わった作物と大きな作物の両方がいります（栽培レベル6から）。実っても収穫しないで、畑に残しておきます。</dd></div>
+    <div class="w"><dt>売る</dt><dd>グレンマートや青果市で、ふつうの作物より高く売れます。</dd></div>
+    <div class="w"><dt>料理</dt><dd>料理の材料になります。これがないと作れない料理もあります。</dd></div>
+    <div class="w"><dt>体力</dt><dd>大きな作物は、食べたときに体力がたくさん回復します（トマトは15、大きなトマトは35）。</dd></div></dl>`;
   function plDetail(x){const g=R.p.has(x.id),m=IMG.plant[x.id]||{forms:[],colors:[]};
     const tile=(src,l)=>`<li><div class="vimg">${src?`<img src="${src}" alt="" width="64" height="64">`:''}</div><span>${esc(l)}</span></li>`;
     return `<div class="d-hero ${x.rar.length?RAR[x.rar.at(-1)]?.c||'':''}">${pImg(x)?`<img src="${pImg(x)}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">植物 ・ ${PCAT(x)}</p><h2 class="d-name">${esc(x.name)}</h2>
@@ -262,7 +274,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       ${x.mat&&MAi[x.mat]?`<h3 class="d-h">切るとときどき手に入る素材</h3><p class="pref">${go('m',x.mat,MAi[x.mat].name)}</p>`:''}
       ${x.fruit&&PLi[x.fruit]?`<h3 class="d-h">木になる実</h3><p class="pref">${go('p',x.fruit,PLi[x.fruit].name)}</p>`:''}${x.tree&&PLi[x.tree]?`<h3 class="d-h">この実がなる木</h3><p class="pref">${go('p',x.tree,PLi[x.tree].name)}</p>`:''}${x.stock?`<h3 class="d-h">${esc(x.stock.gal)}の星で育つ株</h3><ul class="variants">${tile(x.stock.img,x.stock.name)}</ul><p class="note">${esc(x.stock.name)}は、${esc(x.stock.how)}。</p>`:''}
       ${x.grow?`<h3 class="d-h">育て方 ${tmpTag}</h3><dl class="d-grid"><div><dt>育つまでの時間</dt><dd>${fmtH(x.grow.h)}</dd></div><div><dt>種の値段</dt><dd>${x.grow.seed}</dd></div><div><dt>売ったときの値段（目安）</dt><dd>${x.grow.price}</dd></div><div><dt>育てられるレベル</dt><dd>${x.grow.lv!=null?`栽培レベル ${x.grow.lv} から`:'しらべ中'}</dd></div></dl>${TMP}`:''}
-      ${m.forms.length?`<h3 class="d-h">品質のちがい</h3><ul class="variants">${tile(m.base,x.name)}${m.forms.map(f=>tile(f.src,f.label)).join('')}</ul><p class="note">「レインボーの夢幻の王様」など、とくべつな作物は、わかったら追加します。</p>`:''}
+      ${m.forms.length?`<h3 class="d-h">品質のちがい</h3><ul class="variants">${tile(m.base,x.name)}${m.forms.map(f=>tile(f.src,f.label)).join('')}</ul><p class="note">「レインボーの夢幻の王様」など、とくべつな作物は、わかったら追加します。</p>`:''}${m.forms.length?QHOW:''}
       ${m.colors.length?`<h3 class="d-h">色（${m.colors.length}色）</h3><ul class="variants">${m.colors.map(c=>tile(c.src,c.label)).join('')}</ul>`:''}
       ${x.breed?`<h3 class="d-h">かけあわせ（交配）</h3><ul class="breed">${x.breed.map(([a,b,c])=>{const cs=(IMG.plant[x.id]||{}).colors||[],f=l=>{const m=cs.find(y=>y.label===l);return m?`<img src="${m.src}" alt="" width="28" height="28" loading="lazy">`:'';};return `<li><span>${f(a)}${esc(a)}</span><i>＋</i><span>${f(b)}${esc(b)}</span><i>→</i><b>${f(c)}${esc(c)}</b></li>`;}).join('')}</ul><p class="note">左の2色をかけ合わせると、右の色が生まれます。</p><h3 class="d-h">かけあわせの植え方</h3><figure class="bgrid">${bGrid()}<figcaption><span><i class="bg-a"></i>1つめの色</span><span><i class="bg-b"></i>2つめの色</span><span><i class="bg-e"></i>あけておくマス</span></figcaption></figure><p class="note">かけ合わせたい2色の花を、3×3のマスに、たがいちがいになるように植えます。まん中と、まわりのマスはあけておきます。あいているマスに、新しい色の花が生えてくることがあります。</p>`:''}
       ${!pImg(x)?'<p class="note">※ 画像は準備中です。</p>':''}${x.nodex?'<p class="note">※ ゲームの図鑑（万象フォリオ）にはのっていません。手に入れたかどうかを記録できるように、このサイトでのせています。</p>':''}<p class="note">色や品質がちがっても、同じ種類はまとめて1つとして記録します。</p>`;}
