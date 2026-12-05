@@ -779,3 +779,9 @@ img.cur{display:inline-block;width:14px;height:14px;object-fit:contain;vertical-
 .pz-fig{margin:4px 0 8px}
 .pz-fig img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
 .pz-fig figcaption{margin-top:6px;font-size:12px;color:var(--ink2);text-align:center}
+.bgrid{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:6px 0 0}
+.bgrid svg{flex:none}.bgrid rect.bg-e,.bgrid i.bg-e{fill:var(--paper);background:var(--paper);stroke:var(--card-b);stroke-width:1.5;stroke-dasharray:3 3;border:1.5px dashed var(--card-b)}
+.bgrid rect.bg-a,.bgrid i.bg-a{fill:#fff;background:#fff;stroke:#c9c2b4;stroke-width:1.5;border:1.5px solid #c9c2b4}
+.bgrid rect.bg-b,.bgrid i.bg-b{fill:#f4c542;background:#f4c542;stroke:#d9a520;stroke-width:1.5;border:1.5px solid #d9a520}
+.bgrid figcaption{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--ink2)}
+.bgrid figcaption span{display:flex;align-items:center;gap:8px}.bgrid figcaption i{width:16px;height:16px;border-radius:4px;box-sizing:border-box;flex:none}
