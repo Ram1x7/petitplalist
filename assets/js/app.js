@@ -255,6 +255,13 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <div class="recs">${rec('p',x.id,g,'入手')}</div></li>`;}
   const bGrid=()=>{const c=24,r=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++){const inn=x>0&&x<4&&y>0&&y<4,ctr=x===2&&y===2,k=inn&&!ctr?((x+y)%2?'b':'a'):'e';r.push(`<rect x="${x*c+1}" y="${y*c+1}" width="${c-2}" height="${c-2}" rx="5" class="bg-${k}"/>`);}return `<svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="2色の花を3×3にたがいちがいに植え、まん中とまわりのマスをあけた図">${r.join('')}</svg>`;};
   const qGrid=mix=>{const c=36,r=[];for(let y=0;y<3;y++)for(let x=0;x<3;x++){const k=mix&&(x+y)%2?'b':'a';r.push(`<rect x="${x*c+2}" y="${y*c+2}" width="${c-4}" height="${c-4}" rx="7" class="q-${k}"/>`);}return `<svg viewBox="0 0 112 112" width="104" height="104" role="img" aria-label="${mix?'2種類の作物をたがいちがいに植えた図':'同じ作物をまとめて植えた図'}">${r.join('')}</svg>`;};
+  const cropBox=x=>{const c=x.crop,cr=c.crown.length?[Math.min(...c.crown),Math.max(...c.crown)]:null;
+    return `<h3 class="d-h">形ごとの売値</h3><dl class="d-grid">${c.sell.map(([l,p])=>`<div><dt>${esc(l)}</dt><dd>${p}</dd></div>`).join('')}${cr?`<div><dt>色つきの夢幻の${esc(x.name)}</dt><dd>${cr[0]===cr[1]?cr[0]:cr[0]+'〜'+cr[1]}</dd></div>`:''}</dl>
+    <p class="note">${c.rounds>1?`1つの株から${c.rounds}回までとれます。`:'1回とると、株はなくなります。'}1回に、いちばん多くて${c.max}個とれます。</p>
+    <h3 class="d-h">夢幻の作物の作り方</h3><ul class="dots qnote"><li>栽培レベルが6になると、作れるようになります。</li>
+    <li>育ちきった「大きな作物」と「変わった作物」を、シャベルで株ごとほり出して、たがやした土に植えかえます。2つを、となりあう4マスのまとまりの中に置きます。</li>
+    <li>毎日水をあげると、そばの作物が夢幻の作物になることがあります。かならずできるわけではありません。夢幻の作物は、まわり4マスの畑の栄養を使って育ちます。</li>
+    <li>栽培レベルが12になると、夢幻の作物が、さらに色つきの夢幻の作物になることがあります。近くに植えた花の色によって、なりやすい色が変わります。</li></ul>`;};
   const QHOW=`<h3 class="d-h">変わった作物・大きな作物の育て方</h3>
     <div class="qhow"><figure>${qGrid(1)}<figcaption><b>変わった作物</b>ちがう種類の作物を、となりどうしに植える</figcaption></figure><figure>${qGrid(0)}<figcaption><b>大きな作物</b>同じ種類の作物を、まとめて植える</figcaption></figure></div>
     <ul class="dots qnote"><li><b>変わった作物</b>：毎日水をあげると、実ったときに色や形がかわった実になることがあります。たがいちがいに植えると作りやすいです。かならずできるわけではないので、できなかったらもう一度育てましょう。</li>
@@ -274,7 +281,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       ${x.mat&&MAi[x.mat]?`<h3 class="d-h">切るとときどき手に入る素材</h3><p class="pref">${go('m',x.mat,MAi[x.mat].name)}</p>`:''}
       ${x.fruit&&PLi[x.fruit]?`<h3 class="d-h">木になる実</h3><p class="pref">${go('p',x.fruit,PLi[x.fruit].name)}</p>`:''}${x.tree&&PLi[x.tree]?`<h3 class="d-h">この実がなる木</h3><p class="pref">${go('p',x.tree,PLi[x.tree].name)}</p>`:''}${x.stock?`<h3 class="d-h">${esc(x.stock.gal)}の星で育つ株</h3><ul class="variants">${tile(x.stock.img,x.stock.name)}</ul><p class="note">${esc(x.stock.name)}は、${esc(x.stock.how)}。</p>`:''}
       ${x.grow?`<h3 class="d-h">育て方 ${tmpTag}</h3><dl class="d-grid"><div><dt>育つまでの時間</dt><dd>${fmtH(x.grow.h)}</dd></div><div><dt>種の値段</dt><dd>${x.grow.seed}</dd></div><div><dt>売ったときの値段（目安）</dt><dd>${x.grow.price}</dd></div><div><dt>育てられるレベル</dt><dd>${x.grow.lv!=null?`栽培レベル ${x.grow.lv} から`:'しらべ中'}</dd></div></dl>${TMP}`:''}
-      ${m.forms.length?`<h3 class="d-h">品質のちがい</h3><ul class="variants">${tile(m.base,x.name)}${m.forms.map(f=>tile(f.src,f.label)).join('')}</ul><p class="note">「レインボーの夢幻の王様」など、とくべつな作物は、わかったら追加します。</p>`:''}${m.forms.length?QHOW:''}
+      ${m.forms.length?`<h3 class="d-h">品質のちがい</h3><ul class="variants">${tile(m.base,x.name)}${m.forms.map(f=>tile(f.src,f.label)).join('')}</ul><p class="note">「レインボーの夢幻の王様」など、とくべつな作物は、わかったら追加します。</p>`:''}${m.forms.length?QHOW:''}${x.crop?cropBox(x):''}
       ${m.colors.length?`<h3 class="d-h">色（${m.colors.length}色）</h3><ul class="variants">${m.colors.map(c=>tile(c.src,c.label)).join('')}</ul>`:''}
       ${x.breed?`<h3 class="d-h">かけあわせ（交配）</h3><ul class="breed">${x.breed.map(([a,b,c])=>{const cs=(IMG.plant[x.id]||{}).colors||[],f=l=>{const m=cs.find(y=>y.label===l);return m?`<img src="${m.src}" alt="" width="28" height="28" loading="lazy">`:'';};return `<li><span>${f(a)}${esc(a)}</span><i>＋</i><span>${f(b)}${esc(b)}</span><i>→</i><b>${f(c)}${esc(c)}</b></li>`;}).join('')}</ul><p class="note">左の2色をかけ合わせると、右の色が生まれます。</p><h3 class="d-h">かけあわせの植え方</h3><figure class="bgrid">${bGrid()}<figcaption><span><i class="bg-a"></i>1つめの色</span><span><i class="bg-b"></i>2つめの色</span><span><i class="bg-e"></i>あけておくマス</span></figcaption></figure><p class="note">かけ合わせたい2色の花を、3×3のマスに、たがいちがいになるように植えます。まん中と、まわりのマスはあけておきます。あいているマスに、新しい色の花が生えてくることがあります。</p>`:''}
       ${!pImg(x)?'<p class="note">※ 画像は準備中です。</p>':''}${x.nodex?'<p class="note">※ ゲームの図鑑（万象フォリオ）にはのっていません。手に入れたかどうかを記録できるように、このサイトでのせています。</p>':''}<p class="note">色や品質がちがっても、同じ種類はまとめて1つとして記録します。</p>`;}
@@ -294,11 +301,12 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const ingPic=n=>n.split('/').map(k=>{const m=ING_IMG[k];if(m&&m.i)return `<span class="ingpic grp"><i class="gly g-${m.i}${m.t?' t-'+m.t:''}"></i></span>`;const src=ingSrc(k);return `<span class="ingpic${m&&m.g?' grp':''}">${src?`<img src="${src}" alt="" loading="lazy" width="40" height="40">`:`<img class="noimg" src="${NOIMG}" alt="" width="40" height="40">`}</span>`;}).join('');
   const ing=g=>`<span class="ing${g.q?' q':''}">${esc(g.n)}${g.q?`<em class="q-${RAR[g.q].c}">${QL[g.q]}</em>`:''}</span>`;
   /* 料理を食べたときの効果 */
-  const BUFF={'全力採集':{img:'gather',t:'木を切ったり、石をほったりしたときに、とれる素材がいっぺんに全部出てくる。',lv:{'Ⅰ':'6回まで'}},
+  const BUFF={'全力採集':{img:'gather',t:'木を切ったり、石をほったりしたときに、とれる素材がいっぺんに全部出てくる。',lv:{'Ⅰ':'6回まで','Ⅱ':'9回まで','Ⅲ':'15回まで'}},
     '全力撒き':{img:'spread',t:'1回の水やりや肥料やりで、まわりの畑9マスにまとめてとどく。',lv:{'Ⅰ':'10秒'}},
-    '高速耕し':{img:'till',t:'畑をたがやしたり、植えかえたりするのが速くなる。',lv:{'Ⅰ':'40秒','Ⅱ':'70秒'}},
+    '高速耕し':{img:'till',t:'畑をたがやしたり、植えかえたりするのが速くなる。',lv:{'Ⅰ':'40秒','Ⅱ':'70秒','Ⅲ':'100秒'}},
     '釣りパワー':{img:'fish',t:'川の魚はえさに食いつきやすくなり、海の魚は引きよせやすくなる。',lv:{'Ⅰ':'25秒','Ⅱ':'40秒','Ⅲ':'60秒'}},
     '忍び足':{img:'sneak',t:'しゃがんで歩くときに、生き物に気づかれにくくなる。',lv:{'Ⅰ':'25秒','Ⅱ':'40秒','Ⅲ':'60秒'}},
+    'ハッピーシェア':{img:'share',lb:'贈ったときに回復する体力',t:'この料理をだれかに贈ると、相手の体力が回復して、料理の効果もいっしょに分けあえる。',lv:{'Ⅰ':'+30','Ⅱ':'+50'}},
     'にじ色の水':{img:null,t:'食べてから180秒のあいだ、ときどき口からにじ色の水が出てしまう。ふしぎな料理だけの効果。',lv:{'':'180秒'}}};
   const bSplit=e=>{const m=e.match(/^(.+?)([ⅠⅡⅢ]?)$/);return [m[1],m[2]];};
   const bIc=k=>BUFF[k]&&BUFF[k].img?`<img class="bic" src="${AS}img/buff/${BUFF[k].img}.webp" alt="" width="20" height="20">`:'<span class="bic niji" aria-hidden="true"></span>';
@@ -307,7 +315,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     if(!('eff' in x))return '<p class="note">しらべ中</p>';
     if(!x.eff)return '<p class="note">この料理には、とくべつな効果はありません。</p>';
     const [k,l]=bSplit(x.eff),b=BUFF[k],k2=b&&b.lv[l]!=null;
-    return `<div class="bfx">${bIc(k)}<div><b>${esc(x.eff)}</b><p>${b?b.t:''}</p><p class="bt">${k==='全力採集'?'使える回数':'つづく時間'}：${k2?b.lv[l]:'しらべ中'}</p></div></div>`;}
+    return `<div class="bfx">${bIc(k)}<div><b>${esc(x.eff)}</b><p>${b?b.t:''}</p><p class="bt">${b&&b.lb?b.lb:k==='全力採集'?'使える回数':'つづく時間'}：${k2?b.lv[l]:'しらべ中'}</p></div></div>`;}
   const BUFFHELP=`<section class="panel qa bond"><details><summary><span class="qm" aria-hidden="true">?</span><span>料理を食べたときの効果 ${tmpTag}</span></summary>
     <p class="note">料理の中には、食べると少しのあいだ、とくべつな力がつくものがあります。Ⅰ・Ⅱ・Ⅲは強さで、数字が大きいほど長くつづきます。</p>
     <ul class="bhelp">${Object.entries(BUFF).filter(([k])=>k!=='にじ色の水').map(([k,b])=>`<li>${bIc(k)}<div><b>${k}</b><p>${b.t}</p><p class="bt">${Object.entries(b.lv).map(([l,v])=>`${k}${l}：${v}`).join(' ／ ')}</p></div></li>`).join('')}</ul></details></section>`;
@@ -317,7 +325,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <div class="recs">${rec('d',x.id,g,'作成')}</div></li>`;}
   function diDetail(x){const g=R.d.has(x.id);
     return `<div class="d-hero">${x.img?`<img src="${x.img}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">料理 ・ ${x.tool}${x.add?' '+tmpTag:''}</p><h2 class="d-name">${esc(x.name.ja)}</h2><div class="d-recs">${rec('d',x.id,g,'作成','lg')}</div>
-      <dl class="d-grid"><div><dt>体力の回復</dt><dd>${x.hp!=null?`+${x.hp}`:'しらべ中'}</dd></div><div><dt>売ったときの値段（★1）${x.stat?tmpTag:''}</dt><dd>${x.stat?x.stat.price:'しらべ中'}</dd></div></dl>${x.stat?TMP:''}
+      <dl class="d-grid"><div><dt>体力の回復</dt><dd>${x.hp!=null?`+${x.hp}`:'しらべ中'}</dd></div><div><dt>料理の種類</dt><dd>${x.kind||'しらべ中'}</dd></div><div><dt>覚えられるレベル</dt><dd>${x.lv?`料理レベル ${x.lv} から`:x.kind==='秘伝レシピ'?'イベントなどで覚える':'しらべ中'}</dd></div><div><dt>売ったときの値段</dt><dd>材料しだい${x.bp?`（料理の分 ${x.bp}）`:''}</dd></div></dl><p class="note">売ったときの値段は、使った材料の売値を合わせた数に、料理の分の値段を足して決まります。同じ料理でも、使った材料によって値段が変わります。その料理を何回も作って上手になると、さらに上乗せされます（Lv.2 で1割、Lv.3 で1割5分、Lv.4 で2割）。</p>
       <h3 class="d-h">食べたときの効果 ${tmpTag}</h3>${bBox(x)}
       <h3 class="d-h">材料（${x.ing.length}枠）</h3>${x.ing.length?`<ol class="ings">${x.ing.map(g=>`<li><span class="ingpics">${ingPic(g.n)}</span>${ing(g)}</li>`).join('')}</ol>${x.ing.some(g=>g.n.split('/').some(k=>ING_IMG[k]&&(ING_IMG[k].g||ING_IMG[k].i)))?'<p class="note">点線の丸は、そのなかまの食材なら、どれを使ってもよいところです。（中の絵や写真は、なかまの目じるしです）</p>':''}`:'<p class="note">しらべ中</p>'}
       <p class="note">「青以上」「紫以上」「金以上」は、その色の品質か、それより上の材料が必要なところです。「なんでも」は、どの食材でも使えるところです。</p>${x.add?`<p class="note tmp">※ この料理は、${x.img?'':'画像をじゅんび中です。'}料理の道具・材料・体力の回復は、仮の情報です。</p>`:''}`;}
@@ -342,7 +350,9 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     <li>たのまれた物をわたす：話の中でほしがった物をわたすと+4。</li>
     <li>夕ごはんにさそう：+1〜2（お話を進めるとできるようになる）。</li>
     <li>ほかにも、ヴィネットやハウスデコのお願いをかなえる、いっしょに遊ぶ、毎日のちょっとしたやりとりなどでも上がる。</li>
-    <li>お話で仲間になる住民（エササーニ・グレン・モーバ・モルス・トリクシー）には、親密度がない。</li></ul>${TMP}</details></section>`;
+    <li>お話で仲間になる住民（エササーニ・グレン・モーバ・モルス・トリクシー）には、親密度がない。</li></ul>
+    <p class="note">親密度が上がると、できることがふえていきます（さそえる住民はみんな同じです）。</p>
+    <ul class="lvlist"><li><b>Lv.1</b><span>連絡先をこうかんして、住民のことを見られるようになる</span></li><li><b>Lv.2</b><span>いつでも自分の星に遊びに来てもらえる</span></li><li><b>Lv.3</b><span>引っこしをお願いできる</span></li><li><b>Lv.4</b><span>いっしょに写真をとれる</span></li><li><b>Lv.5</b><span>着る服をすすめられる</span></li><li><b>Lv.6</b><span>住民の家のかざりつけを手伝える</span></li><li><b>Lv.7</b><span>いっしょに遊びに出かけるよう、さそえる</span></li><li><b>Lv.8</b><span>その住民とだけできる遊びと、とくべつな呼び名がもらえる</span></li></ul>${TMP}</details></section>`;
   const neighborsPage=el=>{el.innerHTML=head('Neighbors','住民一覧','誕生日や、どの銀河から来たかが見られます。住んでいる住民を記録できます。');
     return listView(el,{items:NB,cats:[['all','すべて'],['招待','招待できる'],['物語','お話で仲間になる']],catOf:x=>x.type,text:x=>x.name+x.title+x.galaxy+(x.pref?x.pref.gifts.join('')+x.pref.likes.join(''):''),ph:'名前・好きなもので検索',chips:[['記録',[['un','','未入居']]],['銀河',[['g','ヘシャ','ヘシャ'],['g','タファ','タファ'],['g','ノーヴァン','ノーヴァン'],['g','パシャ','パシャ']]]],pass:(x,f)=>(!f.g||x.galaxy===f.g)&&(!f.un||!R.n.has(x.id)),card:nbCard,detail:nbDetail,top:BOND});};
   const JELLY='<img class="jelly" src="'+AS+'img/ui/jelly.webp" alt="マーケットゼリー" width="18" height="18">';
@@ -626,6 +636,8 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <dl class="d-grid"><div><dt>どんな小島</dt><dd>${esc(x.kind)}</dd></div><div><dt>場所</dt><dd>${x.gal}（${x.sea}）</dd></div><div><dt>時間帯</dt><dd>${tIc(x.time)}</dd></div><div><dt>天気</dt><dd>${x.weather==='雪'?wIc('雪'):wxImg('晴れ')+'晴れ'}</dd></div></dl>
       ${x.pz?`<h3 class="d-h">さ迷い案内板（なぞとき）</h3>${x.pzImg?`<figure class="pz-fig"><img src="${x.pzImg}" alt="${esc(x.name)}のなぞときの盤面" loading="lazy" width="960" height="524"><figcaption>コマが同じ色のマスにそろったところ</figcaption></figure>`:''}<p class="note">${esc(x.pz)}</p><p class="note">なぞときを手伝うと、「旅する漂流星」がもらえます。</p>`:''}
       <h3 class="d-h">たくさんとれるもの</h3>${x.sp.length?`<div class="pref">${x.sp.map(spTag).join('')}</div>`:'<p class="note">しらべ中</p>'}
+      ${x.visits?`<p class="note">この小島は、星の海の旅で${x.visits}回あそびに行くと、行けるようになります。</p>`:''}
+      ${x.help&&x.help.length?`<h3 class="d-h">いっしょに行くと役に立つ住民</h3><div class="pref">${x.help.filter(h=>NBi[h[0]]).map(([n,r])=>go('n',n,NBi[n].name+(r>1?'（とても得意）':'（得意）'),r>1?'gift':'like')).join('')}</div><p class="note">この小島でやることが得意な住民です。いっしょに連れて行くと、旅が楽になります。</p>`:''}
       ${x.nb.length?`<h3 class="d-h">会える住民</h3><div class="pref">${x.nb.map(n=>go('n',n,NBi[n].name,'gift')).join('')}</div>`:''}
       <h3 class="d-h">出てくる生き物（${x.cre.length}種）</h3>${x.cre.length?`<div class="pref">${x.cre.map(c=>go('c',c,CREi[c].name.ja,R.c.has(c)?'gift':'')).join('')}</div><p class="note">色がついているのは、もう入手した生き物です。季節や時間で出てこないものもあります。</p>`:'<p class="note">この小島では、生き物はとれません。</p>'}${TMP}`;}
   const isletsPage=el=>{el.innerHTML=head('Islets','小島',`星の海の旅で行ける ${IS.length}か所 の小島です。とれるものや、出てくる生き物が見られます。`);
