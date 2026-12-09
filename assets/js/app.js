@@ -310,9 +310,13 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const nbDetail=x=>`<div class="d-hero nb-hero">${IMG.nb[x.id]?.full?`<img class="full" src="${IMG.nb[x.id].full}" alt="${esc(x.name)}の立ち絵" width="300" height="300">`:IMG.nb[x.id]?.icon?`<img src="${IMG.nb[x.id].icon}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">住民 ・ ${x.type==='招待'?'さそえる住民':'お話で仲間になる住民'}</p><h2 class="d-name">${esc(x.name)}</h2><div class="d-recs">${rec('n',x.id,R.n.has(x.id),'入居','lg')}</div>
     <dl class="d-grid"><div><dt>肩書き${x.titleTmp?' '+tmpTag:''}</dt><dd>${esc(x.title)}</dd></div><div><dt>星系</dt><dd>${x.galaxy}</dd></div><div><dt>誕生日</dt><dd>${ic('cake')}${x.birthday}</dd></div><div><dt>声（声優）</dt><dd>${x.cv?esc(x.cv):'しらべ中'}</dd></div></dl>
     ${x.type==='招待'?`<h3 class="d-h">好きな贈り物${x.pref&&x.pref.tmp?' '+tmpTag:''}</h3>${x.pref?prefGroup('特に好きな物',x.pref.gifts,'gift')+prefGroup('好きなもの',x.pref.likes,'like')+prefGroup('苦手なもの',x.pref.dislikes,'dis'):'<p class="note">しらべ中</p>'}`:''}${x.note?`<p class="note">※ ${x.note}</p>`:''}${nbMore(x)}`;
-  const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].length?`<p class="pref"><b>${l}</b>${c[k].map(g=>`<span class="ptag ${cl}">${esc(g)}</span>`).join('')}</p>`:'';
+  const NB_RANK=l=>l<=2?'顔見知り':l<=5?'気の合う仲間':l<=7?'心の絆':'ソウルメイト';
+const nbAbility=ab=>{if(!ab[0]||ab[0].length<4)return `<ul class="lvlist">${ab.map(([l,t])=>`<li><b>Lv.${l}</b><span>${esc(t)}</span></li>`).join('')}</ul>`;
+  let r='';return `<ul class="lvlist nb-ab">${ab.map(([l,h,t,k])=>{const rk=NB_RANK(l),head=rk!==r?`<li class="rk">${esc(rk)}</li>`:'';r=rk;
+    return `${head}<li><b>Lv.${l}</b><img src="${AS}img/ui/bond-${k}.webp" alt="" width="40" height="40" loading="lazy"><span><strong>${esc(h)}</strong><small>${esc(t)}</small></span></li>`;}).join('')}</ul>`;};
+const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].length?`<p class="pref"><b>${l}</b>${c[k].map(g=>`<span class="ptag ${cl}">${esc(g)}</span>`).join('')}</p>`:'';
     return `<h3 class="d-h">会える場所と、住んでもらう方法 ${tmpTag}</h3><dl class="d-grid"><div class="w"><dt>会える場所</dt><dd>${x.meet?esc(x.meet):'しらべ中'}</dd></div><div class="w"><dt>住んでもらう条件</dt><dd>${x.move?esc(x.move):'しらべ中'}</dd></div></dl>
-    <h3 class="d-h">仲よくなるとできること ${x.ok?'':tmpTag}</h3>${story?'<p class="note">お話で仲間になる住民には、親密度がありません。話しかけても、プレゼントをしても変わりません。</p>':x.ability&&x.ability.length?`<ul class="lvlist">${x.ability.map(([l,t])=>`<li><b>Lv.${l}</b><span>${esc(t)}</span></li>`).join('')}</ul>`:'<p class="note">しらべ中</p>'}${x.keep?`<h3 class="d-h">親密度の段階ごとにもらえるもの</h3><ul class="lvlist nb-keep">${x.keep.map(nbReward).join('')}</ul>${x.keep.some(k=>k[3])?'<p class="note">「仮」がついているものは、ゲームの中での名前をしらべ中です。</p>':''}`:''}
+    <h3 class="d-h">仲よくなるとできること ${x.ok?'':tmpTag}</h3>${story?'<p class="note">お話で仲間になる住民には、親密度がありません。話しかけても、プレゼントをしても変わりません。</p>':x.ability&&x.ability.length?nbAbility(x.ability):'<p class="note">しらべ中</p>'}${x.keep?`<h3 class="d-h">親密度の段階ごとにもらえるもの</h3><ul class="lvlist nb-keep">${x.keep.map(nbReward).join('')}</ul>${x.keep.some(k=>k[3])?'<p class="note">「仮」がついているものは、ゲームの中での名前をしらべ中です。</p>':''}`:''}
     ${story?'':`<h3 class="d-h">いっしょに出かけたときの得意・苦手 ${tmpTag}</h3>${c&&(c.ex.length||c.fan.length||c.weak.length)?cs('ex','とても得意','gift')+cs('fan','得意','like')+cs('weak','苦手','dis'):'<p class="note">しらべ中</p>'}`}${TMP}`;};
   const BOND=`<section class="panel qa bond"><details><summary><span class="qm" aria-hidden="true">?</span><span>親密度（仲よし度）の上げ方 ${tmpTag}</span></summary>
     <ul class="dots"><li>はじめて会うとLv.1。2回目に会うとLv.2になり、自分の星にさそえる。さそったあとの小さなお願いをかなえるとLv.3になり、住める人数にあきがあれば、引っこしをお願いできる。</li>
@@ -738,7 +742,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     if(SEG[k]){k=k+'/'+SEG[k][0][0];history.replaceState(null,'',U(k));}
     const render=k===guideArticleKey?guideArticlePage:ROUTES[k]||homePage;if(render===homePage)k='home';shownKey=k;
     const top=k.split('/')[0];closeDetail(true);const el=$('#page');el.innerHTML='';
-    const wrap=document.createElement('div');wrap.className='pg pg-'+top;
+    const wrap=document.createElement('div');wrap.className='pg pg-'+top+(render===guideArticlePage?' pg-article':'');
     let lim=false;try{lim=sessionStorage.getItem('petitpla-lim')==='1';sessionStorage.removeItem('petitpla-lim');}catch(_){}
     INIT_F=lim&&k==='zukan/creatures'?{lim:true}:null;
     redraw=render(wrap,animate)||null;el.appendChild(wrap);INIT_F=null;
