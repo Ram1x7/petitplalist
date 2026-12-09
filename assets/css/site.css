@@ -596,6 +596,20 @@ input,textarea,select,.code code{-webkit-user-select:text;user-select:text}
 .lvlist{display:grid;gap:6px;margin:6px 0 0}
 .lvlist li{display:flex;gap:10px;align-items:baseline;padding:8px 12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--rb);font-size:15px}
 .lvlist b{font-family:var(--f-num);color:var(--acc2);flex:none;min-width:3.2em}
+.crowns{display:grid;gap:6px;margin:6px 0 0;padding:0;list-style:none}
+.crowns li{display:flex;gap:10px;align-items:center;padding:6px 12px 6px 6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--rb)}
+.crowns img{flex:none;width:56px;height:56px;object-fit:contain}
+.crowns span{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.crowns b{font-size:15px;line-height:1.35}
+.crowns small{font-size:13px;opacity:.85}
+.crowns em{font-style:normal;font-weight:700}
+.crowns i::before{content:"売値 ";font-family:inherit;font-size:11px;opacity:.7}
+.crowns i{font-style:normal;font-family:var(--f-num);font-weight:700;color:var(--acc2);flex:none}
+.vprice .vp{font-family:var(--f-num);font-size:14px;color:var(--acc2)}
+.vprice .vp::before{content:"売値 ";font-family:inherit;font-size:11px;font-weight:700;color:inherit;opacity:.7}
+.crown-fl{margin:8px 0 0}
+.crown-fl summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--acc2);padding:6px 0}
+.crown-fl .d-grid{margin-top:4px}
 .nb-keep li{align-items:center}
 .nb-keep img{flex:none;object-fit:contain;border-radius:4px}
 
@@ -758,6 +772,14 @@ img.cur{display:inline-block;width:14px;height:14px;object-fit:contain;vertical-
 .thumb.isle .sgi{width:38px;height:38px;margin:0;background:var(--ink)}
 .isle-hero{display:grid;place-items:center;width:100%;height:100%;min-height:150px}
 .isle-hero .sgi{width:110px;height:110px;margin:0;background:var(--ink)}
+.thumb.isle.isph{width:92px;height:64px;border-radius:12px;overflow:hidden;background:var(--paper2)}
+.thumb.isle.isph img{width:100%;height:100%;object-fit:cover;filter:none}
+.thumb.isle.isph .sgi{position:absolute;right:3px;bottom:3px;width:20px;height:20px;background:#fff6e2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+.d-hero.isle-ph,.d-hero.isle-ph:not(.nb-hero){position:relative;min-height:0;display:block;padding:0;background:var(--paper2)}
+.d-hero img.isle-photo{display:block;width:100%;height:auto;aspect-ratio:540/96;object-fit:cover;filter:none}
+@media (max-width:640px){.d-hero img.isle-photo{aspect-ratio:540/150}}
+.d-hero>.isle-badge{position:absolute;left:10px;bottom:10px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(30,30,60,.55)}
+.isle-badge .sgi{width:24px;height:24px;margin:0;background:#fff6e2}
 /* なぞときの盤面の写真 */
 .pz-fig{margin:4px 0 8px}
 .pz-fig img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
@@ -816,3 +838,7 @@ main.guide-read{max-width:820px}
 .guide-banner{max-width:590px;margin-inline:auto}
 .guide-banner img{display:block;width:100%;height:auto;border-radius:10px}
 .guide-banner figcaption{margin:8px 0 0}
+.ptag img.spi{width:22px;height:22px;margin:0 5px 0 -6px;object-fit:contain;flex:none}
+.tags img.spi{width:18px;height:18px;margin-left:-4px;object-fit:contain;flex:none}
+img.dsi{width:20px;height:20px;vertical-align:-4px;margin-right:4px;object-fit:contain}
+.tags img.dsi{width:17px;height:17px;margin:0 1px 0 -3px}
