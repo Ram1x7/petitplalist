@@ -329,7 +329,14 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const trailPage=el=>{el.innerHTML=head('Lumi Trail','ルミートレイル','実績を段階ごとに記録できます。段階をおすと、そこまでクリアしたことになります。')+`<main class="wrap"><section class="panel trw-note"><p>${TRI}<b>トレイル</b>は、星の生活で使うお金です。段階をクリアすると、トレイルと${LUKA}<b>ルカ</b>（ルカの樹を育てるのに使うもの）がもらえます。段階の下の数字は、もらえるトレイルとルカの数です。まだ分からないところは、出していません。</p></section></main>`;
     const draw=listView(el,{items:TR,cats:[['all','すべて'],...TC.filter(c=>TR.some(x=>x.cat===c.id)).map(c=>[c.id,trIc(c.id)+c.name.replace('トレイル・','').replace('のトレイル','')])],catOf:x=>x.cat,text:x=>x.name+x.how,ph:'名前・内容で検索',
       chips:[['un','','未完了'],['started','','進行中']],pass:(x,f)=>(!f.un||trailDone(x)<x.stages.length)&&(!f.started||(trailDone(x)>0&&trailDone(x)<x.stages.length)),card:trCard,cls:'trail'});
-    el.querySelector('.list').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b)return;const [id,k]=b.dataset.step.split(':').map(Number);const was=trailDone({id});R.tr[id]=was===k?k-1:k;save();draw();});
+    const list=el.querySelector('.list');
+    list.addEventListener('click',e=>{
+      const b=e.target.closest('[data-step]');if(!b)return;
+      const [id,k]=b.dataset.step.split(':').map(Number),was=trailDone({id});
+      const focus=document.activeElement===b,y=scrollY;
+      R.tr[id]=was===k?k-1:k;save();draw(false);scrollTo(0,y);
+      if(focus)list.querySelector(`[data-step="${id}:${k}"]`)?.focus({preventScroll:true});
+    });
     return draw;};
 
   /* ================= info ================= */
@@ -409,17 +416,17 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   /* ================= home & record ================= */
   function totals(){const trTot=TR.reduce((s,x)=>s+x.stages.length,0),trDone=TR.reduce((s,x)=>s+trailDone(x),0);
     return [['生物（入手）',R.c.size,CRE.length,'#/zukan/creatures'],[`生物（${RANKI}MAX）`,R.cmax.size,CRE.length,'#/zukan/creatures','gold'],['植物',R.p.size,PL.length,'#/zukan/plants'],['料理',R.d.size,DISH.length,'#/zukan/dishes'],['家具',R.f.size,FU.length,'#/zukan/furniture'],['住民',R.n.size,NB.length,'#/list/neighbors'],['モーション',R.m.size,MO.length,'#/list/motions'],['ルミートレイル',trDone,trTot,'#/list/trail']];}
-  const homePage=el=>{const t=totals(),all=t.reduce((s,x)=>s+x[1],0),den=t.reduce((s,x)=>s+x[2],0);
+  const homePage=(el,animate)=>{const t=totals(),all=t.reduce((s,x)=>s+x[1],0),den=t.reduce((s,x)=>s+x[2],0);
     const code=CODES.filter(c=>codeLive(c)&&!R.code.has(c.code)).sort((a,b)=>codeT(a)-codeT(b))[0];
     el.innerHTML=$('#heroTpl').innerHTML+`<main class="wrap home">
       <a class="panel rv guidecard" href="#/guide/beginner"><span class="gc-en">攻略ガイド</span><b>初心者ガイド</b><span class="note">星での暮らしをはじめたら、最初にやっておきたいこと</span><span class="go" aria-hidden="true">→</span></a>
       <section class="panel rv prog"><h2 class="sec">記録の進み具合</h2><div class="ring" style="--p:${pct(all,den)}"><b>${pct(all,den)}<small>%</small></b><span>全体</span></div><div class="meters">${t.map(x=>`<a href="${x[3]}">${meter(x[1],x[2],x[0],x[4]||'')}</a>`).join('')}</div></section>
       <section class="rv"><h2 class="sec">お知らせ</h2><ul class="stack">${EVENTS.filter(e=>evState(e)!=='end'&&(e.group||'limited')==='limited').map(e=>evRow(e,true)).join('')}${code?codeRow(code):''}</ul></section>
       <section class="rv"><h2 class="sec">図鑑と一覧</h2><div class="tiles">${[['#/zukan/creatures','生物',`${CRE.length}種`,'creatures'],['#/zukan/plants','植物',`${PL.length}種類`,'plants'],['#/zukan/dishes','料理',`${DISH.length}品`,'dishes'],['#/zukan/furniture','家具',`${FU.length}こ`,'furniture'],['#/list/neighbors','ご近所さん',`${NB.length}人`],['#/list/islets','スターランド',`${IS.length}か所`],['#/calc','材料計算','家具の素材'],['#/list/motions','モーション',`${MO.length}種`],['#/list/trail','ルミートレイル',`${TR.length}項目`],['#/info/gacha','星海の呼び舟',`${D.gacha.length}件`],['#/info/codes','交換コード',`${CODES.filter(codeLive).length}件`]].map(([h,a,b,k])=>`<a class="tile${k?' tci':''}" href="${h}">${k?`<span class="tic">${catIc(k)}</span>`:''}<b>${a}</b><small>${b}</small></a>`).join('')}</div></section></main>`;
-    reveal(el);};
+    reveal(el,animate);};
   const recordMap=x=>x!=null&&typeof x==='object'&&!Array.isArray(x);
   const countMap=(x,id)=>recordMap(x)&&Object.entries(x).every(([k,n])=>id.test(k)&&Number.isSafeInteger(n)&&n>=0);
-  const recordPage=el=>{const t=totals();
+  const recordPage=(el,animate)=>{const t=totals();
     el.innerHTML=head('Records & Backup','記録とバックアップ','種類ごとに、どれだけ集めたかを見られます。記録のバックアップもできます。')+`<main class="wrap"><section class="panel rv"><div class="meters">${t.map(x=>`<a href="${x[3]}">${meter(x[1],x[2],x[0],x[4]||'')}</a>`).join('')}</div><p class="note">生物（レインボー） <b>${R.rainbow.size}種</b></p></section>
       <section class="panel rv bk"><h2 class="sec">バックアップ</h2><p>収集記録と、材料計算の「作りたい家具」「持っている数」を書き出せます。スマホを買いかえる前や、ブラウザを変える前に、ファイルを残しておいてください。</p>
       <div class="bk-btns"><button type="button" class="btn solid" id="exp">書き出す</button><label class="btn">読み込む<input type="file" id="imp" accept="application/json" hidden></label></div><p class="note">読みこむと、収集記録がファイルの内容に入れかわります。材料計算の記録があるファイルでは、材料計算も入れかわります。レインボーの記録が入っていない古いファイルを読み込んでも、今のレインボーの記録は残ります。</p></section></main>`;
@@ -434,7 +441,8 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       const rainbow=d.rainbow??d.crb??R.rainbow;
       SETS.forEach(k=>R[k]=new Set(d[k]||[]));restoreRainbow(rainbow);R.tr=d.tr||{};
       if(hasCalc){CALC.list=d.calc??CALC.list;CALC.have=d.have??CALC.have;calcSave();}
-      save();toast('読み込みました');route();}).catch(()=>toast('読み込めませんでした'));};reveal(el);};
+      const y=scrollY;
+      save();toast('読み込みました');route(false);scrollTo(0,y);}).catch(()=>toast('読み込めませんでした'));};reveal(el,animate);};
 
   /* ================= about: privacy / terms / contact ================= */
   const ext=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
