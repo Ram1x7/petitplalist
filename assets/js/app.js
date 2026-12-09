@@ -296,7 +296,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const NB_REWARD_ITEM={'コイン':1,'ルカの芽':6};
   const nbReward=([level,label,qty,tmp])=>{
     const name=label.match(/「(.+)」$/)?.[1]||label;
-    const src=IMG.item[NB_REWARD_ITEM[label]]||giftImages.get(name);
+    const src=IMG.item[NB_REWARD_ITEM[label]]||giftImages.get(name)||(label.startsWith('モーション')?AS+'img/item/motion.webp':label.startsWith('ルカの実')?AS+'img/item/luka-fruit.webp':'');
     return `<li><b>段階${level}</b>${src?`<img src="${esc(src)}" alt="" width="28" height="28" loading="lazy">`:''}<span>${esc(label)}${qty?' ×'+qty:''}${tmp?' '+tmpTag:''}</span></li>`;
   };
   const nbDetail=x=>`<div class="d-hero nb-hero">${IMG.nb[x.id]?.full?`<img class="full" src="${IMG.nb[x.id].full}" alt="${esc(x.name)}の立ち絵">`:IMG.nb[x.id]?.icon?`<img src="${IMG.nb[x.id].icon}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">住民 ・ ${x.type==='招待'?'さそえる住民':'お話で仲間になる住民'}</p><h2 class="d-name">${esc(x.name)}</h2><div class="d-recs">${rec('n',x.id,R.n.has(x.id),'入居','lg')}</div>
