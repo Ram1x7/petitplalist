@@ -194,6 +194,9 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <div class="recs">${rec('p',x.id,g,'入手')}</div></li>`;}
   const bGrid=()=>{const c=24,r=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++){const inn=x>0&&x<4&&y>0&&y<4,ctr=x===2&&y===2,k=inn&&!ctr?((x+y)%2?'b':'a'):'e';r.push(`<rect x="${x*c+1}" y="${y*c+1}" width="${c-2}" height="${c-2}" rx="5" class="bg-${k}"/>`);}return `<svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="2色の花を3×3にたがいちがいに植え、まん中とまわりのマスをあけた図">${r.join('')}</svg>`;};
   const qGrid=mix=>{const c=36,r=[];for(let y=0;y<3;y++)for(let x=0;x<3;x++){const k=mix&&(x+y)%2?'b':'a';r.push(`<rect x="${x*c+2}" y="${y*c+2}" width="${c-4}" height="${c-4}" rx="7" class="q-${k}"/>`);}return `<svg viewBox="0 0 112 112" width="104" height="104" role="img" aria-label="${mix?'2種類の作物をたがいちがいに植えた図':'同じ作物をまとめて植えた図'}">${r.join('')}</svg>`;};
+  const flTag=n=>{const pl=PL.filter(x=>n.endsWith(x.name)).sort((a,b)=>b.name.length-a.name.length)[0];if(!pl)return `<span class="ptag">${esc(n)}</span>`;
+    const c=n.slice(0,-pl.name.length).replace(/の$/,'').replace(/い$/,'').replace(/色$/,''),v=c&&((IMG.plant[pl.id]||{}).colors||[]).find(y=>y.label===c);
+    return goI('p',pl.id,n,'',v?v.src:pImg(pl));};
   const CROWN_FL={'赤':'ピンクのコウシンバラ・ピンクのストック・赤いヒマワリ・赤いキングプロテア・ヘシャの花木','黄':'黄色いユリ・黄色いデイジー・黄色いダリア・オレンジのダリア・イチョウの木','青':'青いコウシンバラ・青いアガパンサス・バイオレットパープルのデイジー・スカイブルーのフウリンソウ','水色':'青いフウリンソウ・青いユリ・青いデイジー・水色のコウシンバラ','緑':'緑のヒマワリ・ライムカラーのデイジー・ライムカラーのアマリリス・スギの木','紫':'紫のストック・紫のキングプロテア・紫のマツバボタン・紫のアガパンサス'};
   const cropBox=(x,m)=>{const c=x.crop,sd=c.seed||{},ci=m.crowns||[],price=Object.fromEntries(c.sell);
     const used=[...new Set((c.crowns||[]).flatMap(r=>r.c==='緑か水色'?['緑','水色']:[r.c]))];
@@ -204,7 +207,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     <p class="note">数字は、グレンマートで売ったときの値段です。青果市では、日によって、この半分から2倍くらいまで変わります。</p>
     ${c.crowns?.length?`<h3 class="d-h">色つきの夢幻（レインボーの王様作物）</h3><ul class="crowns">${c.crowns.map((r,i)=>`<li>${ci[i]?`<img src="${ci[i]}" alt="" width="56" height="56" loading="lazy">`:''}<span><b>${esc(r.n)}の王様${esc(x.name)}</b><small>まわりに<em>${esc(r.c)}</em>の植物を${r.k}本以上</small></span><i>${r.p}</i></li>`).join('')}</ul>
     <p class="note">栽培レベル12から、夢幻の作物が、色つきの夢幻の作物に育つことがあります。夢幻の作物のまわり8マス（ななめもふくむ）に、その色の植物を植えておくと、なりやすくなります。右の数字は売値です。</p>
-    <details class="crown-fl"><summary>何色の植物になるの？</summary><dl class="d-grid">${used.map(k=>`<div class="w"><dt>${k}の植物</dt><dd>${CROWN_FL[k]}</dd></div>`).join('')}</dl></details>`:''}
+    <details class="crown-fl"><summary>何色の植物になるの？</summary><dl class="d-grid">${used.map(k=>`<div class="w"><dt>${k}の植物</dt><dd class="pref">${CROWN_FL[k].split('・').map(flTag).join('')}</dd></div>`).join('')}</dl></details>`:''}
     <h3 class="d-h">変わった作物・大きな作物・夢幻の作物の作り方</h3>
     <div class="qhow"><figure>${qGrid(1)}<figcaption><b>変わった作物</b>ちがう種類の作物を、となりどうしに植える</figcaption></figure><figure>${qGrid(0)}<figcaption><b>大きな作物</b>同じ種類の作物を、まとめて植える</figcaption></figure></div>
     <ul class="dots qnote"><li><b>変わった作物</b>：ちがう作物をたがいちがいに植えて、毎日水をあげると、色や形がかわった実になることがあります。</li>
