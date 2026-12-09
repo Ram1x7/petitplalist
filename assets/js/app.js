@@ -96,7 +96,7 @@ const catIc=k=>SEGI[k]?`<i class="sgi ic-${SEGI[k]}" aria-hidden="true"></i>`:''
 const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切り替え">${items.map(([k,l])=>`<a href="#/${base}/${k}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${catIc(k)}${l}</a>`).join('')}</nav></div>`;
   const pct=(a,b)=>b?Math.round(a/b*100):0;
   const meter=(a,b,label,cls='')=>`<div class="meter ${cls}"><div class="meter-top"><span>${label}</span><b>${a}<small>/${b}</small></b></div><div class="bar" role="progressbar" aria-label="${label.replace(/<[^>]+>/g,'')}" aria-valuenow="${pct(a,b)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct(a,b)}%"></i></div></div>`;
-  let io; function reveal(el){ const xs=el.querySelectorAll('.rv:not(.in)'); if(reduce||!('IntersectionObserver' in window)){xs.forEach(c=>c.classList.add('in'));return;} if(!io)io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -4% 0px'}); xs.forEach(c=>io.observe(c)); }
+  let io; function reveal(el,animate=true){ const xs=el.querySelectorAll('.rv:not(.in)'); if(!animate||reduce||!('IntersectionObserver' in window)){xs.forEach(c=>c.classList.add('in'));return;} if(!io)io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -4% 0px'}); xs.forEach(c=>io.observe(c)); }
   const XSVG='<svg class="x" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const fchip=c=>`<button type="button" class="fchip" data-f="${c[0]}" data-v="${c[1]||''}" aria-pressed="false">${c[2]}</button>`;
   const FSVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
@@ -112,13 +112,13 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     el.insertAdjacentHTML('beforeend',(o.cats?`<div class="wrap"><div class="subcats" role="tablist">${o.cats.map(([k,l])=>`<button type="button" role="tab" data-cat="${k}" class="${st.cat===k?'on':''}" aria-selected="${st.cat===k}">${l}</button>`).join('')}</div></div>`:'')+searchBar(o.ph,o.chips)+`<main class="wrap">${o.top||''}<ul class="list ${o.cls||''}"></ul><div class="more-wrap"></div></main>`);
     const L=el.querySelector('.list'), M=el.querySelector('.more-wrap');
     if(o.sorts){el.querySelector('.sortSlot').innerHTML=`<label class="sortbox">並び替え <select>${o.sorts.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('')}</select></label>`;el.querySelector('.sortbox select').onchange=e=>{st.sort=e.target.value;st.n=60;draw();};}
-    function draw(){
+    function draw(animate=true){
       let xs=o.items.filter(x=>(!st.cat||st.cat==='all'||o.catOf(x)===st.cat)&&(!st.q||kana(o.text(x)).includes(st.q))&&o.pass(x,st.f));
       if(o.sorter)xs=[...xs].sort(o.sorter[st.sort]);
       el.querySelector('.rc b').textContent=st.cnt=xs.length;sync();
       L.innerHTML=xs.length?xs.slice(0,st.n).map(o.card).join(''):`<li class="empty">条件に合うものがありません</li>`;
       M.innerHTML=xs.length>st.n?`<button type="button" class="btn more">もっと見る（あと${xs.length-st.n}件）</button>`:'';
-      reveal(L);
+      reveal(L,animate);
     }
     M.onclick=e=>{if(e.target.closest('.more')){st.n+=60;draw();}};
     el.querySelector('input.q').oninput=e=>{st.q=kana(e.target.value.trim());st.n=60;draw();};
@@ -339,11 +339,11 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <ul class="rewards">${c.rewards.map(r=>`<li>${itemIcon(r.itemId)}<span>${esc(r.item)}</span><b>×${r.qty}</b></li>`).join('')}</ul><p class="note">${c.until?`${fmtJ(c.until)}（日本時間）まで`:'使える期限は、まだ分かっていません。'}</p>
       <label class="code-manual" hidden>手動でコピー<input type="text" value="${esc(c.code)}" readonly></label></div>
       <div class="c-act"><button type="button" class="btn" data-copy="${c.code}">コピー</button>${rec('code',c.code,g,'受取済み')}</div></li>`;};
-  const codesPage=el=>{const live=CODES.filter(codeLive).sort((a,b)=>codeT(a)-codeT(b)),act=live.filter(c=>!R.code.has(c.code)),got=live.filter(c=>R.code.has(c.code)),unknown=CODES.filter(c=>!c.until),old=CODES.filter(c=>c.until&&!codeLive(c));
+  const codesPage=(el,animate)=>{const live=CODES.filter(codeLive).sort((a,b)=>codeT(a)-codeT(b)),act=live.filter(c=>!R.code.has(c.code)),got=live.filter(c=>R.code.has(c.code)),unknown=CODES.filter(c=>!c.until),old=CODES.filter(c=>c.until&&!codeLive(c));
     el.innerHTML=head('Gift Codes','交換コード','コピーして、ゲームの中で入力できます。')+`<main class="wrap"><h2 class="sec">有効なコード</h2><ul class="stack">${act.map(codeRow).join('')||`<li class="empty">${got.length?'有効なコードは、全部受け取りました':'今は有効なコードがありません'}</li>`}</ul>${got.length?`<h3 class="sec sub">受取済み</h3><ul class="stack">${got.map(codeRow).join('')}</ul>`:''}
       ${unknown.length?`<h2 class="sec">期限が分からないコード</h2><ul class="stack">${unknown.map(codeRow).join('')}</ul>`:''}
       ${old.length?`<h2 class="sec">期限切れ</h2><ul class="stack">${old.map(codeRow).join('')}</ul>`:''}</main>`;
-    reveal(el);};
+    reveal(el,animate);};
   document.addEventListener('click',async e=>{
     const b=e.target.closest('[data-copy]');if(!b)return;
     const code=b.dataset.copy,manual=b.closest('.code').querySelector('.code-manual');
@@ -395,7 +395,9 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     ['要望','エノキを植物図鑑に追加してほしい','<a href="#/zukan/plants">植物図鑑</a>の「素材採集」にエノキを画像つきで追加しました。採集で手に入るキノコです。お知らせありがとうございました。'],
     ['要望','おすすめの金策や、売らずに残しておきたいものを知りたい','攻略ガイドに、<a href="#/guide/earn-coins">おすすめの金策方法</a>と、<a href="#/guide/items-to-keep">売らずに残しておきたいもの</a>をまとめました。'],
     ['不具合報告','サクサクフルーツ焼き魚に使う海魚の品質を知りたい','紫の海魚で作れて、灰色の海魚では作れなかったと教えていただきました。料理の資料でも魚類の品質は紫と書かれていました。青や金でも作れるか、川魚でも作れるかは、まだしらべています。'],
-    ['不具合報告','ライスプディングの材料がちがいます','オーブンで使う材料を「イネ」と「ミルク」に直しました。どちらも品質の指定はありません。お知らせありがとうございました。']];
+    ['不具合報告','ライスプディングの材料がちがいます','オーブンで使う材料を「イネ」と「ミルク」に直しました。どちらも品質の指定はありません。お知らせありがとうございました。'],
+    ['要望','「入手」を押すと図鑑の一覧がちらつきます','「入手」などの記録ボタンを押したとき、一覧が出直すアニメーションを省くようにしました。記録や絞り込みの結果はすぐに更新されます。お知らせありがとうございました。'],
+    ['不具合報告','料理図鑑に「タファのフルーツドリンク」がありません','材料と体力の回復量が一致したため、<a href="#/zukan/dishes">料理図鑑</a>の「タファフルーツ1杯」を「タファのフルーツドリンク」に変え、画像も更新しました。作成の記録は引き継がれ、前の名前でも探せます。お知らせありがとうございました。']];
   const FAQK=['質問','要望','不具合報告','その他'];
   const faqPage=el=>{let cur=ls.get('faqcat','all');if(cur!=='all'&&!FAQK.includes(cur))cur='all';
     el.innerHTML=head('Q&A','よくある質問','サイトの使い方や、いただいたお問い合わせへの答えをのせています。')+`<div class="wrap"><div class="subcats" role="tablist" aria-label="Q&Aの種類">${[['all','すべて'],...FAQK.map(k=>[k,k])].map(([k,l])=>`<button type="button" role="tab" data-fq="${k}" class="${cur===k?'on':''}" aria-selected="${cur===k}">${l}<small class="fqn">${k==='all'?FAQ.length:FAQ.filter(x=>x[0]===k).length}</small></button>`).join('')}</div></div><main class="wrap">${window.SITE&&SITE.formUrl?`<a class="panel rv qa-form" href="${SITE.formUrl}" target="_blank" rel="noopener noreferrer"><b>質問・まちがいの連絡はこちら</b><span class="note">ここにない質問や、要望、まちがい・不具合の連絡は、お問い合わせフォーム（Google フォーム）から送れます。いただいたお問い合わせは、名前や連絡先をのせずに、ここで答えることがあります。</span><span class="go" aria-hidden="true">→</span></a>`:''}<ul class="stack one qa-list"></ul></main>`;
@@ -700,14 +702,14 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const ROUTES={'home':homePage,'guide':guidePage,'zukan/creatures':creaturesPage,'zukan/plants':plantsPage,'zukan/dishes':dishesPage,'list/neighbors':neighborsPage,'list/motions':motionsPage,'list/trail':trailPage,'list/islets':isletsPage,'zukan/furniture':furniturePage,'zukan/materials':materialsPage,'calc':calcPage,'info/codes':codesPage,'info/events':eventsPage,'info/gacha':gachaPage,'info/faq':faqPage,'record':recordPage,'about/privacy':privacyPage,'about/terms':termsPage,'about/contact':contactPage};
   const SEG={zukan:[['creatures','生物'],['plants','植物'],['dishes','料理'],['furniture','家具'],['materials','その他']],list:[['neighbors','ご近所さん'],['islets','スターランド'],['motions','モーション'],['trail','ルミートレイル']],info:[['events','イベント'],['gacha','星海の呼び舟'],['codes','交換コード'],['faq','Q&A']],about:[['privacy','プライバシー'],['terms','利用規約'],['contact','お問い合わせ']]};
   let redraw=null,INIT_F=null,shownKey=null;
-  function route(){let k=curKey();if(k==='now'){k='zukan/creatures';history.replaceState(null,'',U(k));}
+  function route(animate=true){let k=curKey();if(k==='now'){k='zukan/creatures';history.replaceState(null,'',U(k));}
     if(SEG[k]){k=k+'/'+SEG[k][0][0];history.replaceState(null,'',U(k));}
     const render=k===guideArticleKey?guideArticlePage:ROUTES[k]||homePage;if(render===homePage)k='home';shownKey=k;
     const top=k.split('/')[0];closeDetail(true);const el=$('#page');el.innerHTML='';
     const wrap=document.createElement('div');wrap.className='pg pg-'+top;
     let lim=false;try{lim=sessionStorage.getItem('petitpla-lim')==='1';sessionStorage.removeItem('petitpla-lim');}catch(_){}
     INIT_F=lim&&k==='zukan/creatures'?{lim:true}:null;
-    redraw=render(wrap)||null;el.appendChild(wrap);INIT_F=null;
+    redraw=render(wrap,animate)||null;el.appendChild(wrap);INIT_F=null;
     if(SEG[top])wrap.querySelector('.ph')?.insertAdjacentHTML('afterend',seg(SEG[top],k.split('/')[1],top));
     document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===top;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
     document.body.dataset.page=top;
@@ -732,9 +734,11 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   function fx(b){if(reduce||!b)return;b.classList.remove('fx');void b.offsetWidth;b.classList.add('fx');}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;e.preventDefault();
     const [k,raw]=b.dataset.rec.split(':');const id=(k==='code'||k==='f')?raw:+raw;const was=b.classList.contains('on');toggle(k,id);
-    const y=scrollY; if(redraw)redraw(); else route(); scrollTo(0,y);
+    const focus=document.activeElement===b,scope=b.closest('#detailBody')||$('#page'),selector=`[data-rec="${CSS.escape(b.dataset.rec)}"]`;
+    const y=scrollY; if(redraw)redraw(false); else route(false); scrollTo(0,y);
     if(openFn) $('#detailBody').innerHTML=openFn();
-    if(!was){document.querySelectorAll(`[data-rec="${k}:${raw}"]`).forEach(fx);document.dispatchEvent(new CustomEvent('zukan:got'));}
+    if(focus)scope.querySelector(selector)?.focus({preventScroll:true});
+    if(!was){document.querySelectorAll(selector).forEach(fx);document.dispatchEvent(new CustomEvent('zukan:got'));}
     toast(was?'記録を外しました':({c:'入手を記録しました',cmax:'MAXを記録しました（入手も記録）',rainbow:'レインボーを記録しました（入手も記録）',n:'入居を記録しました',code:'受け取ったことにしました'}[k]||'記録しました'));});
 
   /* ================= detail ================= */
