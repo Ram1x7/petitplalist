@@ -2,82 +2,170 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ram1x7.github.io/petitplalist/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
-    <loc>https://ram1x7.github.io/petitplalist/now/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <loc>https://ram1x7.github.io/petitplalist/guide/</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/zukan/creatures/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/zukan/plants/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/zukan/dishes/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/zukan/furniture/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/zukan/materials/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/calc/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/list/neighbors/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/list/islets/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/list/motions/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/list/trail/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/info/events/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/info/gacha/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/info/codes/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/info/faq/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/record/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/about/privacy/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/about/terms/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://ram1x7.github.io/petitplalist/about/contact/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/beginner/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/hexia-and-taffeh/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/luca-arbor/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/daily-routine/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/starsea-travel/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/visit-friends/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/farming/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/creature-collection/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/furniture-and-building/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/flower-breeding/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/free-rewards/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/gift-codes/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/starsea-wishes/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/currencies/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/discord-quest/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/earn-coins/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/items-to-keep/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/snowman/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/season-of-snowfall/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/creative-fest/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/collaborations/</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://ram1x7.github.io/petitplalist/guide/december-8-update/</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
 </urlset>

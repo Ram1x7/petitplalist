@@ -1,7 +1,8 @@
 /* ぷちぷら図鑑 */
 (function(){
   /* サイトのいちばん上の場所（例：/petitplalist/）。ページのURLや画像の場所は、ここをもとに作る */
-  const ROOT=new URL('../../',document.currentScript.src).pathname, AS=ROOT+'assets/';
+  const scriptURL=new URL(document.currentScript.src);
+  const ROOT=new URL('../../',scriptURL).pathname, AS=ROOT+'assets/';
   const fixA=o=>{if(Array.isArray(o)){o.forEach((v,i)=>{if(typeof v==='string'){if(v.startsWith('assets/'))o[i]=ROOT+v;}else if(v&&typeof v==='object')fixA(v);});}else if(o&&typeof o==='object'){for(const k in o){const v=o[k];if(typeof v==='string'){if(v.startsWith('assets/'))o[k]=ROOT+v;}else if(v&&typeof v==='object')fixA(v);}}};
   fixA(window.DEX);fixA(window.DEX_CRAFT);
   const D=window.DEX; // {cre,dish,plants,neighbors,motions,trail,trailCats,codes,events,gacha,img}
@@ -38,17 +39,13 @@
   const now=new Date();
   const JST=d=>new Date(d.getTime()+9*36e5);
   const p2=n=>String(n).padStart(2,'0');
-  const fmtJ=d=>{const j=JST(d);return `${j.getUTCFullYear()}/${j.getUTCMonth()+1}/${j.getUTCDate()} ${p2(j.getUTCHours())}:${p2(j.getUTCMinutes())}`;};
-  const fmtMD=d=>{const j=JST(d);return `${j.getUTCMonth()+1}月${j.getUTCDate()}日`;};
-  const fmtHM=d=>{const j=JST(d);return `${p2(j.getUTCHours())}:${p2(j.getUTCMinutes())}`;};
+  const fmtJ=(d,seconds=false)=>{const j=JST(d);return `${j.getUTCFullYear()}/${j.getUTCMonth()+1}/${j.getUTCDate()} ${p2(j.getUTCHours())}:${p2(j.getUTCMinutes())}${seconds?':'+p2(j.getUTCSeconds()):''}`;};
   const leftTxt=ms=>{if(ms<=0)return '終了';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d>0?`あと${d}日${h?h+'時間':''}`:`あと${h}時間${Math.floor(ms%36e5/6e4)}分`;};
   const CODES=D.codes.map(c=>({...c,until:c.until?new Date(c.until):null}));
-  const codeLive=c=>!c.until||c.until>=now,codeT=c=>c.until?+c.until:Infinity;
+  const codeLive=c=>c.until&&c.until>=Date.now(),codeT=c=>+c.until;
   const EVENTS=D.events.map(e=>({...e,from:new Date(e.from),to:e.to?new Date(e.to):null,toLate:e.toLocal?new Date(Date.parse(e.toLocal+'Z')+12*36e5):null}));
   const evState=e=>(e.to&&e.to<now)||(e.toLate&&e.toLate<now)?'end':e.from>now?'soon':'now';
   const fmtLocal=l=>{const [d,t]=l.split('T'),[y,m,dd]=d.split('-').map(Number);return `${y}/${m}/${dd} ${t.slice(0,5)}`;};
-  const SNOW=EVENTS.find(e=>e.id==='ev-001');
-  const snowActive=()=>SNOW&&evState(SNOW)==='now';
 
   /* ================= builders ================= */
   const RAR={'白':{t:'ノーマル',c:'r-w',o:1},'青':{t:'アンコモン',c:'r-b',o:2},'紫':{t:'レア',c:'r-p',o:3},'金':{t:'スター',c:'r-g',o:4}};
@@ -65,19 +62,18 @@
   /* ページの見かた */
   const HELP={
     'zukan/creatures':[['このページで分かること','ゲームの生き物を、水生生物・陸生生物・沿岸生物に分けてのせています。いる場所、出やすい季節・時間帯・天気、売ったときの値段が分かります。'],['使い方','カードをおすと、くわしい情報が出ます。「入手」「MAX」のボタンをおすと、記録できます。MAXは、大きさがいちばん大きくて、光って見えるものです。検索のらんの横のボタンで、季節や時間帯、まだ記録していないものなどにしぼりこめます。並べかえもできます。'],['知っておくとよいこと','記録は、このブラウザの中だけに残ります。「記録とバックアップ」のページで、記録をファイルにして残しておけます。']],
-    'now':[['このページで分かること','ゲームの中の時間・季節・天気をえらぶと、そのときにとれる生き物だけを出します。'],['使い方','「条件を変える」ボタンで、サーバー・時間帯・季節・天気などをえらびます。えらんだ条件は、次に開いたときも残ります。上の「サーバー時間」で、ゲームの中の今の時間が分かります。'],['知っておくとよいこと','Asiaサーバーの時間は、日本時間と同じです。ほかのサーバーの時間は、しらべ中です。']],
     'zukan/plants':[['このページで分かること','ゲームの中と同じように、作物・花・環境植物・素材採集の4つに分けてのせています。色や品質のちがいも見られます。作物には、畑で育てるくだものや野菜が入ります。環境植物は、木や低木など、星をかざる植物です。素材採集は、キノコや草など、とって素材にするものです。「木の実」は、ゲームの図鑑（万象フォリオ）にはのっていない、木などになる実です。'],['使い方','カードをおすと、くわしい情報が出ます。手に入れたものは、ボタンをおして記録できます。上のボタンで、作物・花・環境植物・素材採集・木の実に分けて見られます。木の詳しい画面からは、その木になる実へ進めます。']],
     'zukan/dishes':[['このページで分かること','料理ごとに、使う道具・材料・体力の回復・食べたときの効果が分かります。'],['使い方','カードをおすと、材料などがくわしく出ます。作った料理は「作成」をおして記録できます。検索のらんの横のボタンで、材料や食べたときの効果から探せます。'],['知っておくとよいこと','材料の点線の丸は、そのなかまの食材なら、どれを使ってもよいところです。「青以上」などは、その色か、それより上の品質の材料が必要という意味です。']],
     'zukan/furniture':[['このページで分かること','家具の手に入れ方と、作るのに使う素材が見られます。'],['使い方','カードをおすと、くわしい情報が出ます。持っている家具は記録できます。検索のらんの横のボタンで、手に入れ方や「自分で作れる」家具だけを出せます。'],['知っておくとよいこと','作れる家具は「材料計算のリストに入れる」をおすと、「材料計算」のページで必要な素材をまとめて計算できます。']],
     'zukan/materials':[['このページで分かること','ゲームの図鑑の「その他」にあたるページです。家具を作るのに使う素材と、その素材を使う家具が見られます。'],['使い方','カードをおすと、その素材を使う家具の一覧が出ます。並べかえで、使う家具が多い順や、名前の順にできます。']],
-    'list/neighbors':[['このページで分かること','住民の誕生日、どの銀河から来たか、好きなものなどが見られます。'],['使い方','カードをおすと、くわしい情報が出ます。住んでいる住民は記録できます。上のボタンで「招待できる」「お話で仲間になる」に分けて見られます。検索では、好きなものの名前でも探せます。']],
+    'list/neighbors':[['このページで分かること','住民の誕生日、どの星系から来たか、好きなものなどが見られます。'],['使い方','カードをおすと、くわしい情報が出ます。住んでいる住民は記録できます。上のボタンで「招待できる」「お話で仲間になる」に分けて見られます。検索では、好きなものの名前でも探せます。']],
     'list/islets':[['このページで分かること','星の海の旅で行ける小島の一覧です。とれるものや、出てくる生き物・住民が分かります。'],['使い方','上のボタンで、星の海ごとに分けて見られます。検索のらんの横のボタンで、小島の種類や時間帯・天気からえらべます。'],['さ迷い案内板','小島には、旅人がのこした「さ迷い案内板」があることがあります。近くの「旅人の残響」をしらべて、なぞときを手伝うと「旅する漂流星」がもらえます。なぞときがある小島は、くわしい画面にやり方を書いています。'],['知っておくとよいこと','「仮」とついている小島の名前は、正式な名前が分かるまでの仮の名前です。ゲームで名前が分かった小島は、ゲームと同じ名前とアイコンにしています。']],
     'list/motions':[['このページで分かること','モーションの一覧です。スターマーケットの交換所でマーケットゼリーと交換できるものは、交換に使う数も分かります。'],['使い方','持っているモーションは記録できます。検索のらんの横のボタンで「入手まだ」「交換できるもの」「はじめから持っているもの」だけを出せます。']],
     'list/trail':[['このページで分かること','ゲームの「トレイルノート」にあるトレイルの一覧です。それぞれの段階のめあての数と、もらえるトレイル・ルカの数が分かります。'],['使い方','足あとをおすと、その段階までクリアしたことになります。最後にクリアした足あとをもう一度おすと、1つ前にもどります。上のボタンでなかまをえらんだり、「未完了」「進行中」でしぼりこんだりできます。'],['知っておくとよいこと','「仮」の印があるものは、まだたしかめていない数が入っています。数が分からない段階は、数を出していません。']],
     'calc':[['このページで分かること','作りたい家具と数をえらぶと、必要な素材の数をまとめて出します。'],['使い方','家具の名前で検索して「＋」をおすと、リストに入ります。数は「−」「＋」で変えられます。家具のくわしい情報にある「材料計算のリストに入れる」からも入れられます。'],['知っておくとよいこと','リストは、このブラウザの中に残ります。']],
     'info/events':[['このページで分かること','今やっているイベントと、これからはじまるイベント、キュリオモールの商品が分かります。'],['使い方','それぞれのイベントの期間と、もらえるごほうびが見られます。'],['知っておくとよいこと','時間は、とくに書いていなければ日本時間です。']],
     'info/gacha':[['このページで分かること','「星海の呼び舟」に今出ているものと、これから出るものが分かります。'],['使い方','それぞれの期間と、出てくるものが見られます。']],
-    'info/codes':[['このページで分かること','今使えるギフトコードと、もらえるものが分かります。'],['使い方','「コピー」をおして、ゲームの中で入力します。受け取ったら「受取済み」をおすと、そのコードは「受取済み」のところへ移ります。まちがえておしたときは、もう一度おすともどります。'],['知っておくとよいこと','コードは「有効なコード」と「期限切れ」に分けています。期限が近いコードは、残りの時間の色が変わります。期限がまだ分からないコードは「期限はしらべ中」と出ます。']],
+    'info/codes':[['このページで分かること','今使える交換コードと、もらえるものが分かります。'],['使い方','「コピー」をおして、ゲームの中で入力します。受け取ったら「受取済み」をおすと、そのコードは「受取済み」のところへ移ります。まちがえておしたときは、もう一度おすともどります。'],['知っておくとよいこと','コードは「有効なコード」と「期限切れ」に分けています。期限が近いコードは、残りの時間の色が変わります。期限がまだ分からないコードは「期限はしらべ中」と出ます。']],
     'record':[['このページで分かること','生き物・植物・料理などを、それぞれどれだけ集めたかが見られます。'],['使い方','記録をファイルにして残したり、そのファイルから記録をもどしたりできます。'],['知っておくとよいこと','記録は、このブラウザの中だけに残ります。ブラウザのデータを消すと記録も消えるので、ときどきバックアップをとっておくと安心です。']]
   };
   /* 今のページの名前（例：info/codes）。前の「#/info/codes」の形で開いたときは、新しいURLに直す */
@@ -172,77 +168,9 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     return listView(el,{items:CRE,cats:[['all','すべて'],['fish','水生生物'],['bug','陸生生物'],['shore','沿岸生物']],catOf:x=>x.cat,text:x=>x.name.ja+x.place,ph:'名前・場所で検索',chips:creChips,pass:crePass,
       sorts:[['no','図鑑順'],['rar','レア度順'],['price','高く売れる順']],sorter:{no:(a,b)=>a.id-b.id,rar:(a,b)=>(RAR[b.rarity]?.o||0)-(RAR[a.rarity]?.o||0)||a.id-b.id,price:(a,b)=>(b.price.at(-1)||0)-(a.price.at(-1)||0)},card:creCard,detail:creDetail});};
 
-  /* ================= realtime ================= */
-  const RT_DEF={server:'asia',time:'昼',season:['冬','冬','春','春','春','夏','夏','夏','秋','秋','秋','冬'][now.getMonth()],weather:'指定なし',galaxy:'all',islet:true,only:false,un:false,cat:'all'};
-  const RT=Object.assign({},RT_DEF,ls.get('rt',{}));
-  const SERVERS=[['asia','Asia'],['america','America'],['europe','Europe'],['twhkmo','TW/HK/MO']];
-  const galaxyOf=x=>x.area.split('・')[0];
-  function rtMatch(x){
-    if(!(x.time==='終日'||x.time===RT.time))return false;
-    if(!(x.season.includes('通年')||x.season.includes(RT.season)))return false;
-    if(!(x.weather==='指定なし'||x.weather===RT.weather))return false;
-    const g=galaxyOf(x); if(RT.galaxy!=='all'&&!(g==='全地域'||g===RT.galaxy))return false;
-    if(!RT.islet&&x.area.includes('スターランド特産'))return false;
-    if(x.limited==='snow'&&!snowActive())return false;
-    return true;
-  }
-  const isNarrow=x=>x.time!=='終日'||!x.season.includes('通年')||x.weather!=='指定なし'||!!x.limited;
-  const opt=(k,v,l)=>`<button type="button" class="fchip${RT[k]===v?' on':''}" data-rt="${k}" data-v="${v}" aria-pressed="${RT[k]===v}">${l}</button>`;
-  const tgl=(k,l)=>`<button type="button" class="fchip${RT[k]?' on':''}" data-rtt="${k}" aria-pressed="${!!RT[k]}">${l}</button>`;
-  const grp=(lab,body,one)=>`<section class="fgrp" aria-label="${lab}"><h3 class="d-h">${lab}${one?'<small>どれか1つ</small>':''}</h3><div class="fopts">${body}</div></section>`;
-  const rtGroups=()=>grp('時間帯',opt('time','昼',tIc('昼'))+opt('time','夜',tIc('夜')),1)+grp('季節',['春','夏','秋','冬'].map(s=>opt('season',s,sIc([s]))).join(''),1)+grp('天気',opt('weather','指定なし',wxImg('晴れ')+'晴れ・くもり')+opt('weather','雨',wIc('雨'))+opt('weather','雪',wIc('雪')),1)+grp('場所',opt('galaxy','all','すべて')+opt('galaxy','ヘシャ','ヘシャ')+opt('galaxy','タファ','タファ'),1)+grp('表示',tgl('islet','スターランドもふくめる')+tgl('only','今だけの生き物')+tgl('un','入手まだ'));
-  function nowPage(el){
-    el.innerHTML=head('Now','いまとれる生き物','ゲームの中の時間や天気をえらぶと、今とれる生き物だけが出ます。')+`<main class="wrap rt">
-      <section class="panel rt-clock"><div class="clk"><span class="clk-l">サーバー時間</span><b class="clk-t" id="sclk">--:--:--</b></div>
-        <div class="clk"><span class="clk-l">サーバー</span><label class="sel"><span class="sr">遊んでいるサーバー</span><select data-rtsel="server">${SERVERS.map(([v,l])=>`<option value="${v}"${RT.server===v?' selected':''}>${l}</option>`).join('')}</select></label></div>
-        <p class="note">ゲームの中の時間は、サーバーごとに決まっています。Asiaサーバーは日本時間と同じです。ほかのサーバーの時間はしらべ中です。サーバー時間は、ゲームの中のスマホの左上でも見られます。昼と夜が切りかわる時間がわかるまでは、「条件を変える」から自分でえらんでください。ログインボーナスなど毎日のものは、朝 7:00（日本時間）に新しくなります。</p></section>
-      <section class="panel rt-set"><div class="rt-top"><h2 class="rt-h">いまの条件</h2><button type="button" class="fbtn" aria-haspopup="dialog">${FSVG}<span>条件を変える</span></button></div><div class="rt-pills"></div></section>
-      <div class="subcats rt-cats" role="tablist" aria-label="生き物の種類">${[['all','すべて'],['fish','水生生物'],['bug','陸生生物'],['shore','沿岸生物']].map(([k,l])=>`<button type="button" role="tab" data-rtcat="${k}" class="${RT.cat===k?'on':''}" aria-selected="${RT.cat===k}">${l}</button>`).join('')}</div>
-      <div class="rt-sum" aria-live="polite"></div><ul class="list rt-list"></ul><div class="rt-soon"></div></main>`;
-    const L=el.querySelector('.rt-list'),S=el.querySelector('.rt-sum'),N=el.querySelector('.rt-soon');
-    function draw(){
-      const all=CRE.filter(x=>(RT.cat==='all'||x.cat===RT.cat)&&rtMatch(x)); let xs=all.filter(x=>(!RT.only||isNarrow(x))&&(!RT.un||!R.c.has(x.id)));
-      xs.sort((a,b)=>(isNarrow(b)-isNarrow(a))||(RAR[b.rarity]?.o||0)-(RAR[a.rarity]?.o||0)||a.id-b.id);
-      const narrow=all.filter(isNarrow).length;
-      S.innerHTML=`<p><b>${xs.length}</b> 種を表示しています<span>（条件に合う ${all.length} 種のうち、今だけの生き物 ${narrow} 種・入手まだ ${all.filter(x=>!R.c.has(x.id)).length} 種）</span></p>`;
-      L.innerHTML=xs.length?xs.map(creCard).join(''):`<li class="empty">条件に合う生き物がいません</li>`;
-      const up=!snowActive()&&SNOW?CRE.filter(x=>x.limited==='snow'):[];
-      N.innerHTML=up.length?`<section class="panel soon"><h2 class="sec">もうすぐとれる</h2><p>雪見シーズン（${fmtMD(SNOW.from)} ${fmtHM(SNOW.from)}〜）だけの生き物 ${up.length} 種。${leftTxt(SNOW.from-now).replace('あと','はじまるまであと')}</p><a class="btn" href="#/info/events">イベントを見る</a></section>`:'';
-      reveal(L);sync(xs.length);
-    }
-    /* 条件：今の条件を上に並べ、変えるときはシートで選ぶ */
-    const P=el.querySelector('.rt-pills'),sheetOn=()=>$('#detailBody').dataset.filter==='rt';
-    function sync(n){
-      const fixed=[['時間帯',tIc(RT.time)],['季節',sIc([RT.season])],['天気',RT.weather==='指定なし'?wxImg('晴れ')+'晴れ・くもり':wIc(RT.weather)],['場所',RT.galaxy==='all'?'すべての場所':esc(RT.galaxy)]];
-      const rm=[RT.only&&['only','今だけの生き物'],RT.un&&['un','入手まだ'],!RT.islet&&['islet','スターランドをのぞく']].filter(Boolean);
-      P.innerHTML=fixed.map(([k,h])=>`<button type="button" class="rt-pill" data-edit aria-label="${k}：${esc(h.replace(/<[^>]*>/g,''))}（変える）">${h}</button>`).join('')+rm.map(([k,l])=>`<button type="button" class="fx" data-rx="${k}" aria-label="${l}の条件を外す">${l}${XSVG}</button>`).join('');
-      if(!sheetOn())return;const B=$('#detailBody');
-      B.querySelectorAll('[data-rt]').forEach(x=>{const on=RT[x.dataset.rt]===x.dataset.v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});
-      B.querySelectorAll('[data-rtt]').forEach(x=>{const on=!!RT[x.dataset.rtt];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});
-      const d=B.querySelector('[data-done]');d&&(d.textContent=n?`${n}種を表示`:'見つかりません（条件を変えてください）');
-      const r=B.querySelector('[data-reset]');r&&(r.disabled=['time','season','weather','galaxy','islet','only','un'].every(k=>RT[k]===RT_DEF[k]));
-    }
-    const commit=()=>{ls.set('rt',RT);draw();};
-    function openSet(){
-      openDetail(()=>`<p class="d-no">いまとれる生き物</p><h2 class="d-name">条件を変える</h2>${rtGroups()}<div class="fs-foot"><button type="button" class="btn" data-reset>リセット</button><button type="button" class="btn solid" data-done></button></div>`,'条件を変える');
-      const B=$('#detailBody');B.dataset.filter='rt';
-      B.onclick=e=>{if(e.target.closest('[data-done]')){closeDetail();return;}
-        if(e.target.closest('[data-reset]')){Object.assign(RT,RT_DEF,{server:RT.server,cat:RT.cat});commit();return;}
-        const b=e.target.closest('[data-rt],[data-rtt]');if(!b)return;
-        if(b.dataset.rt)RT[b.dataset.rt]=b.dataset.v;else{const k=b.dataset.rtt;RT[k]=!RT[k];}commit();};
-      draw();}
-    el.querySelector('.rt-set .fbtn').onclick=openSet;
-    el.querySelector('.rt-cats').onclick=e=>{const b=e.target.closest('[data-rtcat]');if(!b)return;RT.cat=b.dataset.rtcat;el.querySelectorAll('[data-rtcat]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);});commit();};
-    P.onclick=e=>{const x=e.target.closest('[data-rx]');if(x){const k=x.dataset.rx;RT[k]=k==='islet';commit();return;}if(e.target.closest('[data-edit]'))openSet();};
-    el.querySelector('[data-rtsel]').onchange=e=>{RT.server=e.target.value;ls.set('rt',RT);tick();};
-    L.addEventListener('click',e=>{const h=e.target.closest('[data-open]');if(h&&!e.target.closest('[data-rec]'))openDetail(()=>creDetail(CRE.find(x=>String(x.id)===h.dataset.open)));});
-    const SC=el.querySelector('#sclk');const tick=()=>{if(SC)SC.textContent=RT.server==='asia'?new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'}):'しらべ中';};tick();clearInterval(window.__clk);window.__clk=setInterval(tick,1000);
-    draw(); return draw;
-  }
-
   /* ================= plants ================= */
   const PCAT=x=>x.nodex?'木の実':x.cat==='花'?'花':x.cat==='樹木・環境'?'環境植物':x.cat==='素材採集'?'素材採集':'作物';
-  const TMP='<p class="note tmp">※ 正式リリース前の、仮の情報です。ゲームでたしかめたら、直します。</p>';
+  const TMP='<p class="note tmp">※ 正式版でしらべ中の項目があります。</p>';
   const tmpTag='<span class="tmp-tag">仮</span>';
   const fmtH=h=>h>=24&&h%24===0?`${h/24}日`:`${h}時間`;
   const pImg=x=>{const m=IMG.plant[x.id];if(!m)return null;return m.base||(m.colors[0]&&m.colors[0].src)||null;};
@@ -273,6 +201,8 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     <div class="w"><dt>売る</dt><dd>グレンマートや青果市で、ふつうの作物より高く売れます。</dd></div>
     <div class="w"><dt>料理</dt><dd>料理の材料になります。これがないと作れない料理もあります。</dd></div>
     <div class="w"><dt>体力</dt><dd>大きな作物は、食べたときに体力がたくさん回復します（トマトは15、大きなトマトは35）。</dd></div></dl>`;
+  const breedRows=(x,pairs=x.breed)=>`<ul class="breed">${pairs.map(([a,b,c])=>{const cs=(IMG.plant[x.id]||{}).colors||[],f=l=>{const m=cs.find(y=>y.label===l);return m?`<img src="${m.src}" alt="" width="28" height="28" loading="lazy">`:'';};return `<li><span>${f(a)}${esc(a)}</span><i>＋</i><span>${f(b)}${esc(b)}</span><i>→</i><b>${f(c)}${esc(c)}</b></li>`;}).join('')}</ul>`;
+  const breedPending=x=>x.breedPending?.length?`<p class="note">報告のあった組み合わせです。ゲームでしらべています。</p>${breedRows(x,x.breedPending)}`:'';
   function plDetail(x){const g=R.p.has(x.id),m=IMG.plant[x.id]||{forms:[],colors:[]};
     const tile=(src,l)=>`<li><div class="vimg">${src?`<img src="${src}" alt="" width="64" height="64">`:''}</div><span>${esc(l)}</span></li>`;
     return `<div class="d-hero ${x.rar.length?RAR[x.rar.at(-1)]?.c||'':''}">${pImg(x)?`<img src="${pImg(x)}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">植物 ・ ${PCAT(x)}</p><h2 class="d-name">${esc(x.name)}</h2>
@@ -283,7 +213,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       ${x.grow?`<h3 class="d-h">育て方 ${tmpTag}</h3><dl class="d-grid"><div><dt>育つまでの時間</dt><dd>${fmtH(x.grow.h)}</dd></div><div><dt>種の値段</dt><dd>${x.grow.seed}</dd></div><div><dt>売ったときの値段（目安）</dt><dd>${x.grow.price}</dd></div><div><dt>育てられるレベル</dt><dd>${x.grow.lv!=null?`栽培レベル ${x.grow.lv} から`:'しらべ中'}</dd></div></dl>${TMP}`:''}
       ${m.forms.length?`<h3 class="d-h">品質のちがい</h3><ul class="variants">${tile(m.base,x.name)}${m.forms.map(f=>tile(f.src,f.label)).join('')}</ul><p class="note">「レインボーの夢幻の王様」など、とくべつな作物は、わかったら追加します。</p>`:''}${m.forms.length?QHOW:''}${x.crop?cropBox(x):''}
       ${m.colors.length?`<h3 class="d-h">色（${m.colors.length}色）</h3><ul class="variants">${m.colors.map(c=>tile(c.src,c.label)).join('')}</ul>`:''}
-      ${x.breed?`<h3 class="d-h">かけあわせ（交配）</h3><ul class="breed">${x.breed.map(([a,b,c])=>{const cs=(IMG.plant[x.id]||{}).colors||[],f=l=>{const m=cs.find(y=>y.label===l);return m?`<img src="${m.src}" alt="" width="28" height="28" loading="lazy">`:'';};return `<li><span>${f(a)}${esc(a)}</span><i>＋</i><span>${f(b)}${esc(b)}</span><i>→</i><b>${f(c)}${esc(c)}</b></li>`;}).join('')}</ul><p class="note">左の2色をかけ合わせると、右の色が生まれます。</p><h3 class="d-h">かけあわせの植え方</h3><figure class="bgrid">${bGrid()}<figcaption><span><i class="bg-a"></i>1つめの色</span><span><i class="bg-b"></i>2つめの色</span><span><i class="bg-e"></i>あけておくマス</span></figcaption></figure><p class="note">かけ合わせたい2色の花を、3×3のマスに、たがいちがいになるように植えます。まん中と、まわりのマスはあけておきます。あいているマスに、新しい色の花が生えてくることがあります。</p>`:''}
+      ${x.breed?.length||x.breedPending?.length?`<h3 class="d-h">かけあわせ（交配）</h3>${x.breed.length?breedRows(x):''}${breedPending(x)}<p class="note">左の2色をかけ合わせると、右の色が生まれます。</p><h3 class="d-h">かけあわせの植え方</h3><figure class="bgrid">${bGrid()}<figcaption><span><i class="bg-a"></i>1つめの色</span><span><i class="bg-b"></i>2つめの色</span><span><i class="bg-e"></i>あけておくマス</span></figcaption></figure><p class="note">かけ合わせたい2色の花を、3×3のマスに、たがいちがいになるように植えます。まん中と、まわりのマスはあけておきます。あいているマスに、新しい色の花が生えてくることがあります。</p>`:''}
       ${!pImg(x)?'<p class="note">※ 画像は準備中です。</p>':''}${x.nodex?'<p class="note">※ ゲームの図鑑（万象フォリオ）にはのっていません。手に入れたかどうかを記録できるように、このサイトでのせています。</p>':''}<p class="note">色や品質がちがっても、同じ種類はまとめて1つとして記録します。</p>`;}
   const plantsPage=el=>{el.innerHTML=head('Plants','植物図鑑','色や品質がちがうものも、同じ種類ごとにまとめています。');
     return listView(el,{items:PL,cats:[['all','すべて'],['作物','作物'],['花','花'],['環境植物','環境植物'],['素材採集','素材採集'],['木の実','木の実']],catOf:PCAT,text:x=>x.name+x.colors.join(''),ph:'名前・色で検索',chips:[['un','','入手まだ']],pass:(x,f)=>!f.un||!R.p.has(x.id),card:plCard,detail:plDetail});};
@@ -291,12 +221,13 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   /* ================= dishes ================= */
   const QL={'青':'青以上','紫':'紫以上','金':'金以上'};
   /* 材料の画像：p=植物の番号、c=生き物の番号。g=1 は「なかま」の例として出す画像 */
-  const ING_IMG={'コムギ':{p:23},'小麦':{p:23},'ふっくらした小麦か変わった小麦':{p:23},'米':{p:9},'トマト':{p:4},'ふっくらしたトマトか変わったトマト':{p:4},'ふっくらしたトウモロコシか変わったトウモロコシ':{p:29},
+  const ING_IMG={'コムギ':{p:23},'小麦':{p:23},'ふっくらした小麦か変わった小麦':{p:23},'米':{p:9},'イネ':{p:9},'トマト':{p:4},'ふっくらしたトマトか変わったトマト':{p:4},'ふっくらしたトウモロコシか変わったトウモロコシ':{p:29},
     'タケノコ':{p:2},'メロン':{p:24},'ジャガイモ':{p:25},'トウガラシ':{p:7},'イチゴ':{p:3},'ニンジン':{p:26},'キュウリ':{p:30},'ニンニク':{p:32},'ブルーベリー':{p:34},'キャベツ':{p:28},'リンゴ':{p:1},'スモモ':{p:41},'サボテンの実':{p:6},'アボカド':{p:5},'マンゴー':{p:46},'パイナップル':{p:8},
     'イセエビ':{c:43063},'ウニ':{c:43014},'エビ':{c:43055},
     '魚類':{i:'fish'},'淡水魚':{i:'fish'},'海魚':{i:'fish'},'海鮮':{i:'sea'},'魚介類':{i:'sea'},'貝類':{i:'shell'},'カニ類':{i:'crab'},'エビ類':{i:'shrimp'},
     '果実類':{i:'fruit'},'赤い果物':{i:'fruit',t:'r'},'黄色い果物':{i:'fruit',t:'y'},'緑の果物':{i:'fruit',t:'g'},'青い果物':{i:'fruit',t:'b'},
     '野菜類':{i:'veg'},'赤い野菜':{i:'veg',t:'r'},'黄色い野菜':{i:'veg',t:'y'},'緑の野菜':{i:'veg',t:'g'},'穀物類':{i:'grain'},'花':{i:'flower'},'花類':{i:'flower'},'キノコ':{i:'mushroom'},'キノコ類':{i:'mushroom'}};
+  const ingMatches=(n,q)=>n.includes(q)||(n==='イネ'&&q==='米')||(n==='米'&&q==='イネ');
   const ingSrc=n=>{const m=ING_IMG[n];if(!m)return null;return m.p?(PLi[m.p]&&pImg(PLi[m.p])):(CREi[m.c]&&CREi[m.c].img)||null;};
   const ingPic=n=>n.split('/').map(k=>{const m=ING_IMG[k];if(m&&m.i)return `<span class="ingpic grp"><i class="gly g-${m.i}${m.t?' t-'+m.t:''}"></i></span>`;const src=ingSrc(k);return `<span class="ingpic${m&&m.g?' grp':''}">${src?`<img src="${src}" alt="" loading="lazy" width="40" height="40">`:`<img class="noimg" src="${NOIMG}" alt="" width="40" height="40">`}</span>`;}).join('');
   const ing=g=>`<span class="ing${g.q?' q':''}">${esc(g.n)}${g.q?`<em class="q-${RAR[g.q].c}">${QL[g.q]}</em>`:''}</span>`;
@@ -328,16 +259,16 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <dl class="d-grid"><div><dt>体力の回復</dt><dd>${x.hp!=null?`+${x.hp}`:'しらべ中'}</dd></div><div><dt>料理の種類</dt><dd>${x.kind||'しらべ中'}</dd></div><div><dt>覚えられるレベル</dt><dd>${x.lv?`料理レベル ${x.lv} から`:x.kind==='秘伝レシピ'?'イベントなどで覚える':'しらべ中'}</dd></div><div><dt>売ったときの値段</dt><dd>材料しだい${x.bp?`（料理の分 ${x.bp}）`:''}</dd></div></dl><p class="note">売ったときの値段は、使った材料の売値を合わせた数に、料理の分の値段を足して決まります。同じ料理でも、使った材料によって値段が変わります。その料理を何回も作って上手になると、さらに上乗せされます（Lv.2 で1割、Lv.3 で1割5分、Lv.4 で2割）。</p>
       <h3 class="d-h">食べたときの効果 ${tmpTag}</h3>${bBox(x)}
       <h3 class="d-h">材料（${x.ing.length}枠）</h3>${x.ing.length?`<ol class="ings">${x.ing.map(g=>`<li><span class="ingpics">${ingPic(g.n)}</span>${ing(g)}</li>`).join('')}</ol>${x.ing.some(g=>g.n.split('/').some(k=>ING_IMG[k]&&(ING_IMG[k].g||ING_IMG[k].i)))?'<p class="note">点線の丸は、そのなかまの食材なら、どれを使ってもよいところです。（中の絵や写真は、なかまの目じるしです）</p>':''}`:'<p class="note">しらべ中</p>'}
-      <p class="note">「青以上」「紫以上」「金以上」は、その色の品質か、それより上の材料が必要なところです。「なんでも」は、どの食材でも使えるところです。</p>${x.add?`<p class="note tmp">※ この料理は、${x.img?'':'画像をじゅんび中です。'}料理の道具・材料・体力の回復は、仮の情報です。</p>`:''}`;}
+      ${x.ingNote?`<p class="note">${esc(x.ingNote)}</p>`:''}<p class="note">「青以上」「紫以上」「金以上」は、その色の品質か、それより上の材料が必要なところです。「なんでも」は、どの食材でも使えるところです。</p>${x.add?`<p class="note tmp">※ この料理は、${x.img?'':'画像をじゅんび中です。'}料理の道具・材料・体力の回復は、仮の情報です。</p>`:''}`;}
   const dishesPage=el=>{el.innerHTML=head('Recipes','料理','料理の道具・材料・食べたときの効果から探せます。');
-    return listView(el,{items:DISH,cats:[['all','すべて'],['鍋','鍋'],['オーブン','オーブン'],['ミキサー','ミキサー'],['その他','その他']],catOf:x=>x.tool,sorts:[['no','番号順'],['hp','体力の回復が多い順']],sorter:{no:(a,b)=>a.id-b.id,hp:(a,b)=>(b.hp??-1)-(a.hp??-1)||a.id-b.id},text:x=>x.name.ja+x.ing.map(g=>g.n).join(''),ph:'料理名・材料で検索',
-      chips:[['記録',[['un','','未作成']]],['材料',[['ing','魚','魚'],['ing','果','果物'],['ing','野菜','野菜'],['ing','米','米']]],['品質',[['q','','品質の決まりあり']]],['食べたときの効果',[...Object.keys(BUFF).filter(k=>k!=='にじ色の水').map(k=>['eff',k,bIc(k)+k]),['eff','なし','効果なし']]]],top:BUFFHELP,pass:(x,f)=>(!f.eff||(f.eff==='なし'?x.eff==='':!!x.eff&&x.eff.startsWith(f.eff)))&&(!f.un||!R.d.has(x.id))&&(!f.ing||x.ing.some(g=>g.n.includes(f.ing)))&&(!f.q||x.ing.some(g=>g.q)),card:diCard,detail:diDetail});};
+    return listView(el,{items:DISH,cats:[['all','すべて'],['鍋','鍋'],['オーブン','オーブン'],['ミキサー','ミキサー'],['その他','その他']],catOf:x=>x.tool,sorts:[['no','番号順'],['hp','体力の回復が多い順']],sorter:{no:(a,b)=>a.id-b.id,hp:(a,b)=>(b.hp??-1)-(a.hp??-1)||a.id-b.id},text:x=>x.name.ja+(x.oldName||'')+x.ing.map(g=>g.n+({'イネ':'米','米':'イネ'}[g.n]||'')).join(''),ph:'料理名・材料で検索',
+      chips:[['記録',[['un','','未作成']]],['材料',[['ing','魚','魚'],['ing','果','果物'],['ing','野菜','野菜'],['ing','米','米']]],['品質',[['q','','品質の決まりあり']]],['食べたときの効果',[...Object.keys(BUFF).filter(k=>k!=='にじ色の水').map(k=>['eff',k,bIc(k)+k]),['eff','なし','効果なし']]]],top:BUFFHELP,pass:(x,f)=>(!f.eff||(f.eff==='なし'?x.eff==='':!!x.eff&&x.eff.startsWith(f.eff)))&&(!f.un||!R.d.has(x.id))&&(!f.ing||x.ing.some(g=>ingMatches(g.n,f.ing)))&&(!f.q||x.ing.some(g=>g.q)),card:diCard,detail:diDetail});};
 
   /* ================= neighbors / motions / trail ================= */
   const nbCard=(x,i)=>{const g=R.n.has(x.id);return `<li class="card rv nb${g?' got':''}" style="--i:${i%12}"><button type="button" class="hit" data-open="${x.id}" aria-label="${esc(x.name)}の詳細を見る"></button>${thumbOr(IMG.nb[x.id]?.icon,x.name,'round')}
     <div class="body"><div class="meta"><span class="no">${x.type==='招待'?'さそえる住民':'お話で仲間になる住民'}</span></div><h2 class="name">${esc(x.name)}</h2><p class="tags"><span>${esc(x.title)}</span>${x.galaxy!=='—'?`<span>${x.galaxy}</span>`:''}<span>${ic('cake')}${x.birthday}</span></p></div><div class="recs">${rec('n',x.id,g,'入居')}</div></li>`;};
   const nbDetail=x=>`<div class="d-hero nb-hero">${IMG.nb[x.id]?.full?`<img class="full" src="${IMG.nb[x.id].full}" alt="${esc(x.name)}の立ち絵">`:IMG.nb[x.id]?.icon?`<img src="${IMG.nb[x.id].icon}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">住民 ・ ${x.type==='招待'?'さそえる住民':'お話で仲間になる住民'}</p><h2 class="d-name">${esc(x.name)}</h2><div class="d-recs">${rec('n',x.id,R.n.has(x.id),'入居','lg')}</div>
-    <dl class="d-grid"><div><dt>肩書き${x.titleTmp?' '+tmpTag:''}</dt><dd>${esc(x.title)}</dd></div><div><dt>銀河</dt><dd>${x.galaxy}</dd></div><div><dt>誕生日</dt><dd>${ic('cake')}${x.birthday}</dd></div><div><dt>声（声優）</dt><dd>${x.cv?esc(x.cv):'しらべ中'}</dd></div></dl>
+    <dl class="d-grid"><div><dt>肩書き${x.titleTmp?' '+tmpTag:''}</dt><dd>${esc(x.title)}</dd></div><div><dt>星系</dt><dd>${x.galaxy}</dd></div><div><dt>誕生日</dt><dd>${ic('cake')}${x.birthday}</dd></div><div><dt>声（声優）</dt><dd>${x.cv?esc(x.cv):'しらべ中'}</dd></div></dl>
     <h3 class="d-h">好きな贈り物${x.pref&&!x.ok?' '+tmpTag:''}</h3>${x.pref?`${x.pref.gifts.length?`<p class="pref"><b>特に好きな物</b>${x.pref.gifts.map(g=>`<span class="ptag gift">${esc(g)}</span>`).join('')}</p>`:''}<p class="pref"><b>好きなもの</b>${x.pref.likes.map(g=>`<span class="ptag like">${esc(g)}</span>`).join('')}</p>${x.pref.dislikes.length?`<p class="pref"><b>苦手なもの</b>${x.pref.dislikes.map(g=>`<span class="ptag dis">${esc(g)}</span>`).join('')}</p>`:''}`:'<p class="note">しらべ中</p>'}${x.note?`<p class="note">※ ${x.note}</p>`:''}${nbMore(x)}`;
   const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].length?`<p class="pref"><b>${l}</b>${c[k].map(g=>`<span class="ptag ${cl}">${esc(g)}</span>`).join('')}</p>`:'';
     return `<h3 class="d-h">会える場所と、住んでもらう方法 ${tmpTag}</h3><dl class="d-grid"><div class="w"><dt>会える場所</dt><dd>${x.meet?esc(x.meet):'しらべ中'}</dd></div><div class="w"><dt>住んでもらう条件</dt><dd>${x.move?esc(x.move):'しらべ中'}</dd></div></dl>
@@ -353,7 +284,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     <li>お話で仲間になる住民（エササーニ・グレン・モーバ・モルス・トリクシー）には、親密度がない。</li></ul>
     <p class="note">親密度が上がると、できることがふえていきます（さそえる住民はみんな同じです）。</p>
     <ul class="lvlist"><li><b>Lv.1</b><span>連絡先をこうかんして、住民のことを見られるようになる</span></li><li><b>Lv.2</b><span>いつでも自分の星に遊びに来てもらえる</span></li><li><b>Lv.3</b><span>引っこしをお願いできる</span></li><li><b>Lv.4</b><span>いっしょに写真をとれる</span></li><li><b>Lv.5</b><span>着る服をすすめられる</span></li><li><b>Lv.6</b><span>住民の家のかざりつけを手伝える</span></li><li><b>Lv.7</b><span>いっしょに遊びに出かけるよう、さそえる</span></li><li><b>Lv.8</b><span>その住民とだけできる遊びと、とくべつな呼び名がもらえる</span></li></ul>${TMP}</details></section>`;
-  const neighborsPage=el=>{el.innerHTML=head('Neighbors','住民一覧','誕生日や、どの銀河から来たかが見られます。住んでいる住民を記録できます。');
+  const neighborsPage=el=>{el.innerHTML=head('Neighbors','ご近所さん一覧','誕生日や、どの星系から来たかが見られます。住んでいる住民を記録できます。');
     return listView(el,{items:NB,cats:[['all','すべて'],['招待','招待できる'],['物語','お話で仲間になる']],catOf:x=>x.type,text:x=>x.name+x.title+x.galaxy+(x.pref?x.pref.gifts.join('')+x.pref.likes.join(''):''),ph:'名前・好きなもので検索',chips:[['記録',[['un','','未入居']]],['銀河',[['g','ヘシャ','ヘシャ'],['g','タファ','タファ'],['g','ノーヴァン','ノーヴァン'],['g','パシャ','パシャ']]]],pass:(x,f)=>(!f.g||x.galaxy===f.g)&&(!f.un||!R.n.has(x.id)),card:nbCard,detail:nbDetail,top:BOND});};
   const JELLY='<img class="jelly" src="'+AS+'img/ui/jelly.webp" alt="マーケットゼリー" width="18" height="18">';
   const moCard=(x,i)=>{const g=R.m.has(x.id);return `<li class="card rv mo${g?' got':''}" style="--i:${i%12}">${thumbOr(x.img,'')}
@@ -377,13 +308,31 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
 
   /* ================= info ================= */
   const itemIcon=id=>IMG.item[id]?`<img src="${IMG.item[id]}" alt="" width="28" height="28">`:'';
-  const codeRow=c=>{const ms=c.until?c.until-now:null,ex=ms!=null&&ms<0,g=R.code.has(c.code);
+  const codeRow=c=>{const ms=c.until?c.until-Date.now():null,ex=ms!=null&&ms<0,g=R.code.has(c.code);
     return `<li class="panel rv code${ex?' exp':''}${g?' got':''}"><div class="c-main"><div class="c-top"><code>${c.code}</code><span class="pill${ms!=null&&!ex&&ms<3*864e5?' warn':''}">${ex?'期限切れ':ms==null?'期限はしらべ中':leftTxt(ms)}</span></div>
-      <ul class="rewards">${c.rewards.map(r=>`<li>${itemIcon(r.itemId)}<span>${esc(r.item)}</span><b>×${r.qty}</b></li>`).join('')}</ul><p class="note">${c.until?`${fmtJ(c.until)}（日本時間）まで`:'使える期限は、まだ分かっていません。'}</p></div>
+      <ul class="rewards">${c.rewards.map(r=>`<li>${itemIcon(r.itemId)}<span>${esc(r.item)}</span><b>×${r.qty}</b></li>`).join('')}</ul><p class="note">${c.until?`${fmtJ(c.until)}（日本時間）まで`:'使える期限は、まだ分かっていません。'}</p>
+      <label class="code-manual" hidden>手動でコピー<input type="text" value="${esc(c.code)}" readonly></label></div>
       <div class="c-act"><button type="button" class="btn" data-copy="${c.code}">コピー</button>${rec('code',c.code,g,'受取済み')}</div></li>`;};
-  const codesPage=el=>{const live=CODES.filter(codeLive).sort((a,b)=>codeT(a)-codeT(b)),act=live.filter(c=>!R.code.has(c.code)),got=live.filter(c=>R.code.has(c.code)),old=CODES.filter(c=>!codeLive(c));
-    el.innerHTML=head('Gift Codes','ギフトコード','コピーして、ゲームの中で入力できます。')+`<main class="wrap"><h2 class="sec">有効なコード</h2><ul class="stack">${act.map(codeRow).join('')||`<li class="empty">${got.length?'有効なコードは、全部受け取りました':'今は有効なコードがありません'}</li>`}</ul>${got.length?`<h3 class="sec sub">受取済み</h3><ul class="stack">${got.map(codeRow).join('')}</ul>`:''}${old.length?`<h2 class="sec">期限切れ</h2><ul class="stack">${old.map(codeRow).join('')}</ul>`:''}</main>`;
-    el.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{}).finally(()=>toast(`「${t}」をコピーしました`));});reveal(el);};
+  const codesPage=el=>{const live=CODES.filter(codeLive).sort((a,b)=>codeT(a)-codeT(b)),act=live.filter(c=>!R.code.has(c.code)),got=live.filter(c=>R.code.has(c.code)),unknown=CODES.filter(c=>!c.until),old=CODES.filter(c=>c.until&&!codeLive(c));
+    el.innerHTML=head('Gift Codes','交換コード','コピーして、ゲームの中で入力できます。')+`<main class="wrap"><h2 class="sec">有効なコード</h2><ul class="stack">${act.map(codeRow).join('')||`<li class="empty">${got.length?'有効なコードは、全部受け取りました':'今は有効なコードがありません'}</li>`}</ul>${got.length?`<h3 class="sec sub">受取済み</h3><ul class="stack">${got.map(codeRow).join('')}</ul>`:''}
+      ${unknown.length?`<h2 class="sec">期限が分からないコード</h2><ul class="stack">${unknown.map(codeRow).join('')}</ul>`:''}
+      ${old.length?`<h2 class="sec">期限切れ</h2><ul class="stack">${old.map(codeRow).join('')}</ul>`:''}</main>`;
+    reveal(el);};
+  document.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-copy]');if(!b)return;
+    const code=b.dataset.copy,manual=b.closest('.code').querySelector('.code-manual');
+    try{
+      await navigator.clipboard.writeText(code);
+      manual.hidden=true;
+      toast(`「${code}」をコピーしました`);
+    }catch(_){
+      manual.hidden=false;
+      const input=manual.querySelector('input');
+      input.focus();
+      input.select();
+      toast('選んだコードを手動でコピーしてください');
+    }
+  });
   const evFrom=e=>e.fromNote?`${fmtJ(e.from).split(' ')[0]} ${e.fromNote}`:`${fmtJ(e.from)}（日本時間）`;
   const evTo=e=>e.to?`${fmtJ(e.to)}（日本時間）${e.toTmp?tmpTag:''}`:e.toLocal?`${fmtLocal(e.toLocal)}（サーバー時間）`:e.endNote?'いつでも':'終わる日はまだ発表されていません';
   const evRow=(e,short)=>{const s=evState(e),lim=CRE.filter(x=>x.limited==='snow').length;
@@ -402,20 +351,25 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     return `<li class="panel rv gacha"><div class="g-banners${g.banners.length>1?' multi':''}">${g.banners.map((b,i)=>`<figure><img src="${IMG.banner[b]}" alt="${esc(g.banners.length>1?(g.sets[i]||g.sets[0]).name:g.title)}のバナー" loading="lazy"></figure>`).join('')}</div>
       <div class="g-body"><p class="note">${esc(g.pool)}</p><h3>${esc(g.title)}</h3>
       <ul class="g-sets">${g.sets.map(s=>`<li><span class="pill">${s.type}</span>${esc(s.name)}</li>`).join('')}</ul>
-      <dl class="d-grid"><div><dt>開始</dt><dd>${g.from.date.replace(/-/g,'/')}<small>${g.from.note}</small></dd></div><div><dt>終了</dt><dd>${end?fmtJ(end)+'<small>日本時間</small>':fmtLocal(g.to.local)+'<small>サーバー時間</small>'}</dd></div></dl>
+      <dl class="d-grid"><div><dt>開始</dt><dd>${g.from.date.replace(/-/g,'/')}<small>${g.from.note}</small></dd></div><div><dt>終了</dt><dd>${end?`${fmtJ(end,true)}<small>日本時間${g.to.server?'・'+esc(g.to.server):''}</small>`:fmtLocal(g.to.local)+'<small>サーバー時間</small>'}</dd></div></dl>
       ${end?`<p class="pill ${end-now<7*864e5?'warn':''}">${leftTxt(end-now)}</p>`:`<p class="note">※ サーバー時間で発表されています。日本時間での残り時間は、サーバーとの時差がわかったら出します。</p>`}${g.rules?`<ul class="dots">${g.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}</div></li>`;};
-  const gachaPage=el=>{el.innerHTML=head('Gacha','ガチャ情報','「星海の呼び舟」に今出ているものと、これから出るものです。')+`<main class="wrap"><ul class="stack one">${D.gacha.map(gachaRow).join('')}</ul></main>`;reveal(el);};
+  const gachaPage=el=>{el.innerHTML=head('Gacha','星海の呼び舟','「星海の呼び舟」に今出ているものと、これから出るものです。')+`<main class="wrap"><ul class="stack one">${D.gacha.map(gachaRow).join('')}</ul></main>`;reveal(el);};
   /* Q&A：新しく足すものは、いちばん下に足す（ページでは新しい順に上から出る） */
   const FAQ=[
     ['質問','記録はどこに保存されますか？','このスマホやパソコンのブラウザの中にだけ保存されます。ほかの場所には送られません。スマホを買いかえる前などは、「記録」ページからバックアップをファイルに書き出してください。'],
     ['質問','MAXとレインボーは何がちがいますか？','同じものです。大きさがいちばん大きい（MAX）生き物は、光って見えます。前はレインボーを別に記録できましたが、MAXにまとめました。前にレインボーを記録していたものは、MAXの記録にうつしてあります。'],
-    ['不具合報告','「いまとれる生き物」の時間帯が自動で変わりません','昼と夜が切りかわる時間をまだしらべているので、今はゲームの中の様子を見て、自分でえらぶようにしています。わかったら、自動で切りかわるようにします。'],
+    ['不具合報告','「いまとれる生き物」の時間帯が自動で変わりません','「いまとれる生き物」は生物図鑑に移りました。ゲームの中の様子を見て、生物図鑑の「絞り込み」で時間帯・季節・天気をえらべます。'],
     ['質問','のっている情報は、いつ新しくなりますか？','ゲームでたしかめたものから、じゅんばんに直していきます。'],
     ['その他','公式のサイトですか？','いいえ、ファンが作った非公式のサイトです。画像や名前などの権利は、HoYoverseにあります。'],
     ['質問','ホーム画面に追加するには？','スマホのホーム画面に追加すると、アプリのようにすぐに開けます。ホーム画面から開いたときと、ブラウザで開いたときでは、記録が別々になることがあります。追加したあとは、ホーム画面から開いて使ってください。<br><button type="button" class="btn a2-open" data-a2hs>追加のしかたを見る</button>'],
-    ['要望','「いまとれる生き物」にブラウンタイガーを入れてほしい','入れました。前は「ウシエビ」という名前でのっていましたが、ゲームと同じ「ブラウンタイガー」に名前を直しました。「いまとれる生き物」でも、この名前で出てきます。お知らせありがとうございました。'],
+    ['要望','「いまとれる生き物」にブラウンタイガーを入れてほしい','入れました。前は「ウシエビ」という名前でのっていましたが、ゲームと同じ「ブラウンタイガー」に名前を直しました。生物図鑑でも、この名前で出てきます。お知らせありがとうございました。'],
     ['要望','植物図鑑にマンゴーとスモモがありません','どちらも追加しました。植物図鑑の「木の実」から見られます。マンゴーの木・スモモの木の画面からも、その木になる実へ進めます。お知らせありがとうございました。'],
-    ['不具合報告','「ショウジョウガイ」は、ゲームの中では「ウミギクガイ」という名前です','ゲームと同じ「ウミギクガイ」に名前を直しました。記録はそのまま残っています。お知らせありがとうございました。']];
+    ['不具合報告','「ショウジョウガイ」は、ゲームの中では「ウミギクガイ」という名前です','ゲームと同じ「ウミギクガイ」に名前を直しました。記録はそのまま残っています。お知らせありがとうございました。'],
+    ['要望','ハンバーグのせ蒸し卵、フルーツとシーフードのラクサ、フローラルフルーツミルクを追加してほしい','どれも<a href="#/zukan/dishes">料理図鑑</a>にのっています。料理名で検索すると、画像や作り方を見られます。お知らせありがとうございました。'],
+    ['要望','エノキを植物図鑑に追加してほしい','お知らせありがとうございます。ゲームの中での入手方法や画像をしらべています。たしかめられたら、植物図鑑にのせます。'],
+    ['要望','おすすめの金策や、売らずに残しておきたいものを知りたい','攻略ガイドに、<a href="#/guide/earn-coins">おすすめの金策方法</a>と、<a href="#/guide/items-to-keep">売らずに残しておきたいもの</a>をまとめました。'],
+    ['不具合報告','サクサクフルーツ焼き魚に使う海魚の品質を知りたい','紫の海魚で作れて、灰色の海魚では作れなかったと教えていただきました。料理の資料でも魚類の品質は紫と書かれていました。青や金でも作れるか、川魚でも作れるかは、まだしらべています。'],
+    ['不具合報告','ライスプディングの材料がちがいます','オーブンで使う材料を「イネ」と「ミルク」に直しました。公開されているレシピ資料では、どちらも品質の指定はありません。お知らせありがとうございました。']];
   const FAQK=['質問','要望','不具合報告','その他'];
   const faqPage=el=>{let cur=ls.get('faqcat','all');if(cur!=='all'&&!FAQK.includes(cur))cur='all';
     el.innerHTML=head('Q&A','よくある質問','サイトの使い方や、いただいたお問い合わせへの答えをのせています。')+`<div class="wrap"><div class="subcats" role="tablist" aria-label="Q&Aの種類">${[['all','すべて'],...FAQK.map(k=>[k,k])].map(([k,l])=>`<button type="button" role="tab" data-fq="${k}" class="${cur===k?'on':''}" aria-selected="${cur===k}">${l}<small class="fqn">${k==='all'?FAQ.length:FAQ.filter(x=>x[0]===k).length}</small></button>`).join('')}</div></div><main class="wrap">${window.SITE&&SITE.formUrl?`<a class="panel rv qa-form" href="${SITE.formUrl}" target="_blank" rel="noopener noreferrer"><b>質問・まちがいの連絡はこちら</b><span class="note">ここにない質問や、要望、まちがい・不具合の連絡は、お問い合わせフォーム（Google フォーム）から送れます。いただいたお問い合わせは、名前や連絡先をのせずに、ここで答えることがあります。</span><span class="go" aria-hidden="true">→</span></a>`:''}<ul class="stack one qa-list"></ul></main>`;
@@ -428,25 +382,30 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   function totals(){const trTot=TR.reduce((s,x)=>s+x.stages.length,0),trDone=TR.reduce((s,x)=>s+trailDone(x),0);
     return [['生物（入手）',R.c.size,CRE.length,'#/zukan/creatures'],[`生物（${RANKI}MAX）`,R.cmax.size,CRE.length,'#/zukan/creatures','gold'],['植物',R.p.size,PL.length,'#/zukan/plants'],['料理',R.d.size,DISH.length,'#/zukan/dishes'],['家具',R.f.size,FU.length,'#/zukan/furniture'],['住民',R.n.size,NB.length,'#/list/neighbors'],['モーション',R.m.size,MO.length,'#/list/motions'],['ルミートレイル',trDone,trTot,'#/list/trail']];}
   const homePage=el=>{const t=totals(),all=t.reduce((s,x)=>s+x[1],0),den=t.reduce((s,x)=>s+x[2],0);
-    const nowN=CRE.filter(rtMatch).length,nowNarrow=CRE.filter(x=>rtMatch(x)&&isNarrow(x)).length;
     const code=CODES.filter(c=>codeLive(c)&&!R.code.has(c.code)).sort((a,b)=>codeT(a)-codeT(b))[0];
     el.innerHTML=$('#heroTpl').innerHTML+`<main class="wrap home">
-      <a class="panel rv nowcard" href="#/now"><span class="nc-en">Now</span><b>いまとれる生き物 <em>${nowN}</em> 種</b><span class="note">${RT.time}・${RT.season}・${RT.weather==='指定なし'?'晴れ/くもり':RT.weather}の条件。今だけの生き物 ${nowNarrow} 種</span><span class="go" aria-hidden="true">→</span></a>
+      <a class="panel rv guidecard" href="#/guide/beginner"><span class="gc-en">攻略ガイド</span><b>初心者ガイド</b><span class="note">星での暮らしをはじめたら、最初にやっておきたいこと</span><span class="go" aria-hidden="true">→</span></a>
       <section class="panel rv prog"><h2 class="sec">記録の進み具合</h2><div class="ring" style="--p:${pct(all,den)}"><b>${pct(all,den)}<small>%</small></b><span>全体</span></div><div class="meters">${t.map(x=>`<a href="${x[3]}">${meter(x[1],x[2],x[0],x[4]||'')}</a>`).join('')}</div></section>
       <section class="rv"><h2 class="sec">お知らせ</h2><ul class="stack">${EVENTS.filter(e=>evState(e)!=='end'&&(e.group||'limited')==='limited').map(e=>evRow(e,true)).join('')}${code?codeRow(code):''}</ul></section>
-      <section class="rv"><h2 class="sec">図鑑と一覧</h2><div class="tiles">${[['#/zukan/creatures','生物',`${CRE.length}種`,'creatures'],['#/zukan/plants','植物',`${PL.length}種類`,'plants'],['#/zukan/dishes','料理',`${DISH.length}品`,'dishes'],['#/zukan/furniture','家具',`${FU.length}こ`,'furniture'],['#/list/neighbors','住民',`${NB.length}人`],['#/list/islets','小島',`${IS.length}か所`],['#/calc','材料計算','家具の素材'],['#/list/motions','モーション',`${MO.length}種`],['#/list/trail','ルミートレイル',`${TR.length}項目`],['#/info/gacha','ガチャ',`${D.gacha.length}件`],['#/info/codes','ギフトコード',`${CODES.filter(codeLive).length}件`]].map(([h,a,b,k])=>`<a class="tile${k?' tci':''}" href="${h}">${k?`<span class="tic">${catIc(k)}</span>`:''}<b>${a}</b><small>${b}</small></a>`).join('')}</div></section></main>`;
-    el.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{}).finally(()=>toast(`「${t}」をコピーしました`));});
+      <section class="rv"><h2 class="sec">図鑑と一覧</h2><div class="tiles">${[['#/zukan/creatures','生物',`${CRE.length}種`,'creatures'],['#/zukan/plants','植物',`${PL.length}種類`,'plants'],['#/zukan/dishes','料理',`${DISH.length}品`,'dishes'],['#/zukan/furniture','家具',`${FU.length}こ`,'furniture'],['#/list/neighbors','ご近所さん',`${NB.length}人`],['#/list/islets','スターランド',`${IS.length}か所`],['#/calc','材料計算','家具の素材'],['#/list/motions','モーション',`${MO.length}種`],['#/list/trail','ルミートレイル',`${TR.length}項目`],['#/info/gacha','星海の呼び舟',`${D.gacha.length}件`],['#/info/codes','交換コード',`${CODES.filter(codeLive).length}件`]].map(([h,a,b,k])=>`<a class="tile${k?' tci':''}" href="${h}">${k?`<span class="tic">${catIc(k)}</span>`:''}<b>${a}</b><small>${b}</small></a>`).join('')}</div></section></main>`;
     reveal(el);};
+  const recordMap=x=>x!=null&&typeof x==='object'&&!Array.isArray(x);
+  const countMap=(x,id)=>recordMap(x)&&Object.entries(x).every(([k,n])=>id.test(k)&&Number.isSafeInteger(n)&&n>=0);
   const recordPage=el=>{const t=totals();
     el.innerHTML=head('Records & Backup','記録とバックアップ','種類ごとに、どれだけ集めたかを見られます。記録のバックアップもできます。')+`<main class="wrap"><section class="panel rv"><div class="meters">${t.map(x=>`<a href="${x[3]}">${meter(x[1],x[2],x[0],x[4]||'')}</a>`).join('')}</div></section>
-      <section class="panel rv bk"><h2 class="sec">バックアップ</h2><p>記録は、このスマホやパソコンのブラウザにだけ保存されています。スマホを買いかえる前や、ブラウザを変える前に、ファイルに書き出しておいてください。</p>
-      <div class="bk-btns"><button type="button" class="btn solid" id="exp">書き出す</button><label class="btn">読み込む<input type="file" id="imp" accept="application/json" hidden></label></div><p class="note">読みこむと、今の記録は消えて、ファイルの記録に入れかわります。</p></section></main>`;
-    el.querySelector('#exp').onclick=()=>{const data={v:2,at:new Date().toISOString(),tr:R.tr};SETS.forEach(k=>data[k]=[...R[k]]);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='petitpla-dex-backup.json';a.click();toast('書き出しました');};
+      <section class="panel rv bk"><h2 class="sec">バックアップ</h2><p>収集記録と、材料計算の「作りたい家具」「持っている数」を書き出せます。スマホを買いかえる前や、ブラウザを変える前に、ファイルを残しておいてください。</p>
+      <div class="bk-btns"><button type="button" class="btn solid" id="exp">書き出す</button><label class="btn">読み込む<input type="file" id="imp" accept="application/json" hidden></label></div><p class="note">読みこむと、収集記録がファイルの内容に入れかわります。材料計算の記録があるファイルでは、材料計算も入れかわります。</p></section></main>`;
+    el.querySelector('#exp').onclick=()=>{const data={v:2,at:new Date().toISOString(),tr:R.tr,calc:CALC.list,have:CALC.have};SETS.forEach(k=>data[k]=[...R[k]]);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='petitpla-dex-backup.json';a.click();toast('書き出しました');};
     el.querySelector('#imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{const d=JSON.parse(t);
-      const ok=d&&typeof d==='object'&&!Array.isArray(d)&&SETS.some(k=>Array.isArray(d[k]))&&SETS.every(k=>d[k]==null||Array.isArray(d[k]))&&(d.tr==null||(typeof d.tr==='object'&&!Array.isArray(d.tr)));
+      const ok=recordMap(d)&&SETS.some(k=>Array.isArray(d[k]))&&SETS.every(k=>d[k]==null||Array.isArray(d[k]))&&
+        (d.tr==null||recordMap(d.tr))&&(d.crb==null||Array.isArray(d.crb))&&
+        (!Object.hasOwn(d,'calc')||countMap(d.calc,/^f\d+$/))&&(!Object.hasOwn(d,'have')||countMap(d.have,/^m\d+$/));
       if(!ok){toast('ぷちぷら図鑑のバックアップファイルではないようです');return;}
-      if(!confirm('今の記録が、このファイルの記録に入れかわります。いいですか？'))return;
-      SETS.forEach(k=>R[k]=new Set(d[k]||[]));mergeRb(d.crb);R.tr=d.tr||{};save();toast('読み込みました');route();}).catch(()=>toast('読み込めませんでした'));};reveal(el);};
+      const hasCalc=Object.hasOwn(d,'calc')||Object.hasOwn(d,'have');
+      if(!confirm(`収集記録${hasCalc?'と、ファイルに入っている材料計算の記録':''}が、このファイルの内容に入れかわります。いいですか？`))return;
+      SETS.forEach(k=>R[k]=new Set(d[k]||[]));mergeRb(d.crb);R.tr=d.tr||{};
+      if(hasCalc){CALC.list=d.calc??CALC.list;CALC.have=d.have??CALC.have;calcSave();}
+      save();toast('読み込みました');route();}).catch(()=>toast('読み込めませんでした'));};reveal(el);};
 
   /* ================= about: privacy / terms / contact ================= */
   const ext=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
@@ -465,7 +424,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     <p>ぷちぷら図鑑（このページでは「このサイト」と書きます）を作っている人（「運営者」と書きます）は、このサイトを使う人（「利用者」と書きます）の情報を、個人情報保護法などの法律を守って、次のようにあつかいます。</p>
 
     ${sec(1,'集める情報',`<h3>(1) 利用者のスマホやパソコンの中にだけ保存する情報</h3>
-      <p>生き物・植物・料理・住民・モーション・ルミートレイルの記録、ギフトコードを受け取ったかどうかの記録、表示の設定（ライト／ダーク、「いま」ページでえらんだ条件など）は、利用者のブラウザの中（ローカルストレージ）にだけ保存します。これらの情報は、運営者やほかの会社などへは送られません。運営者が見ることもできません。</p>
+      <p>生き物・植物・料理・住民・モーション・ルミートレイルの記録、交換コードを受け取ったかどうかの記録、表示の設定（ライト／ダーク、「いま」ページでえらんだ条件など）は、利用者のブラウザの中（ローカルストレージ）にだけ保存します。これらの情報は、運営者やほかの会社などへは送られません。運営者が見ることもできません。</p>
       <h3>(2) アクセス解析（サイトがどれくらい見られているかを調べるしくみ）で集める情報</h3>
       <p>このサイトは、Google LLC のアクセス解析サービス「Google アナリティクス」を使っています。Google アナリティクスは Cookie（クッキー）を使って、見たページ、見た日時、どこから来たか、スマホ・パソコンやブラウザの種類、だいたいの地域（国や都道府県くらい）などの情報を集めます。これらは、全体の数（統計）として使います。</p>
       <p class="doc-key"><b>アクセス解析で、個人情報（だれなのかがわかる情報）を集めることはありません。</b>このサイトは、名前・メールアドレス・電話番号・住所・ゲームのアカウントなど、だれなのかがわかる情報を Google アナリティクスに送りません。Cookie に保存される番号は、ブラウザごとにでたらめに作られるもので、運営者がこれを名前などと結びつけることはありません。運営者が、見た人がだれなのかを知ることはできません。また、このサイトの記録（入手したかどうかなど）も送りません。</p>
@@ -601,14 +560,14 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     return `<div class="d-hero fu">${x.img?`<img src="${x.img}" alt="" width="112" height="112">`:noImg(112)}</div><p class="d-no">家具 ・ ${esc(x.type)}</p><h2 class="d-name">${esc(x.name)}</h2><div class="d-recs">${rec('f',x.id,g,'持ってる','lg')}</div>
       <dl class="d-grid"><div><dt>シリーズ</dt><dd>${x.ser?esc(x.ser):'なし'}</dd></div><div><dt>大きさ</dt><dd>${x.size||'しらべ中'}</dd></div><div><dt>売ったときの値段</dt><dd>${x.price??'しらべ中'}</dd></div><div><dt>色</dt><dd>${x.col?x.col.join('・'):'しらべ中'}</dd></div><div class="w"><dt>素材</dt><dd>${x.mat?x.mat.join('・'):'しらべ中'}</dd></div></dl>
       <h3 class="d-h">手に入れ方 ${tmpTag}</h3>${x.src?`<ul class="dots">${x.src.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'<p class="note">しらべ中</p>'}
-      ${x.rec?`<h3 class="d-h">作るのに使う材料 ${tmpTag}</h3>${recList(x)}<p class="note">作業台と、1回で何こできるかは、しらべ中です。</p><button type="button" class="btn solid calc-add" data-calc="${x.id}">${inCalc?'材料計算のリストに入っています':'材料計算のリストに入れる'}</button> <a class="btn" href="#/calc">材料計算を開く</a>`:''}
+      ${x.rec?`<h3 class="d-h">作るのに使う材料 ${tmpTag}</h3>${recList(x)}<p class="note">工作台で1回に何こできるかなどは、しらべ中です。</p><button type="button" class="btn solid calc-add" data-calc="${x.id}">${inCalc?'材料計算のリストに入っています':'材料計算のリストに入れる'}</button> <a class="btn" href="#/calc">材料計算を開く</a>`:''}
       ${same.length?`<h3 class="d-h">同じシリーズの家具（${same.length}こ）</h3><div class="pref">${same.map(y=>go('f',y.id,y.name,R.f.has(y.id)?'gift':'')).join('')}</div>`:''}${TMP}`;}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(!b)return;const id=b.dataset.calc;CALC.list[id]=(CALC.list[id]||0)+1;calcSave();toast('材料計算のリストに入れました');b.textContent='材料計算のリストに入っています';});
   const furniturePage=el=>{el.innerHTML=head('Furniture','家具',`${FU.length}こ の家具の手に入れ方と、作るのに使う材料が見られます。`);
-    return listView(el,{items:FU,cats:FGRP,catOf:x=>x.grp,text:x=>x.name+x.type+(x.ser||'')+(x.col||[]).join('')+(x.src||[]).join(''),ph:'名前・シリーズ・色で検索',
+    return listView(el,{items:FU,cats:FGRP,catOf:x=>x.grp,text:x=>x.name+(x.oldName||'')+x.type+(x.ser||'')+(x.col||[]).join('')+(x.src||[]).join(''),ph:'名前・シリーズ・色で検索',
       sorts:[['type','種類の順'],['name','名前の順'],['price','高く売れる順']],sorter:{type:(a,b)=>a.id.localeCompare(b.id),name:(a,b)=>a.name.localeCompare(b.name,'ja'),price:(a,b)=>(b.price??-1)-(a.price??-1)},
       chips:[['記録',[['un','','持ってない']]],['作れる',[['rec','','自分で作れる']]],['手に入れ方',FSC.map(s=>['sc',s,s])],['シリーズ',[['ser','','シリーズの家具']]]],
-      pass:(x,f)=>(!f.un||!R.f.has(x.id))&&(!f.rec||x.rec)&&(!f.sc||(x.sc||[]).includes(f.sc))&&(!f.ser||x.ser),card:fuCard,detail:fuDetail,top:`<p class="note tmp">※ 家具の名前や手に入れ方は、正式リリース前の仮の情報です。ゲームでたしかめたら、直します。</p>`});};
+      pass:(x,f)=>(!f.un||!R.f.has(x.id))&&(!f.rec||x.rec)&&(!f.sc||(x.sc||[]).includes(f.sc))&&(!f.ser||x.ser),card:fuCard,detail:fuDetail,top:`<p class="note tmp">※ 家具の名前や手に入れ方には、正式版でしらべ中のものがあります。</p>`});};
 
   /* 素材 */
   const MK=[['all','すべて'],['木材','木材'],['鉱石','鉱石'],['浜で拾うもの','浜で拾うもの'],['花','花'],['作物','作物'],['生き物','生き物'],['草','草'],['そのほか','そのほか']];
@@ -622,7 +581,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <h3 class="d-h">この素材を使う家具（${u.length}こ）</h3>${u.length?`<ul class="mats">${u.map(([f,q])=>`<li>${thumbOr(FUi[f].img,FUi[f].name)}${go('f',f,FUi[f].name,'plain')}<b>×${q??'?'}</b></li>`).join('')}</ul>`:'<p class="note">しらべ中</p>'}
       ${is.length?`<h3 class="d-h">たくさんとれる小島（星の海の旅）</h3><div class="pref">${is.map(i=>go('i',i.id,i.name)).join('')}</div>`:''}${TMP}`;}
   const materialsPage=el=>{el.innerHTML=head('Others','その他','家具を作るのに使う素材など、ほかの図鑑に入らないものです。使い道も見られます。');
-    return listView(el,{items:MA,cats:MK,catOf:x=>x.kind,text:x=>x.name+x.kind,ph:'素材の名前で検索',sorts:[['use','使う家具が多い順'],['name','名前の順']],sorter:{use:(a,b)=>(USE[b.id]||[]).length-(USE[a.id]||[]).length,name:(a,b)=>a.name.localeCompare(b.name,'ja')},pass:()=>true,card:maCard,detail:maDetail,top:`<p class="note"><a href="#/calc">材料計算</a>を使うと、作りたい家具に必要な素材の数をまとめて計算できます。</p>`});};
+    return listView(el,{items:MA,cats:MK,catOf:x=>x.kind,text:x=>x.name+(x.oldName||'')+x.kind,ph:'素材の名前で検索',sorts:[['use','使う家具が多い順'],['name','名前の順']],sorter:{use:(a,b)=>(USE[b.id]||[]).length-(USE[a.id]||[]).length,name:(a,b)=>a.name.localeCompare(b.name,'ja')},pass:()=>true,card:maCard,detail:maDetail,top:`<p class="note"><a href="#/calc">材料計算</a>を使うと、作りたい家具に必要な素材の数をまとめて計算できます。</p>`});};
 
   /* 小島 */
   const IK=['鉱石','植物','作物','海の魚','川や湖の魚','水辺の生き物','沿岸生物','虫','陸の生き物','パズル','住民に会える'];
@@ -640,9 +599,9 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       ${x.help&&x.help.length?`<h3 class="d-h">いっしょに行くと役に立つ住民</h3><div class="pref">${x.help.filter(h=>NBi[h[0]]).map(([n,r])=>go('n',n,NBi[n].name+(r>1?'（とても得意）':'（得意）'),r>1?'gift':'like')).join('')}</div><p class="note">この小島でやることが得意な住民です。いっしょに連れて行くと、旅が楽になります。</p>`:''}
       ${x.nb.length?`<h3 class="d-h">会える住民</h3><div class="pref">${x.nb.map(n=>go('n',n,NBi[n].name,'gift')).join('')}</div>`:''}
       <h3 class="d-h">出てくる生き物（${x.cre.length}種）</h3>${x.cre.length?`<div class="pref">${x.cre.map(c=>go('c',c,CREi[c].name.ja,R.c.has(c)?'gift':'')).join('')}</div><p class="note">色がついているのは、もう入手した生き物です。季節や時間で出てこないものもあります。</p>`:'<p class="note">この小島では、生き物はとれません。</p>'}${TMP}`;}
-  const isletsPage=el=>{el.innerHTML=head('Islets','小島',`星の海の旅で行ける ${IS.length}か所 の小島です。とれるものや、出てくる生き物が見られます。`);
-    return listView(el,{items:IS,cats:[['all','すべて'],['H83','ヘシャ H83'],['H84','ヘシャ H84'],['T31','タファ T31']],catOf:x=>x.sea,
-      text:x=>x.name+x.kind+x.sp.map(spName).join('')+x.cre.map(c=>CREi[c].name.ja).join('')+x.nb.map(n=>NBi[n].name).join(''),ph:'小島・とれるもの・生き物で検索',
+  const isletsPage=el=>{el.innerHTML=head('Islets','スターランド一覧',`星の海の旅で行ける ${IS.length}か所 のスターランドです。とれるものや、出てくる生き物が見られます。`);
+    return listView(el,{items:IS,cats:[['all','すべて'],['H83','ヘシャH83区'],['H84','ヘシャH84区'],['T31','タファT31区']],catOf:x=>x.sea,
+      text:x=>x.name+(x.oldName||'')+x.kind+x.sp.map(spName).join('')+x.cre.map(c=>CREi[c].name.ja).join('')+x.nb.map(n=>NBi[n].name).join(''),ph:'小島・とれるもの・生き物で検索',
       chips:[['どんな小島',IK.map(k=>['k',k,k])],['時間帯',[['t','昼',tIc('昼')],['t','夜',tIc('夜')]]],['天気',[['w','雪',wIc('雪')]]]],
       pass:(x,f)=>(!f.k||x.kind===f.k)&&(!f.t||x.time===f.t)&&(!f.w||x.weather===f.w),card:isCard,detail:isDetail,top:`<p class="note tmp">※ 「仮」とついている小島の名前は、正式な名前がわかるまでの仮の名前です。</p>`});};
 
@@ -668,29 +627,71 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     el.addEventListener('change',e=>{const i=e.target.closest('[data-have]');if(!i)return;const v=Math.max(0,parseInt(i.value,10)||0);if(v)CALC.have[i.dataset.have]=v;else delete CALC.have[i.dataset.have];calcSave();draw();});
     draw();return draw;}
 
+
+  /* ================= guide ================= */
+  const GUIDE=window.DEX_GUIDE;
+  let guideSearch={},guideSearchRequest=null;
+  const guidePage=el=>{
+    el.innerHTML=head('Guide','攻略ガイド','星での暮らしや、図鑑を集めるときのヒントをまとめました。');
+    const draw=listView(el,{
+      items:GUIDE.articles, cats:[['all','すべて'],...Object.entries(GUIDE.categories)],
+      catOf:a=>a.cat, text:a=>[a.title,GUIDE.categories[a.cat],a.summary,...a.headings,guideSearch[a.slug]].join(' '),
+      ph:'記事名・キーワードで検索', cls:'guide-list', pass:()=>true,
+      card:a=>`<li><a class="panel guide-tile" href="${U('guide/'+a.slug)}">
+        <span class="note">${esc(GUIDE.categories[a.cat])}</span>
+        <h2>${esc(a.title)}</h2>${a.summary?`<p>${esc(a.summary)}</p>`:''}
+      </a></li>`
+    });
+    if(!guideSearchRequest){
+      guideSearchRequest=fetch(AS+'js/guide-search.json'+scriptURL.search)
+        .then(r=>{if(!r.ok)throw Error(r.status);return r.json();})
+        .then(index=>{guideSearch=index;})
+        .catch(()=>{guideSearchRequest=null;});
+    }
+    guideSearchRequest.then(()=>{if(el.isConnected&&el.querySelector('input.q').value)draw();});
+    return draw;
+  };
+  // 記事の本文と見出しは、ページ生成時に入れておく。
+  const guideArticle=$('#page > .pg-guide-article');
+  const guideArticleKey=guideArticle?curKey():null;
+  const guideArticleTitle=guideArticle?document.title:null;
+  const guideArticlePage=el=>{
+    el.innerHTML=guideArticle.innerHTML;
+    const list=el.querySelector('[data-guide-breeds]');
+    if(list)list.innerHTML=PL.filter(x=>x.breed?.length||x.breedPending?.length).map(x=>`<details class="panel guide-flower"><summary>${esc(x.name)}</summary>
+      <p>${go('p',x.id,'植物図鑑で見る')}</p>${x.breed.length?breedRows(x):''}${breedPending(x)}</details>`).join('');
+  };
+
   /* ================= router ================= */
-  const ROUTES={'home':homePage,'now':nowPage,'zukan/creatures':creaturesPage,'zukan/plants':plantsPage,'zukan/dishes':dishesPage,'list/neighbors':neighborsPage,'list/motions':motionsPage,'list/trail':trailPage,'list/islets':isletsPage,'zukan/furniture':furniturePage,'zukan/materials':materialsPage,'calc':calcPage,'info/codes':codesPage,'info/events':eventsPage,'info/gacha':gachaPage,'info/faq':faqPage,'record':recordPage,'about/privacy':privacyPage,'about/terms':termsPage,'about/contact':contactPage};
-  const SEG={zukan:[['creatures','生物'],['plants','植物'],['dishes','料理'],['furniture','家具'],['materials','その他']],list:[['neighbors','住民'],['islets','小島'],['motions','モーション'],['trail','ルミートレイル']],info:[['events','イベント'],['gacha','ガチャ'],['codes','ギフトコード'],['faq','Q&A']],about:[['privacy','プライバシー'],['terms','利用規約'],['contact','お問い合わせ']]};
-  let redraw=null,INIT_F=null;
-  function route(){let k=curKey();if(SEG[k]){k=k+'/'+SEG[k][0][0];history.replaceState(null,'',U(k));}if(!ROUTES[k])k='home';
+  const ROUTES={'home':homePage,'guide':guidePage,'zukan/creatures':creaturesPage,'zukan/plants':plantsPage,'zukan/dishes':dishesPage,'list/neighbors':neighborsPage,'list/motions':motionsPage,'list/trail':trailPage,'list/islets':isletsPage,'zukan/furniture':furniturePage,'zukan/materials':materialsPage,'calc':calcPage,'info/codes':codesPage,'info/events':eventsPage,'info/gacha':gachaPage,'info/faq':faqPage,'record':recordPage,'about/privacy':privacyPage,'about/terms':termsPage,'about/contact':contactPage};
+  const SEG={zukan:[['creatures','生物'],['plants','植物'],['dishes','料理'],['furniture','家具'],['materials','その他']],list:[['neighbors','ご近所さん'],['islets','スターランド'],['motions','モーション'],['trail','ルミートレイル']],info:[['events','イベント'],['gacha','星海の呼び舟'],['codes','交換コード'],['faq','Q&A']],about:[['privacy','プライバシー'],['terms','利用規約'],['contact','お問い合わせ']]};
+  let redraw=null,INIT_F=null,shownKey=null;
+  function route(){let k=curKey();if(k==='now'){k='zukan/creatures';history.replaceState(null,'',U(k));}
+    if(SEG[k]){k=k+'/'+SEG[k][0][0];history.replaceState(null,'',U(k));}
+    const render=k===guideArticleKey?guideArticlePage:ROUTES[k]||homePage;if(render===homePage)k='home';shownKey=k;
     const top=k.split('/')[0];closeDetail(true);const el=$('#page');el.innerHTML='';
     const wrap=document.createElement('div');wrap.className='pg pg-'+top;
     let lim=false;try{lim=sessionStorage.getItem('petitpla-lim')==='1';sessionStorage.removeItem('petitpla-lim');}catch(_){}
     INIT_F=lim&&k==='zukan/creatures'?{lim:true}:null;
-    redraw=ROUTES[k](wrap)||null;el.appendChild(wrap);INIT_F=null;
+    redraw=render(wrap)||null;el.appendChild(wrap);INIT_F=null;
     if(SEG[top])wrap.querySelector('.ph')?.insertAdjacentHTML('afterend',seg(SEG[top],k.split('/')[1],top));
     document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===top;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');});
-    document.body.dataset.page=top;document.title=(k==='home'?'ぷちぷら図鑑 | プチプラネット非公式図鑑':(wrap.querySelector('.ph-ja')?.textContent||'')+'（プチプラネット）| ぷちぷら図鑑');window.PPAnalytics&&PPAnalytics.page(document.title);scrollTo(0,0);
+    document.body.dataset.page=top;
+    document.title=k===guideArticleKey?guideArticleTitle:k==='home'?'ぷちぷら図鑑 | プチプラネット非公式図鑑':(wrap.querySelector('.ph-ja')?.textContent||'')+'（プチプラネット）| ぷちぷら図鑑';
+    window.PPAnalytics&&PPAnalytics.page(document.title);scrollTo(0,0);
+    if(k===guideArticleKey&&location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
     document.dispatchEvent(new CustomEvent('zukan:route'));}
   /* ページの切りかえ：本当のURL（例：/petitplalist/info/codes/）を使う。サイトの中のリンクは読み込み直さずに切りかえる */
+  document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(link=>{link.href=link.href;});
   if(location.hash.startsWith('#/'))history.replaceState(null,'',U(location.hash.slice(2)));
-  addEventListener('popstate',route);
+  addEventListener('popstate',()=>{if(curKey()!==guideArticleKey||shownKey!==guideArticleKey)route();});
   const fixLinks=r=>r.querySelectorAll&&r.querySelectorAll('a[href^="#/"]').forEach(a=>a.setAttribute('href',U(a.getAttribute('href').slice(2))));
   fixLinks(document);document.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(h&&!h.startsWith('#')&&!/^[a-z]+:/i.test(h)&&!h.startsWith('/'))a.setAttribute('href',a.pathname+a.search);});
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches('a[href^="#/"]'))fixLinks(n.parentNode);else fixLinks(n);}}))).observe(document.body,{childList:true,subtree:true});
   document.addEventListener('click',e=>{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     const a=e.target.closest('a[href]');if(!a||a.target||a.hasAttribute('download'))return;const h=a.getAttribute('href');if(h.startsWith('#')&&!h.startsWith('#/'))return;
     const u=new URL(a.href,location.href);if(u.origin!==location.origin||!u.pathname.startsWith(ROOT)||/\.[a-z0-9]+$/i.test(u.pathname))return;
+    if(u.pathname.startsWith(U('guide'))&&u.pathname!==U('guide'))return;
     e.preventDefault();if(u.pathname!==location.pathname)history.pushState(null,'',u.pathname);route();});
 
   /* ================= record clicks ================= */
@@ -737,7 +738,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
 function place(now){const xs=document.querySelectorAll('.sat');const n=xs.length;xs.forEach((e,i)=>{const a=(RM?0:(now-t0)/9000)*Math.PI*2+i*2*Math.PI/n;const x=RX*Math.cos(a),y=RY*Math.sin(a);const front=Math.sin(a)>0;
 e.style.transform=`translate(${(x*c-y*s).toFixed(1)}px,${(x*s+y*c).toFixed(1)}px) scale(${front?1:.78})`;e.style.zIndex=front?4:1;e.style.opacity=front?1:.85;});if(!RM)requestAnimationFrame(place);}
 if(RM){document.addEventListener('zukan:route',()=>place(0));place(0);}else requestAnimationFrame(place);})();
-/* 画像の保存・文字のコピーを防ぐ（入力欄とギフトコードは除く） */
+/* 画像の保存・文字のコピーを防ぐ（入力欄と交換コードは除く） */
 (function(){const ok=t=>t&&t.closest&&t.closest('input,textarea,select,.code code');
   document.addEventListener('contextmenu',e=>{if(!ok(e.target))e.preventDefault();});
   document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG'||e.target.closest?.('a,img'))e.preventDefault();});
