@@ -596,6 +596,8 @@ input,textarea,select,.code code{-webkit-user-select:text;user-select:text}
 .lvlist{display:grid;gap:6px;margin:6px 0 0}
 .lvlist li{display:flex;gap:10px;align-items:baseline;padding:8px 12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--rb);font-size:15px}
 .lvlist b{font-family:var(--f-num);color:var(--acc2);flex:none;min-width:3.2em}
+.nb-keep li{align-items:center}
+.nb-keep img{flex:none;object-fit:contain;border-radius:4px}
 
 /* 家具・素材・小島・材料計算 */
 .ptag.go{cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:inherit}

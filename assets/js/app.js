@@ -293,12 +293,18 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     return `<span class="ptag pref-tag ${cls}"${example&&src?` title="例：${esc(example)}"`:''}>${art}${esc(name)}</span>`;
   };
   const prefGroup=(label,items,cls)=>items.length?`<p class="pref"><b>${label}</b>${items.map(name=>prefTag(name,cls)).join('')}</p>`:'';
+  const NB_REWARD_ITEM={'コイン':1,'ルカの芽':6};
+  const nbReward=([level,label,qty,tmp])=>{
+    const name=label.match(/「(.+)」$/)?.[1]||label;
+    const src=IMG.item[NB_REWARD_ITEM[label]]||giftImages.get(name);
+    return `<li><b>段階${level}</b>${src?`<img src="${esc(src)}" alt="" width="28" height="28" loading="lazy">`:''}<span>${esc(label)}${qty?' ×'+qty:''}${tmp?' '+tmpTag:''}</span></li>`;
+  };
   const nbDetail=x=>`<div class="d-hero nb-hero">${IMG.nb[x.id]?.full?`<img class="full" src="${IMG.nb[x.id].full}" alt="${esc(x.name)}の立ち絵">`:IMG.nb[x.id]?.icon?`<img src="${IMG.nb[x.id].icon}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">住民 ・ ${x.type==='招待'?'さそえる住民':'お話で仲間になる住民'}</p><h2 class="d-name">${esc(x.name)}</h2><div class="d-recs">${rec('n',x.id,R.n.has(x.id),'入居','lg')}</div>
     <dl class="d-grid"><div><dt>肩書き${x.titleTmp?' '+tmpTag:''}</dt><dd>${esc(x.title)}</dd></div><div><dt>星系</dt><dd>${x.galaxy}</dd></div><div><dt>誕生日</dt><dd>${ic('cake')}${x.birthday}</dd></div><div><dt>声（声優）</dt><dd>${x.cv?esc(x.cv):'しらべ中'}</dd></div></dl>
     ${x.type==='招待'?`<h3 class="d-h">好きな贈り物${x.pref&&!x.ok?' '+tmpTag:''}</h3>${x.pref?prefGroup('特に好きな物',x.pref.gifts,'gift')+prefGroup('好きなもの',x.pref.likes,'like')+prefGroup('苦手なもの',x.pref.dislikes,'dis'):'<p class="note">しらべ中</p>'}`:''}${x.note?`<p class="note">※ ${x.note}</p>`:''}${nbMore(x)}`;
   const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].length?`<p class="pref"><b>${l}</b>${c[k].map(g=>`<span class="ptag ${cl}">${esc(g)}</span>`).join('')}</p>`:'';
     return `<h3 class="d-h">会える場所と、住んでもらう方法 ${tmpTag}</h3><dl class="d-grid"><div class="w"><dt>会える場所</dt><dd>${x.meet?esc(x.meet):'しらべ中'}</dd></div><div class="w"><dt>住んでもらう条件</dt><dd>${x.move?esc(x.move):'しらべ中'}</dd></div></dl>
-    <h3 class="d-h">仲よくなるとできること ${x.ok?'':tmpTag}</h3>${story?'<p class="note">お話で仲間になる住民には、親密度がありません。話しかけても、プレゼントをしても変わりません。</p>':x.ability&&x.ability.length?`<ul class="lvlist">${x.ability.map(([l,t])=>`<li><b>Lv.${l}</b><span>${esc(t)}</span></li>`).join('')}</ul>`:'<p class="note">しらべ中</p>'}${x.keep?`<h3 class="d-h">親密度の段階ごとにもらえるもの</h3><ul class="lvlist">${x.keep.map(([l,t,q,tm])=>`<li><b>段階${l}</b><span>${esc(t)}${q?' ×'+q:''}${tm?' '+tmpTag:''}</span></li>`).join('')}</ul>${x.keep.some(k=>k[3])?'<p class="note">「仮」がついているものは、ゲームの中での名前をしらべ中です。</p>':''}`:''}
+    <h3 class="d-h">仲よくなるとできること ${x.ok?'':tmpTag}</h3>${story?'<p class="note">お話で仲間になる住民には、親密度がありません。話しかけても、プレゼントをしても変わりません。</p>':x.ability&&x.ability.length?`<ul class="lvlist">${x.ability.map(([l,t])=>`<li><b>Lv.${l}</b><span>${esc(t)}</span></li>`).join('')}</ul>`:'<p class="note">しらべ中</p>'}${x.keep?`<h3 class="d-h">親密度の段階ごとにもらえるもの</h3><ul class="lvlist nb-keep">${x.keep.map(nbReward).join('')}</ul>${x.keep.some(k=>k[3])?'<p class="note">「仮」がついているものは、ゲームの中での名前をしらべ中です。</p>':''}`:''}
     ${story?'':`<h3 class="d-h">いっしょに出かけたときの得意・苦手 ${tmpTag}</h3>${c&&(c.ex.length||c.fan.length||c.weak.length)?cs('ex','とても得意','gift')+cs('fan','得意','like')+cs('weak','苦手','dis'):'<p class="note">しらべ中</p>'}`}${TMP}`;};
   const BOND=`<section class="panel qa bond"><details><summary><span class="qm" aria-hidden="true">?</span><span>親密度（仲よし度）の上げ方 ${tmpTag}</span></summary>
     <ul class="dots"><li>はじめて会うとLv.1。2回目に会うとLv.2になり、自分の星にさそえる。さそったあとの小さなお願いをかなえるとLv.3になり、住める人数にあきがあれば、引っこしをお願いできる。</li>
@@ -582,6 +588,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     ...PL.map(x=>[x.name,pImg(x)]),
     ...FU.map(x=>[x.name,x.img]),
     ...MA.map(x=>[x.name,matImg(x)]),
+    ...MO.map(x=>[x.name,x.img]),
     ...Object.entries(IMG.gift||{})
   ].filter(([,src])=>src));
   const go=(t,id,label,cls='')=>`<button type="button" class="ptag go ${cls}" data-go="${t}:${id}">${esc(label)}</button>`;
