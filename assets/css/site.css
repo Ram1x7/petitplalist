@@ -477,6 +477,7 @@ body{background:var(--bg) var(--stardots);font-weight:500;padding-bottom:calc(92
  box-shadow:inset -14px -16px 28px rgba(10,30,90,.35),0 0 40px rgba(140,200,255,.4)}
 .d-hero>*{position:relative;z-index:1}
 .d-hero img{filter:drop-shadow(0 8px 8px rgba(10,20,60,.4))}
+.d-hero.nb-hero img.full{filter:none}
 .d-hero.nb-hero::before{display:none}
 .d-hero>span{color:var(--on-sky)}
 /* footer: the cream panel with a curved top */
@@ -849,3 +850,5 @@ img.dsi{width:20px;height:20px;vertical-align:-4px;margin-right:4px;object-fit:c
 .sec img.appi{width:26px;height:26px;margin:-4px 0 -4px -6px}
 .guide-tile.gic{position:relative;padding-right:76px}
 .guide-tile img.appi{position:absolute;right:14px;top:14px;width:50px;height:50px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.2))}
+.list>.card.nb{content-visibility:visible;contain-intrinsic-size:none}
+.thumb.round img{filter:none}
