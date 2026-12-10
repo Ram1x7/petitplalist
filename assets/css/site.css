@@ -279,6 +279,7 @@ main.wrap{padding-top:8px;padding-bottom:28px}
 .rights div{display:grid;gap:0 12px}
 .rights dt{font-weight:700}.rights dt small{display:block;font-weight:400;opacity:.8}
 .rights dd{margin:0;opacity:.9}
+.rights-cr{margin:8px 0 0;font-size:11.5px;overflow-wrap:anywhere;opacity:.9}
 @media(min-width:700px){.rights div{grid-template-columns:minmax(0,22em) minmax(0,1fr)}}
 
 /* legal documents */

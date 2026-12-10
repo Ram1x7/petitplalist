@@ -68,7 +68,7 @@
   /* ページの見かた */
   const HELP={
     'guide':[['このページで分かること','星での暮らしをはじめるときや、栽培・家具づくり・図鑑集めで迷ったときに、やり方を記事で見られます。'],['記事のさがし方','上のボタンで、読みたいジャンルをえらべます。検索のらんでは、記事の名前のほか、本文や画像に出てくる道具・素材の名前でもさがせます。'],['記事を開いたら','目次の項目をおすと、読みたいところに進めます。記事の下にある「関連する図鑑・ページ」や「関連記事」から、くわしい情報も見られます。']],
-    'zukan/creatures':[['このページで分かること','ゲームの生き物を、水生生物・陸生生物・沿岸生物に分けてのせています。いる場所、出やすい季節・時間帯・天気、売ったときの値段が分かります。'],['使い方','カードをおすと、くわしい情報が出ます。「入手」「MAX」「レインボー」のボタンで記録できます。捕まえたときのサイズと虹色の光を見て、MAXとレインボーをそれぞれ記録してください。検索のらんの横のボタンで、季節や時間帯、地域（ヘシャ・タファ）、いる場所、まだ記録していないものなどにしぼりこめます。シーズン限定の生き物を外すこともできます。並べかえもできます。'],['知っておくとよいこと','記録は、このブラウザの中だけに残ります。「記録とバックアップ」のページで、記録をファイルにして残しておけます。']],
+    'zukan/creatures':[['このページで分かること','ゲームの生き物を、水生生物・陸生生物・沿岸生物に分けてのせています。いる場所、出やすい季節・時間帯・天気、売ったときの値段が分かります。'],['使い方','カードをおすと、くわしい情報が出ます。「入手」「MAX」「レインボー」のボタンで記録できます。捕まえたときのサイズと虹色の光を見て、MAXとレインボーをそれぞれ記録してください。検索のらんの横のボタンで、季節や時間帯、地域（ヘシャ・タファ）、いる場所、まだ記録していないものなどにしぼりこめます。並べかえもできます。'],['知っておくとよいこと','記録は、このブラウザの中だけに残ります。「記録とバックアップ」のページで、記録をファイルにして残しておけます。']],
     'zukan/plants':[['このページで分かること','ゲームの中と同じように、作物・花・環境植物・素材採集の4つに分けてのせています。色や品質のちがいも見られます。作物には、畑で育てるくだものや野菜が入ります。環境植物は、木や低木など、星をかざる植物です。素材採集は、キノコや草など、とって素材にするものです。「木の実」は、ゲームの図鑑（万象フォリオ）にはのっていない、木などになる実です。'],['使い方','カードをおすと、くわしい情報が出ます。手に入れたものは、ボタンをおして記録できます。上のボタンで、作物・花・環境植物・素材採集・木の実に分けて見られます。木の詳しい画面からは、その木になる実へ進めます。']],
     'zukan/dishes':[['このページで分かること','料理ごとに、使う道具・材料・体力の回復・食べたときの効果が分かります。'],['使い方','カードをおすと、材料などがくわしく出ます。作った料理は「作成」をおして記録できます。検索のらんの横のボタンで、材料や食べたときの効果から探せます。'],['知っておくとよいこと','材料の点線の丸は、そのなかまの食材なら、どれを使ってもよいところです。「青以上」などは、その色か、それより上の品質の材料が必要という意味です。']],
     'zukan/furniture':[['このページで分かること','家具の手に入れ方と、作るのに使う素材が見られます。'],['使い方','カードをおすと、くわしい情報が出ます。持っている家具は記録できます。検索のらんの横のボタンで、手に入れ方や「自分で作れる」家具だけを出せます。'],['知っておくとよいこと','作れる家具は「材料計算のリストに入れる」をおすと、「材料計算」のページで必要な素材をまとめて計算できます。']],
@@ -172,7 +172,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <dl class="d-grid"><div><dt>生息環境</dt><dd>${x.place}</dd></div><div><dt>時間帯</dt><dd>${tIc(x.time)}</dd></div><div><dt>季節</dt><dd>${sIc(x.season)}</dd></div><div><dt>天気</dt><dd>${x.weather==='指定なし'?wxImg('晴れ')+'指定なし':wIc(x.weather)}</dd></div><div><dt>地域</dt><dd>${x.area}</dd></div><div><dt>サイズ</dt><dd>${x.size||'しらべ中'}</dd></div></dl>
       <h3 class="d-h">売ったときの値段（大きさのランク別）</h3><div class="stars">${['1','2','3','MAX'].map((s,i)=>`<div class="${i===3?'mx':''}"><span aria-label="${i<3?'ランク'+s:'MAX'}">${i<3?rank(i+1):RANKI+s}</span>${i<3&&P[i]!=null?`<b>${P[i]}</b>`:'<b class="tbd">しらべ中</b>'}</div>`).join('')}</div>
       <p class="note">※ MAXの大きさのときの売値は、しらべ中です。</p>${twinNote(x)}${creIslets(x)}`;}
-  const creChips=[['記録',[['un','','入手まだ'],['nomax','',RANKI+'MAXまだ'],['rainbow','got',ic('rainbow')+'レインボー入手済み'],['rainbow','missing',ic('rainbow')+'レインボーまだ']]],['季節',[['season','春',sIc(['春'])],['season','夏',sIc(['夏'])],['season','冬',sIc(['冬'])]]],['イベント',[['lim','',ic('snowflake')+'シーズン限定だけ'],['lim','no','シーズン限定を除く']]],['地域',[['area','ヘシャ','ヘシャ'],['area','タファ','タファ'],['area','star','スターランド特産']]],['生息環境',[['place','潮間帯','潮間帯'],['place','近海','近海'],['place','川','川'],['place','山の湖','山の湖'],['place','平原の湖','平原の湖'],['place','滝の下流','滝の下流'],['place','空中','空中'],['place','木の幹','木の幹'],['place','草地','草地'],['place','花のそば','花のそば'],['place','低木のそば','低木のそば'],['place','作物の近く','作物の近く'],['place','鉱石','鉱石'],['place','崖','崖']]],['時間帯',[['time','昼',tIc('昼')],['time','夜',tIc('夜')]]],['天気',[['weather','雨',wIc('雨')],['weather','雪',wIc('雪')]]]];
+  const creChips=[['記録',[['un','','入手まだ'],['nomax','',RANKI+'MAXまだ'],['rainbow','got',ic('rainbow')+'レインボー入手済み'],['rainbow','missing',ic('rainbow')+'レインボーまだ']]],['季節',[['season','春',sIc(['春'])],['season','夏',sIc(['夏'])],['season','冬',sIc(['冬'])]]],...(CRE.some(x=>x.limited)?[['イベント',[['lim','',ic('snowflake')+'シーズン限定だけ'],['lim','no','シーズン限定を除く']]]]:[]),['地域',[['area','ヘシャ','ヘシャ'],['area','タファ','タファ'],['area','star','スターランド特産']]],['生息環境',[['place','潮間帯','潮間帯'],['place','近海','近海'],['place','川','川'],['place','山の湖','山の湖'],['place','平原の湖','平原の湖'],['place','滝の下流','滝の下流'],['place','空中','空中'],['place','木の幹','木の幹'],['place','草地','草地'],['place','花のそば','花のそば'],['place','低木のそば','低木のそば'],['place','作物の近く','作物の近く'],['place','鉱石','鉱石'],['place','崖','崖']]],['時間帯',[['time','昼',tIc('昼')],['time','夜',tIc('夜')]]],['天気',[['weather','雨',wIc('雨')],['weather','雪',wIc('雪')]]]];
   const crePass=(x,f)=>(!f.un||!R.c.has(x.id))&&(!f.nomax||!R.cmax.has(x.id))&&(!f.rainbow||R.rainbow.has(x.id)===(f.rainbow==='got'))&&(!f.lim||(f.lim==='no'?!x.limited:x.limited))&&(!f.area||(f.area==='star'?x.area.includes('スターランド'):(x.area.startsWith('全地域')||x.area.includes(f.area))))&&(!f.place||x.place===f.place)&&(!f.season||x.season.includes(f.season)||x.season.includes('通年'))&&(!f.time||x.time===f.time||x.time==='終日')&&(!f.weather||x.weather===f.weather);
   const creaturesPage=el=>{el.innerHTML=head('Creatures','生物図鑑','入手・大きさMAX・レインボーを記録できます。');
     return listView(el,{items:CRE,cats:[['all','すべて'],['fish','水生生物'],['bug','陸生生物'],['shore','沿岸生物']],catOf:x=>x.cat,text:x=>x.name.ja+x.place,ph:'名前・場所で検索',chips:creChips,pass:crePass,
@@ -393,7 +393,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
       <p>${esc(e.note)}</p>${!short&&e.rewards?`<ul class="rewards">${e.rewards.map(r=>`<li>${itemIcon(r.itemId)}<span>${esc(r.item)}</span><b>×${r.qty}</b></li>`).join('')}</ul>`:''}
       ${!short&&e.picks?`<div class="picks"><p class="pk-h">${esc(e.picks.title)}</p><ul>${e.picks.items.map(r=>`<li>${itemIcon(r.itemId)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></li>`).join('')}</ul>${e.picks.note?`<p class="note">${esc(e.picks.note)}</p>`:''}</div>`:''}${!short&&e.where?`<p class="note">受け取り：${esc(e.where)}</p>`:''}${e.details&&!short?`<ul class="dots">${e.details.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:''}
       ${!short&&(e.endNote||e.toNote)?`<p class="note">※ ${esc(e.toNote||e.endNote)}</p>`:''}
-      ${short?'<a class="btn" href="#/info/events">詳しく見る</a>':''}${e.id==='ev-001'?`<a class="btn" href="#/zukan/creatures" data-lim="1">シーズン限定の生き物 ${lim}種を見る</a>`:''}</li>`;};
+      ${short?'<a class="btn" href="#/info/events">詳しく見る</a>':''}${e.id==='ev-001'&&lim?`<a class="btn" href="#/zukan/creatures" data-lim="1">シーズン限定の生き物 ${lim}種を見る</a>`:''}</li>`;};
   const EVG=[['limited','期間限定のイベント'],['permanent','いつでも参加できるイベント'],['shop','キュリオモール（有料）']];
   const eventsPage=el=>{const live=EVENTS.filter(e=>evState(e)!=='end'),old=EVENTS.filter(e=>evState(e)==='end');
     el.innerHTML=head('Events','イベント情報','今やっているイベント、これからはじまるイベントと、キュリオモールの商品です。')+`<main class="wrap">${EVG.map(([g,t])=>{const xs=live.filter(e=>(e.group||'limited')===g);return xs.length?`<h2 class="sec">${t}</h2><ul class="stack one">${xs.map(e=>evRow(e)).join('')}</ul>`:'';}).join('')}${old.length?`<h2 class="sec">終わったイベント</h2><ul class="stack one">${old.map(e=>evRow(e)).join('')}</ul>`:''}</main>`;
@@ -411,7 +411,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     ['質問','MAXとレインボーは何がちがいますか？','「MAX」は大きさがいちばん大きいときの表示で、「レインボー」は虹色に光る個体です。レインボー個体がMAXだった報告はありますが、MAXならいつもレインボーかはしらべ中です。図鑑ではそれぞれ記録できます。以前MAXにまとめた記録は残っています。レインボーの記録が入った古いバックアップがあれば、読み込んで復元できます。'],
     ['不具合報告','「いまとれる生き物」の時間帯が自動で変わりません','「いまとれる生き物」は生物図鑑に移りました。ゲームの中の様子を見て、生物図鑑の「絞り込み」で時間帯・季節・天気をえらべます。'],
     ['質問','のっている情報は、いつ新しくなりますか？','ゲームでたしかめたものから、じゅんばんに直していきます。'],
-    ['その他','公式のサイトですか？','いいえ、ファンが作った非公式のサイトです。画像や名前などの権利は、HoYoverseにあります。'],
+    ['その他','公式のサイトですか？','いいえ、ファンが個人で作った非公式のサイトです。お金をもうけるためのサイトではありません。画像や名前などの権利は、HoYoverseにあります（© All rights reserved by miHoYo. Other properties belong to their respective owners.）。'],
     ['質問','ホーム画面に追加するには？','スマホのホーム画面に追加すると、アプリのようにすぐに開けます。ホーム画面から開いたときと、ブラウザで開いたときでは、記録が別々になることがあります。追加したあとは、ホーム画面から開いて使ってください。<br><button type="button" class="btn a2-open" data-a2hs>追加のしかたを見る</button>'],
     ['要望','「いまとれる生き物」にブラウンタイガーを入れてほしい','入れました。前は「ウシエビ」という名前でのっていましたが、ゲームと同じ「ブラウンタイガー」に名前を直しました。生物図鑑でも、この名前で出てきます。お知らせありがとうございました。'],
     ['要望','植物図鑑にマンゴーとスモモがありません','どちらも追加しました。植物図鑑の「木の実」から見られます。マンゴーの木・スモモの木の画面からも、その木になる実へ進めます。お知らせありがとうございました。'],
@@ -539,7 +539,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     ${docHead(false)}
     <p>この利用規約（このページでは「この規約」と書きます）は、ぷちぷら図鑑（「このサイト」と書きます）を使うときの決まりです。このサイトを使った人は、この規約に「いいよ」と言ったものとします。</p>
 
-    ${sec(1,'このサイトについて',`<p>このサイトは、ゲーム『プチプラネット』のファンが作った、非公式のサイトです。ゲームを作っている会社・運営している会社（HoYoverse／COGNOSPHERE）とは関係がなく、公式にみとめられたものではありません。このサイトのことは、ゲームの会社に問い合わせないでください。</p>`)}
+    ${sec(1,'このサイトについて',`<p>このサイトは、ゲーム『プチプラネット』のファンが作った、非公式のサイトです。ゲームを作っている会社・運営している会社（HoYoverse／COGNOSPHERE）とは関係がなく、公式にみとめられたものではありません。このサイトのことは、ゲームの会社に問い合わせないでください。</p><p>このサイトは、お金をもうけるためではなく、個人で作っています。広告はのせていません。ゲームの画像や名前などは、権利元が出しているきまりにしたがって使っています。まだ正式に公開されていない内容はのせません。</p>`)}
 
     ${sec(2,'のせている情報',`<ul class="doc-list"><li>のせている内容が正しく、新しくなるようにがんばっていますが、正しいこと・全部そろっていること・役に立つことを約束するものではありません。</li>
       <li>ゲームのアップデートなどで、ゲームの本当の内容とちがうことがあります。</li>
@@ -564,6 +564,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
 
     ${sec(6,'権利表記',`<dl class="doc-dl"><div><dt>ゲームの中の画像・名前など</dt><dd>著作権・商標権は HoYoverse にあります。</dd></div>
       <div><dt>公式アートワーク（トップページの月・惑星の画像、サイトアイコン、SNS で共有したときの画像、ガチャのバナー画像、イベント情報の画像）</dt><dd>©COGNOSPHERE</dd></div>
+      <div><dt>権利元のコピーライト</dt><dd lang="en">© All rights reserved by miHoYo. Other properties belong to their respective owners.</dd></div>
       <div><dt>このサイトが自分で作った文章・デザイン・プログラム</dt><dd>運営者にあります。</dd></div></dl>
       <p>権利を持っている人や会社から、のせている内容を変えてほしい・消してほしいと連絡があったときは、すぐに対応します。</p>`)}
 
