@@ -195,24 +195,24 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const bGrid=()=>{const c=24,r=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++){const inn=x>0&&x<4&&y>0&&y<4,ctr=x===2&&y===2,k=inn&&!ctr?((x+y)%2?'b':'a'):'e';r.push(`<rect x="${x*c+1}" y="${y*c+1}" width="${c-2}" height="${c-2}" rx="5" class="bg-${k}"/>`);}return `<svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="2色の花を3×3にたがいちがいに植え、まん中とまわりのマスをあけた図">${r.join('')}</svg>`;};
   const qGrid=mix=>{const c=36,r=[];for(let y=0;y<3;y++)for(let x=0;x<3;x++){const k=mix&&(x+y)%2?'b':'a';r.push(`<rect x="${x*c+2}" y="${y*c+2}" width="${c-4}" height="${c-4}" rx="7" class="q-${k}"/>`);}return `<svg viewBox="0 0 112 112" width="104" height="104" role="img" aria-label="${mix?'2種類の作物をたがいちがいに植えた図':'同じ作物をまとめて植えた図'}">${r.join('')}</svg>`;};
   const flTag=n=>{const pl=PL.filter(x=>n.endsWith(x.name)).sort((a,b)=>b.name.length-a.name.length)[0];if(!pl)return `<span class="ptag">${esc(n)}</span>`;
-    const c=n.slice(0,-pl.name.length).replace(/の$/,'').replace(/い$/,'').replace(/色$/,''),v=c&&((IMG.plant[pl.id]||{}).colors||[]).find(y=>y.label===c);
+    const c=n.slice(0,-pl.name.length).replace(/の$/,'').replace(/い$/,'').replace(/色$/,'')||({ストック:'紫'})[n],v=c&&((IMG.plant[pl.id]||{}).colors||[]).find(y=>y.label===c);
     return goI('p',pl.id,n,'',v?v.src:pImg(pl));};
-  const CROWN_FL={'赤':'ピンクのコウシンバラ・ピンクのストック・赤いヒマワリ・赤いキングプロテア・ヘシャの花木','黄':'黄色いユリ・黄色いデイジー・黄色いダリア・オレンジのダリア・イチョウの木','青':'青いコウシンバラ・青いアガパンサス・バイオレットパープルのデイジー・スカイブルーのフウリンソウ','水色':'青いフウリンソウ・青いユリ・青いデイジー・水色のコウシンバラ','緑':'緑のヒマワリ・ライムカラーのデイジー・ライムカラーのアマリリス・スギの木','紫':'紫のストック・紫のキングプロテア・紫のマツバボタン・紫のアガパンサス'};
+  const CROWN_FL={'赤':'ピンクのコウシンバラ・ピンクのストック・赤いヒマワリ・赤いキングプロテア・ヘシャの花木','黄':'黄色いユリ・黄色いデイジー・黄色いダリア・オレンジのダリア・イチョウの木','青':'青いコウシンバラ・青いアガパンサス・バイオレットパープルのデイジー・スカイブルーのフウリンソウ','水色':'青いフウリンソウ・青いユリ・青いデイジー・水色のコウシンバラ','緑か水色':'緑のヒマワリ・ライムカラーのデイジー・ライムカラーのアマリリス・スギの木・青いフウリンソウ','紫':'ストック・紫のキングプロテア・紫のマツバボタン・紫のアガパンサス'};
   const cropBox=(x,m)=>{const c=x.crop,sd=c.seed||{},ci=m.crowns||[],price=Object.fromEntries(c.sell);
-    const used=[...new Set((c.crowns||[]).flatMap(r=>r.c==='緑か水色'?['緑','水色']:[r.c]))];
+    const used=[...new Set((c.crowns||[]).map(r=>r.c))];
     const ft=(src,l)=>`<li><div class="vimg">${src?`<img src="${src}" alt="" width="64" height="64" loading="lazy">`:''}</div><span>${esc(l)}</span>${price[l]!=null?`<b class="vp">${price[l]}</b>`:''}</li>`;
     const forms=[[m.base,x.name],...m.forms.map(f=>[f.src,f.label])].sort((a,b)=>(price[a[1]]??0)-(price[b[1]]??0));
     return `<h3 class="d-h">種と育て方</h3><dl class="d-grid"><div class="w"><dt>種の手に入れ方</dt><dd>${esc(sd.from||'しらべ中')}</dd></div>${sd.price!=null?`<div><dt>種の値段</dt><dd>1こ ${sd.price}コイン</dd></div><div><dt>1日に買える種</dt><dd>${sd.day}こまで</dd></div>`:''}${sd.lv!=null?`<div><dt>育てられるレベル</dt><dd>${sd.lv?`栽培レベル ${sd.lv} から`:'最初から'}</dd></div>`:''}${x.days?`<div><dt>育つまでの日数</dt><dd>${x.days}日</dd></div>`:c.h?`<div><dt>育つまでの時間 ${tmpTag}</dt><dd>${fmtH(c.h)}</dd></div>`:''}<div><dt>とれる回数</dt><dd>${c.rounds>1?`${c.rounds}回とるとかれる`:'1回とると、なくなる'}</dd></div><div><dt>1回にとれる数</dt><dd>いちばん多くて${c.max}こ</dd></div></dl>
     <h3 class="d-h">形と売値</h3><ul class="variants vprice">${forms.map(([src,l])=>ft(src,l)).join('')}</ul>
     <p class="note">数字は、グレンマートで売ったときの値段です。青果市では、日によって、この半分から2倍くらいまで変わります。</p>
-    ${c.crowns?.length?`<h3 class="d-h">色つきの夢幻（レインボーの王様作物）</h3><ul class="crowns">${c.crowns.map((r,i)=>`<li>${ci[i]?`<img src="${ci[i]}" alt="" width="56" height="56" loading="lazy">`:''}<span><b>${esc(r.n)}の王様${esc(x.name)}</b><small>まわりに<em>${esc(r.c)}</em>の植物を${r.k}本以上</small></span><i>${r.p}</i></li>`).join('')}</ul>
-    <p class="note">栽培レベル12から、夢幻の作物が、色つきの夢幻の作物に育つことがあります。夢幻の作物のまわり8マス（ななめもふくむ）に、その色の植物を植えておくと、なりやすくなります。右の数字は売値です。</p>
+    ${c.crowns?.length?`<h3 class="d-h">レインボーの王様作物</h3><ul class="crowns">${c.crowns.map((r,i)=>`<li>${ci[i]?`<img src="${ci[i]}" alt="" width="56" height="56" loading="lazy">`:''}<span><b>${esc(r.n)}の王様${esc(x.name)}</b><small>まわりに<em>${esc(r.c)}</em>の植物を${r.k}本以上</small></span><i>${r.p}</i></li>`).join('')}</ul>
+    <p class="note">栽培能力のレベルが最大になると、夢幻の王様作物のかわりに、レインボーの王様作物ができることがあります。育てているあいだ、まわり8マス（ななめもふくむ）にその色の植物を植えておくと、なりやすくなります。右の数字は売値です。</p>
     <details class="crown-fl"><summary>何色の植物になるの？</summary><dl class="d-grid">${used.map(k=>`<div class="w"><dt>${k}の植物</dt><dd class="pref">${CROWN_FL[k].split('・').map(flTag).join('')}</dd></div>`).join('')}</dl></details>`:''}
-    <h3 class="d-h">変わった作物・大きな作物・夢幻の作物の作り方</h3>
+    <h3 class="d-h">変わった作物・大きな作物・夢幻の王様作物の作り方</h3>
     <div class="qhow"><figure>${qGrid(1)}<figcaption><b>変わった作物</b>ちがう種類の作物を、となりどうしに植える</figcaption></figure><figure>${qGrid(0)}<figcaption><b>大きな作物</b>同じ種類の作物を、まとめて植える</figcaption></figure></div>
     <ul class="dots qnote"><li><b>変わった作物</b>：ちがう作物をたがいちがいに植えて、毎日水をあげると、色や形がかわった実になることがあります。</li>
     <li><b>大きな作物</b>：同じ作物をならべて植えて、毎日水をあげると、ふつうより大きな実になることがあります。ぎっしり植えると虫がつきやすいので、土をかわかさないようにして、虫は虫捕り網でつかまえましょう。</li>
-    <li><b>夢幻の作物</b>（栽培レベル6から）：育ちきった同じ種類の「大きな作物」と「変わった作物」を、シャベルで株ごとほり出し、横にならべて植えかえます。毎日水をあげると、2つの上か下のマスに、夢幻の作物ができることがあります。夢幻の作物は、まわり4マスの畑の栄養を使って育ちます。</li>
+    <li><b>夢幻の王様作物</b>（栽培レベル6から）：4マス（たて2×よこ2）の畑の中に、実がなった同じ作物の「大きな作物」と「変わった作物」を植えておきます。のこりの2マスに同じ作物の種をまいて育てると、新しく実る作物が、4マス分の夢幻の王様作物になることがあります。夢幻の王様作物は、まわり4マスの畑の栄養を使って育ちます。</li>
     <li>どれも、かならずできるわけではありません。できなかったら、もう一度育てましょう。</li></ul>
     <h3 class="d-h">変わった作物・大きな作物の使いみち</h3>
     <p class="pref"><b>栽培レベルを上げるときに使う</b></p><ul class="lvlist"><li><b>Lv.4</b><span>変わった作物を2こ収穫する</span></li><li><b>Lv.5</b><span>大きな作物を2こ収穫する</span></li><li><b>Lv.8</b><span>変わった作物を5こ収穫する</span></li><li><b>Lv.11</b><span>変わった作物と大きな作物を、10こずつ収穫する</span></li></ul>
@@ -251,7 +251,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const ing=g=>`<span class="ing${g.q?' q':''}">${esc(g.n)}${g.q?`<em class="q-${RAR[g.q].c}">${QL[g.q]}</em>`:''}</span>`;
   /* 料理を食べたときの効果 */
   const BUFF={'全力採集':{img:'gather',t:'木を切ったり、石をほったりしたときに、とれる素材がいっぺんに全部出てくる。',lv:{'Ⅰ':'6回まで','Ⅱ':'9回まで','Ⅲ':'15回まで'}},
-    '全力撒き':{img:'spread',t:'1回の水やりや肥料やりで、まわりの畑9マスにまとめてとどく。',lv:{'Ⅰ':'10秒'}},
+    '全力撒き':{img:'spread',t:'1回の水やりや肥料やりで、まわりの畑に、いちばん多くて12マスまでまとめてとどく。',lv:{'Ⅰ':'4回'},lb:'使える回数'},
     '高速耕し':{img:'till',t:'畑をたがやしたり、植えかえたりするのが速くなる。',lv:{'Ⅰ':'40秒','Ⅱ':'70秒','Ⅲ':'100秒'}},
     '釣りパワー':{img:'fish',t:'川の魚はえさに食いつきやすくなり、海の魚は引きよせやすくなる。',lv:{'Ⅰ':'25秒','Ⅱ':'40秒','Ⅲ':'60秒'}},
     '忍び足':{img:'sneak',t:'しゃがんで歩くときに、生き物に気づかれにくくなる。',lv:{'Ⅰ':'25秒','Ⅱ':'40秒','Ⅲ':'60秒'}},
