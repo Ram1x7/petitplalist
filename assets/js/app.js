@@ -440,7 +440,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   const DAILY=[
     {id:'login',t:'ログインの報酬を受け取る',s:'イベントセンターの「樹の下でお茶を7杯」など',i:'ui/app-event'},
     {id:'trail',t:'ルミートレイルのデイリーを1周する',s:'さいしょの1周で、ルカの芽がもらえる',i:'ui/app-trail'},
-    {id:'season',t:'雪見シーズンのデイリートレイルを進める',s:'「スノースプリングのアーキボ」を集める',i:'ui/trail',ev:'ev-001'},
+    {id:'season',t:'雪見シーズンのデイリートレイルを進める',s:'「スノースプリングのアーキボ」を集める',i:'season/s-archibo',ev:'ev-001'},
     {id:'memo',t:'メインメモのストーリーを進める',s:'新しいお話が出ていたら、進めておこう',i:'ui/daily-memo'},
     {id:'farm',t:'作物と花に水やりをする',s:'花の交配や、大きな作物・夢幻の王様作物づくりも進めよう',i:'ui/bond-water'},
     {id:'nb',t:'ご近所さんと話す・プレゼントをわたす',s:'仲よくなりたい人からがおすすめ',i:'ui/app-friend'},

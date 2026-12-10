@@ -55,6 +55,8 @@ def esc(s):
 def guide_figure(figure, pre):
     if not figure:
         return ''
+    if isinstance(figure, list):
+        return ''.join(guide_figure(f, pre) for f in figure)
     caption = f'<figcaption>{esc(figure["caption"])}</figcaption>'
     if figure.get('wide'):
         label, path = figure['images'][0]
@@ -86,8 +88,9 @@ def write_guide_search():
     index = {}
     for slug, page in GUIDE_BODY.items():
         parts = [text(guide_intro(page)), *(text(body) for _, body in page['sections'])]
-        for figure in page.get('figures', {}).values():
-            parts.extend([figure['caption'], *(name for name, _ in figure['images'])])
+        for value in page.get('figures', {}).values():
+            for figure in value if isinstance(value, list) else [value]:
+                parts.extend([figure['caption'], *(name for name, _ in figure['images'])])
         if slug == 'flower-breeding':
             for plant in DEX['plants']:
                 if plant.get('breed') or plant.get('breedPending'):
