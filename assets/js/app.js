@@ -80,7 +80,7 @@
     'calc':[['このページで分かること','作りたい家具と数をえらぶと、必要な素材の数をまとめて出します。'],['使い方','家具の名前で検索して「＋」をおすと、リストに入ります。数は「−」「＋」で変えられます。家具のくわしい情報にある「材料計算のリストに入れる」からも入れられます。'],['知っておくとよいこと','リストは、このブラウザの中に残ります。']],
     'info/events':[['このページで分かること','今やっているイベントと、これからはじまるイベント、キュリオモールの商品が分かります。'],['使い方','それぞれのイベントの期間と、もらえるごほうびが見られます。'],['知っておくとよいこと','時間は、とくに書いていなければ日本時間です。']],
     'info/gacha':[['このページで分かること','「星海の呼び舟」に今出ているものと、これから出るものが分かります。'],['使い方','それぞれの期間と、出てくるものが見られます。']],
-    'info/codes':[['このページで分かること','今使える交換コードと、もらえるものが分かります。'],['使い方','「コピー」をおして、ゲームの中で入力します。受け取ったら「受取済み」をおすと、そのコードは「受取済み」のところへ移ります。まちがえておしたときは、もう一度おすともどります。'],['知っておくとよいこと','コードは「有効なコード」と「期限切れ」に分けています。期限が近いコードは、残りの時間の色が変わります。期限がまだ分からないコードは「期限はしらべ中」と出ます。']],
+    'info/codes':[['このページで分かること','今使える交換コードと、もらえるものが分かります。'],['使い方','「コピー」をおして、ゲームの中か、公式サイトの交換ページで入力します。受け取ったら「受取済み」をおすと、そのコードは「受取済み」のところへ移ります。まちがえておしたときは、もう一度おすともどります。'],['知っておくとよいこと','コードは「有効なコード」と「期限切れ」に分けています。期限が近いコードは、残りの時間の色が変わります。期限がまだ分からないコードは「期限はしらべ中」と出ます。']],
     'record':[['このページで分かること','生き物・植物・料理などを、それぞれどれだけ集めたかが見られます。'],['使い方','記録をファイルにして残したり、そのファイルから記録をもどしたりできます。'],['知っておくとよいこと','記録は、このブラウザの中だけに残ります。ブラウザのデータを消すと記録も消えるので、ときどきバックアップをとっておくと安心です。']]
   };
   /* 今のページの名前（例：info/codes）。前の「#/info/codes」の形で開いたときは、新しいURLに直す */
@@ -365,7 +365,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
       <label class="code-manual" hidden>手動でコピー<input type="text" value="${esc(c.code)}" readonly></label></div>
       <div class="c-act"><button type="button" class="btn" data-copy="${c.code}">コピー</button>${rec('code',c.code,g,'受取済み')}</div></li>`;};
   const codesPage=(el,animate)=>{const live=CODES.filter(codeLive).sort((a,b)=>codeT(a)-codeT(b)),act=live.filter(c=>!R.code.has(c.code)),got=live.filter(c=>R.code.has(c.code)),unknown=CODES.filter(c=>!c.until),old=CODES.filter(c=>c.until&&!codeLive(c));
-    el.innerHTML=head('Gift Codes','交換コード','コピーして、ゲームの中で入力できます。')+`<main class="wrap"><h2 class="sec">有効なコード</h2><ul class="stack">${act.map(codeRow).join('')||`<li class="empty">${got.length?'有効なコードは、全部受け取りました':'今は有効なコードがありません'}</li>`}</ul>${got.length?`<h3 class="sec sub">受取済み</h3><ul class="stack">${got.map(codeRow).join('')}</ul>`:''}
+    el.innerHTML=head('Gift Codes','交換コード','コピーして、ゲームの中か、公式サイトの交換ページで入力できます。')+`<main class="wrap"><h2 class="sec">有効なコード</h2><ul class="stack">${act.map(codeRow).join('')||`<li class="empty">${got.length?'有効なコードは、全部受け取りました':'今は有効なコードがありません'}</li>`}</ul>${got.length?`<h3 class="sec sub">受取済み</h3><ul class="stack">${got.map(codeRow).join('')}</ul>`:''}
       ${unknown.length?`<h2 class="sec">期限が分からないコード</h2><ul class="stack">${unknown.map(codeRow).join('')}</ul>`:''}
       ${old.length?`<h2 class="sec">期限切れ</h2><ul class="stack">${old.map(codeRow).join('')}</ul>`:''}</main>`;
     reveal(el,animate);};
