@@ -234,7 +234,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       ${x.breed?.length||x.breedPending?.length?`<h3 class="d-h">かけあわせ（交配）</h3>${x.breed.length?breedRows(x):''}${breedPending(x)}<p class="note">左の2色をかけ合わせると、右の色が生まれます。</p><h3 class="d-h">かけあわせの植え方</h3><figure class="bgrid">${bGrid()}<figcaption><span><i class="bg-a"></i>1つめの色</span><span><i class="bg-b"></i>2つめの色</span><span><i class="bg-e"></i>あけておくマス</span></figcaption></figure><p class="note">かけ合わせたい2色の花を、3×3のマスに、たがいちがいになるように植えます。まん中と、まわりのマスはあけておきます。あいているマスに、新しい色の花が生えてくることがあります。</p>`:''}
       ${!pImg(x)?'<p class="note">※ 画像は準備中です。</p>':''}${x.nodex?'<p class="note">※ ゲームの図鑑（万象フォリオ）にはのっていません。手に入れたかどうかを記録できるように、このサイトでのせています。</p>':''}<p class="note">色や品質がちがっても、同じ種類はまとめて1つとして記録します。</p>`;}
   const plantsPage=el=>{el.innerHTML=head('Plants','植物図鑑','色や品質がちがうものも、同じ種類ごとにまとめています。');
-    return listView(el,{items:PL,cats:[['all','すべて'],['作物','作物'],['花','花'],['環境植物','環境植物'],['素材採集','素材採集'],['木の実','木の実']],catOf:PCAT,text:x=>x.name+x.colors.join(''),ph:'名前・色で検索',chips:[['un','','入手まだ']],pass:(x,f)=>!f.un||!R.p.has(x.id),card:plCard,detail:plDetail});};
+    return listView(el,{items:PL,cats:[['all','すべて'],['作物','作物'],['花','花'],['環境植物','環境植物'],['素材採集','素材採集'],['木の実','木の実']],catOf:PCAT,text:x=>x.name+(x.oldName||'')+x.colors.join(''),ph:'名前・色で検索',chips:[['un','','入手まだ']],pass:(x,f)=>!f.un||!R.p.has(x.id),card:plCard,detail:plDetail});};
 
   /* ================= dishes ================= */
   const QL={'青':'青以上','紫':'紫以上','金':'金以上'};
@@ -717,7 +717,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     return listView(el,{items:IS,cats:[['all','すべて'],['H83','ヘシャH83区'],['H84','ヘシャH84区'],['T31','タファT31区']],catOf:x=>x.sea,
       text:x=>x.name+(x.oldName||'')+x.kind+x.sp.map(spName).join('')+x.cre.map(c=>CREi[c].name.ja).join('')+x.nb.map(n=>NBi[n].name).join(''),ph:'小島・とれるもの・生き物で検索',
       chips:[['どんな小島',IK.map(k=>['k',k,k])],['時間帯',[['t','昼',tIc('昼')],['t','夜',tIc('夜')]]],['天気',[['w','雪',wIc('雪')]]]],
-      pass:(x,f)=>(!f.k||x.kind===f.k)&&(!f.t||x.time===f.t)&&(!f.w||x.weather===f.w),card:isCard,detail:isDetail,top:`<p class="note tmp">※ 「仮」とついている小島の名前は、正式な名前がわかるまでの仮の名前です。</p>`});};
+      pass:(x,f)=>(!f.k||x.kind===f.k)&&(!f.t||x.time===f.t)&&(!f.w||x.weather===f.w),card:isCard,detail:isDetail,top:`<details class="panel isle-map"><summary>雪見シーズン・ヘシャH84区の地図を見る</summary><img src="${AS}img/season/s-h84-map.webp" alt="ヘシャH84区の島の場所の地図" width="1200" height="943" loading="lazy"><p class="note">黄色の丸は、はじめから行ける島です。紫の点線は、ちがう星に8回行ったあとに行ける島で、場所は目安です。</p></details><p class="note tmp">※ 「仮」とついている小島の名前は、正式な名前がわかるまでの仮の名前です。</p>`});};
 
   /* 材料計算 */
   const CALC={list:ls.get('calc',{}),have:ls.get('have',{})};

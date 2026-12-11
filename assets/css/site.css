@@ -888,3 +888,6 @@ img.dsi{width:20px;height:20px;vertical-align:-4px;margin-right:4px;object-fit:c
 .dl-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:13px}
 .dl-foot a{color:var(--acc2);font-weight:700}
 .dl-clear{font-size:12.5px;color:var(--ink2);padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.isle-map summary{cursor:pointer;font-weight:700;font-size:15px;min-height:28px;display:flex;align-items:center}
+.isle-map img{display:block;width:100%;height:auto;border-radius:12px;margin-top:10px}
+.isle-map .note{margin:8px 0 0}
