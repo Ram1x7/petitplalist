@@ -717,7 +717,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     return listView(el,{items:IS,cats:[['all','すべて'],['H83','ヘシャH83区'],['H84','ヘシャH84区'],['T31','タファT31区']],catOf:x=>x.sea,
       text:x=>x.name+(x.oldName||'')+x.kind+x.sp.map(spName).join('')+x.cre.map(c=>CREi[c].name.ja).join('')+x.nb.map(n=>NBi[n].name).join(''),ph:'小島・とれるもの・生き物で検索',
       chips:[['どんな小島',IK.map(k=>['k',k,k])],['時間帯',[['t','昼',tIc('昼')],['t','夜',tIc('夜')]]],['天気',[['w','雪',wIc('雪')]]]],
-      pass:(x,f)=>(!f.k||x.kind===f.k)&&(!f.t||x.time===f.t)&&(!f.w||x.weather===f.w),card:isCard,detail:isDetail,top:`<details class="panel isle-map"><summary>雪見シーズン・ヘシャH84区の地図を見る</summary><img src="${AS}img/season/s-h84-map.webp" alt="ヘシャH84区の島の場所の地図" width="1200" height="943" loading="lazy"><p class="note">黄色の丸は、はじめから行ける島です。紫の点線は、ちがう星に8回行ったあとに行ける島で、場所は目安です。</p></details><p class="note tmp">※ 「仮」とついている小島の名前は、正式な名前がわかるまでの仮の名前です。</p>`});};
+      pass:(x,f)=>(!f.k||x.kind===f.k)&&(!f.t||x.time===f.t)&&(!f.w||x.weather===f.w),card:isCard,detail:isDetail,top:`<details class="panel isle-map"><summary>雪見シーズン・ヘシャH84区の地図を見る</summary><img src="${AS}img/season/s-h84-map.webp" alt="ヘシャH84区の島の場所の地図" width="1200" height="943" loading="lazy"><p class="note">黄色の丸は、はじめから行ける島です。紫の点線は、ちがう星に8回行ったあとに行ける島で、場所は目安です。</p></details>${IS.some(x=>!x.named)?'<p class="note tmp">※ 「仮」とついている小島の名前は、正式な名前がわかるまでの仮の名前です。</p>':''}`});};
 
   /* 材料計算 */
   const CALC={list:ls.get('calc',{}),have:ls.get('have',{})};
