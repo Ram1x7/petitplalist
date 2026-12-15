@@ -774,6 +774,11 @@ img.cur{display:inline-block;width:14px;height:14px;object-fit:contain;vertical-
 .picks li span{display:flex;flex-direction:column;line-height:1.35}
 .picks li b{font-size:14px}.picks li small{font-size:12px;color:var(--ink2)}
 .picks .note{margin:6px 0 0}
+.ev-schedule li{justify-content:space-between}
+.ev-schedule li>.pill{flex:none}
+.ev-schedule time{white-space:nowrap}
+.ev-collection ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.ev-collection .ptag.go.plain{font-size:inherit;line-height:inherit}
 /* 天気のアイコン（画像） */
 .ic.wxi{object-fit:contain}
 /* 小島のアイコン */

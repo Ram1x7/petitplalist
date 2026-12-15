@@ -274,6 +274,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <div class="recs">${rec('d',x.id,g,'作成')}</div></li>`;}
   function diDetail(x){const g=R.d.has(x.id);
     return `<div class="d-hero">${x.img?`<img src="${x.img}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">料理 ・ ${x.tool}${x.add?' '+tmpTag:''}</p><h2 class="d-name">${esc(x.name.ja)}</h2><div class="d-recs">${rec('d',x.id,g,'作成','lg')}</div>
+      ${x.event?`<p class="note">「${esc(EVENTS.find(e=>e.id===x.event)?.name.ja)}」の特典リストにのっています。 ${eventLink}</p>`:''}
       <dl class="d-grid"><div><dt>体力の回復</dt><dd>${x.hp!=null?`+${x.hp}`:'しらべ中'}</dd></div><div><dt>料理の種類</dt><dd>${x.kind||'しらべ中'}</dd></div><div><dt>覚えられるレベル</dt><dd>${x.lv?`料理レベル ${x.lv} から`:x.kind==='秘伝レシピ'?'イベントなどで覚える':'しらべ中'}</dd></div><div><dt>売ったときの値段</dt><dd>材料しだい${x.bp?`（料理の分 ${x.bp}）`:''}</dd></div></dl><p class="note">売ったときの値段は、使った材料の売値を合わせた数に、料理の分の値段を足して決まります。同じ料理でも、使った材料によって値段が変わります。その料理を何回も作って上手になると、さらに上乗せされます（Lv.2 で1割、Lv.3 で1割5分、Lv.4 で2割）。</p>
       <h3 class="d-h">食べたときの効果</h3>${bBox(x)}
       <h3 class="d-h">材料（${x.ing.length}枠）</h3>${x.ing.length?`<ol class="ings">${x.ing.map(g=>`<li><span class="ingpics">${ingPic(g.n)}</span>${ing(g)}</li>`).join('')}</ol>${x.ing.some(g=>g.n.split('/').some(k=>ING_IMG[k]&&(ING_IMG[k].g||ING_IMG[k].i)))?'<p class="note">点線の丸は、そのなかまの食材なら、どれを使ってもよいところです。（中の絵や写真は、なかまの目じるしです）</p>':''}`:'<p class="note">しらべ中</p>'}
@@ -332,7 +333,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     return listView(el,{items:NB,cats:[['all','すべて'],['招待','招待できる'],['物語','お話で仲間になる']],catOf:x=>x.type,text:x=>x.name+x.title+x.galaxy+(x.pref?x.pref.gifts.join('')+x.pref.likes.join(''):''),ph:'名前・好きなもので検索',chips:[['記録',[['un','','未入居']]],['銀河',[['g','ヘシャ','ヘシャ'],['g','タファ','タファ'],['g','ノーヴァン','ノーヴァン'],['g','パシャ','パシャ']]]],pass:(x,f)=>(!f.g||x.galaxy===f.g)&&(!f.un||!R.n.has(x.id)),card:nbCard,detail:nbDetail,top:BOND});};
   const JELLY='<img class="jelly" src="'+AS+'img/ui/jelly.webp" alt="マーケットゼリー" width="18" height="18">';
   const moCard=(x,i)=>{const g=R.m.has(x.id);return `<li class="card rv mo${g?' got':''}" style="--i:${i%12}">${thumbOr(x.img,'')}
-    <div class="body"><h2 class="name">${esc(x.name)}</h2><p class="tags">${x.price!=null?`<span class="mprice">${JELLY}${x.price}</span>`:x.dflt?'':'<span>交換の値段はしらべ中</span>'}<span>${esc(x.how||'')}</span></p></div><div class="recs">${rec('m',x.id,g,'入手')}</div></li>`;};
+    <div class="body"><h2 class="name">${esc(x.name)}</h2><p class="tags">${x.price!=null?`<span class="mprice">${JELLY}${x.price}</span>`:x.dflt||x.event?'':'<span>交換の値段はしらべ中</span>'}<span>${esc(x.how||'')}</span></p>${x.event?`<p class="note">${eventLink}</p>`:''}</div><div class="recs">${rec('m',x.id,g,'入手')}</div></li>`;};
   const motionsPage=el=>{el.innerHTML=head('Motions','モーション一覧','持っているモーションを記録できます。');
     return listView(el,{items:MO,text:x=>x.name,ph:'モーション名で検索',chips:[['un','','入手まだ'],['known','','交換できるもの'],['dflt','','はじめから持っているもの']],pass:(x,f)=>(!f.un||!R.m.has(x.id))&&(!f.known||x.price!=null)&&(!f.dflt||!!x.dflt),
       top:`<section class="panel jelly-note">${JELLY}<p><b>マーケットゼリー</b>で、スターマーケットの交換所のモーションと交換できます。数字は、交換に使うマーケットゼリーの数です。</p></section>`,
@@ -386,12 +387,27 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   });
   const evFrom=e=>e.fromNote?`${fmtJ(e.from).split(' ')[0]} ${e.fromNote}`:`${fmtJ(e.from)}（日本時間）`;
   const evTo=e=>e.to?`${fmtJ(e.to)}（日本時間）${e.toTmp?tmpTag:''}`:e.toLocal?`${fmtLocal(e.toLocal)}（サーバー時間）`:e.endNote?'いつでも':'終わる日はまだ発表されていません';
+  const eventLink='<a href="#/info/events">イベント情報を見る</a>';
+  const evPeriod=p=>{
+    const from=new Date(p.from),to=new Date(p.to),state=evState({from,to});
+    return `<li><span><b>${esc(p.name)}</b><small><time datetime="${esc(p.from)}">${fmtJ(from)}</time> 〜 <time datetime="${esc(p.to)}">${fmtJ(to)}</time></small></span><span class="pill s-${state}">${{soon:'開始前',now:'実施中',end:'終了'}[state]}</span></li>`;
+  };
+  const evItem={f:id=>FUi[id],d:id=>DISH.find(x=>x.id===id),mo:id=>MO.find(x=>x.id===id)};
+  const evCollection=g=>`<section class="picks ev-collection"><h4 class="pk-h">${esc(g.title)}</h4><ul>${g.items.map(r=>{
+    const [type,id]=r.ref||[],x=type?evItem[type](id):r;
+    const name=x.name.ja||x.name,src=x.img||IMG.item[r.itemId];
+    const heading=type==='mo'?`<a href="#/list/motions">${esc(name)}</a>`:type?go(type,id,name,'plain'):esc(name);
+    const note=r.trailCost!=null?`${r.trailCost.toLocaleString('ja-JP')}トレイル`:r.sub||x.src?.[0];
+    return `<li>${src?`<img src="${src}" alt="" width="48" height="48" loading="lazy">`:''}<span><b>${heading}</b>${note?`<small>${esc(note)}</small>`:''}</span></li>`;
+  }).join('')}</ul></section>`;
   const evRow=(e,short)=>{const s=evState(e),lim=CRE.filter(x=>x.limited==='snow').length;
     const left=s==='soon'&&!e.fromNote?`<span class="pill">${leftTxt(e.from-now).replace('あと','はじまるまであと')}</span>`:s==='now'&&e.to&&!e.toTmp?`<span class="pill${e.to-now<3*864e5?' warn':''}">${leftTxt(e.to-now)}</span>`:'';
     return `<li class="panel rv ev ev-${s}${!short&&e.img?' has-img':''}">${!short&&e.img?`<figure class="ev-img"><img src="${IMG.event[e.img]}" alt="${esc(e.name.ja)}の画像" width="1000" height="440" loading="lazy"></figure>`:''}<div class="c-top"><span class="pill s-${s}">${{now:'開催中',soon:'開催予定',end:'終了'}[s]}</span><span class="note">${esc(e.type)}</span></div>
       <h3>${esc(e.name.ja)}</h3><p class="note">${evFrom(e)} 〜 ${evTo(e)}</p>${left?`<p class="ev-left">${left}</p>`:''}
       <p>${esc(e.note)}</p>${!short&&e.rewards?`<ul class="rewards">${e.rewards.map(r=>`<li>${itemIcon(r.itemId)}<span>${esc(r.item)}</span><b>×${r.qty}</b></li>`).join('')}</ul>`:''}
+      ${!short&&e.schedule?`<section class="picks ev-schedule"><h4 class="pk-h">できることと日程（日本時間）</h4><ul>${e.schedule.map(evPeriod).join('')}</ul></section>`:''}
       ${!short&&e.picks?`<div class="picks"><p class="pk-h">${esc(e.picks.title)}</p><ul>${e.picks.items.map(r=>`<li>${itemIcon(r.itemId)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></li>`).join('')}</ul>${e.picks.note?`<p class="note">${esc(e.picks.note)}</p>`:''}</div>`:''}${!short&&e.where?`<p class="note">受け取り：${esc(e.where)}</p>`:''}${e.details&&!short?`<ul class="dots">${e.details.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:''}
+      ${!short&&e.collections?`<h4 class="d-h">イベントの特典 全${e.collections.reduce((sum,g)=>sum+g.items.length,0)}点</h4>${e.collections.map(evCollection).join('')}`:''}
       ${!short&&(e.endNote||e.toNote)?`<p class="note">※ ${esc(e.toNote||e.endNote)}</p>`:''}
       ${short?'<a class="btn" href="#/info/events">詳しく見る</a>':''}${e.id==='ev-001'&&lim?`<a class="btn" href="#/zukan/creatures" data-lim="1">シーズン限定の生き物 ${lim}種を見る</a>`:''}</li>`;};
   const EVG=[['limited','期間限定のイベント'],['permanent','いつでも参加できるイベント'],['shop','キュリオモール（有料）']];
@@ -656,7 +672,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   const goI=(t,id,label,cls,src)=>`<button type="button" class="ptag go ${cls||''}" data-go="${t}:${id}">${src?`<img class="spi" src="${src}" alt="" width="22" height="22" loading="lazy">`:''}${esc(label)}</button>`;
   const spTag=s=>`<button type="button" class="ptag go" data-go="${s.m?'m':'p'}:${s.m||s.p}">${spIc(s,22)}${esc(spName(s))}</button>`;
   /* 詳細の中のリンク（ほかの詳細を開く） */
-  const GO={c:id=>creDetail(CREi[id]),p:id=>plDetail(PLi[id]),f:id=>fuDetail(FUi[id]),m:id=>maDetail(MAi[id]),i:id=>isDetail(IS.find(x=>x.id===id)),n:id=>nbDetail(NBi[id])};
+  const GO={c:id=>creDetail(CREi[id]),p:id=>plDetail(PLi[id]),f:id=>fuDetail(FUi[id]),m:id=>maDetail(MAi[id]),i:id=>isDetail(IS.find(x=>x.id===id)),n:id=>nbDetail(NBi[id]),d:id=>diDetail(evItem.d(id))};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;e.preventDefault();const [t,raw]=b.dataset.go.split(':');const id=/^\d+$/.test(raw)?+raw:raw;
     if(!GO[t])return;const fn=()=>GO[t](id);if(openFn){openFn=fn;$('#detailBody').innerHTML=fn();$('#detail').scrollTop=0;}else openDetail(fn);});
 
@@ -672,7 +688,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   function fuDetail(x){const g=R.f.has(x.id),same=x.ser?FU.filter(y=>y.ser===x.ser&&y.id!==x.id):[];const inCalc=!!CALC.list[x.id];
     return `<div class="d-hero fu">${x.img?`<img src="${x.img}" alt="" width="112" height="112">`:noImg(112)}</div><p class="d-no">家具 ・ ${esc(x.type)}</p><h2 class="d-name">${esc(x.name)}</h2><div class="d-recs">${rec('f',x.id,g,'持ってる','lg')}</div>
       <dl class="d-grid"><div><dt>シリーズ</dt><dd>${x.ser?esc(x.ser):'なし'}</dd></div><div><dt>大きさ</dt><dd>${x.size||'しらべ中'}</dd></div><div><dt>売ったときの値段</dt><dd>${x.price??'しらべ中'}</dd></div><div><dt>色</dt><dd>${x.col?x.col.join('・'):'しらべ中'}</dd></div><div class="w"><dt>素材</dt><dd>${x.mat?x.mat.join('・'):'しらべ中'}</dd></div></dl>
-      <h3 class="d-h">手に入れ方 ${tmpTag}</h3>${x.src?`<ul class="dots">${x.src.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'<p class="note">しらべ中</p>'}
+      <h3 class="d-h">手に入れ方 ${x.event?'':tmpTag}</h3>${x.src?`<ul class="dots">${x.src.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'<p class="note">しらべ中</p>'}${x.event?`<p class="note">${eventLink}</p>`:''}
       ${x.rec?`<h3 class="d-h">作るのに使う材料 ${tmpTag}</h3>${recList(x)}<p class="note">工作台で1回に何こできるかなどは、しらべ中です。</p><button type="button" class="btn solid calc-add" data-calc="${x.id}">${inCalc?'材料計算のリストに入っています':'材料計算のリストに入れる'}</button> <a class="btn" href="#/calc">材料計算を開く</a>`:''}
       ${same.length?`<h3 class="d-h">同じシリーズの家具（${same.length}こ）</h3><div class="pref">${same.map(y=>go('f',y.id,y.name,R.f.has(y.id)?'gift':'')).join('')}</div>`:''}${TMP}`;}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-calc]');if(!b)return;const id=b.dataset.calc;CALC.list[id]=(CALC.list[id]||0)+1;calcSave();toast('材料計算のリストに入れました');b.textContent='材料計算のリストに入っています';});
@@ -813,7 +829,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   document.addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;e.preventDefault();
     const [k,raw]=b.dataset.rec.split(':');const id=(k==='code'||k==='f')?raw:+raw;const was=b.classList.contains('on');toggle(k,id);
     const focus=document.activeElement===b,scope=b.closest('#detailBody')||$('#page'),selector=`[data-rec="${CSS.escape(b.dataset.rec)}"]`;
-    const y=scrollY; if(redraw)redraw(false); else route(false); scrollTo(0,y);
+    const y=scrollY; if(redraw)redraw(false); else if(shownKey!=='info/events')route(false); scrollTo(0,y);
     if(openFn) $('#detailBody').innerHTML=openFn();
     if(focus)scope.querySelector(selector)?.focus({preventScroll:true});
     if(!was){document.querySelectorAll(selector).forEach(fx);document.dispatchEvent(new CustomEvent('zukan:got'));}
