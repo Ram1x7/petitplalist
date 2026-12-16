@@ -168,7 +168,9 @@ main.wrap{padding-top:8px;padding-bottom:28px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--ink);font-weight:700;text-decoration:none;font-size:15px;background:var(--paper);cursor:pointer;border-radius:10px}
 .btn.solid{background:var(--ink);color:var(--bg)}
 .ev h3,.gacha h3{font-family:var(--f-head);font-size:20px;font-weight:700;margin:6px 0 2px}
-.ev .btn{margin:10px 8px 0 0}
+.ev-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ev-more{margin-top:8px}
+.ev-more summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--ink2)}
 .dots{margin:8px 0 0;display:grid;gap:4px}
 .dots li{position:relative;padding-left:16px;font-size:14px;color:var(--ink2)}
 .dots li::before{content:"";position:absolute;left:3px;top:.7em;width:6px;height:6px;background:var(--acc);border-radius:50%}
@@ -836,10 +838,12 @@ main.guide-read{max-width:820px}
 .guide-copy table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9em;overflow-wrap:anywhere}
 .guide-copy th,.guide-copy td{padding:7px 9px;border:1px solid var(--card-b);text-align:left;vertical-align:top}
 .guide-copy th{background:var(--paper2)}
-.guide-copy ul:not(.breed,.guide-illustrations),.guide-copy ol{padding-left:1.55em}
-.guide-copy ul:not(.breed,.guide-illustrations),.guide-links ul{list-style:disc}
+.guide-copy ul:not(.breed,.guide-illustrations,.guide-picks-list),.guide-copy ol{padding-left:1.55em}
+.guide-copy ul:not(.breed,.guide-illustrations,.guide-picks-list),.guide-links ul{list-style:disc}
 .guide-copy ol{list-style:decimal}
-.guide-copy :is(ul,ol):not(.breed,.guide-illustrations) li+li{margin-top:5px}
+.guide-copy :is(ul,ol):not(.breed,.guide-illustrations,.guide-picks-list) li+li{margin-top:5px}
+.guide-copy .picks{margin-top:10px}
+.guide-copy .picks .pk-h{margin:0 0 6px}
 .guide-copy :is(ul,ol) p{margin:0}
 .guide-copy code{padding:2px 5px;border-radius:5px;background:var(--paper2);overflow-wrap:anywhere}
 .guide-figure{margin:12px 0 16px;padding:12px;border:1px solid var(--card-b);border-radius:var(--r);background:var(--bg)}
