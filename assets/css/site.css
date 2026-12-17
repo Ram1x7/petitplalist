@@ -404,6 +404,9 @@ body{background:var(--bg) var(--stardots);font-weight:500;padding-bottom:calc(92
 :root[data-theme=dark] .thumb.r-b{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.25),transparent 30%),radial-gradient(circle,#2c5aa6,#1d3d7e 72%)}
 :root[data-theme=dark] .thumb.r-p{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.25),transparent 30%),radial-gradient(circle,#5a3c9e,#3b2878 72%)}
 :root[data-theme=dark] .thumb.r-g{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.3),transparent 30%),radial-gradient(circle,#8a6c1c,#5c4612 72%)}
+.thumb.di.r-w,.thumb.we.r-w{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.9),transparent 30%),radial-gradient(circle,#fbfaf6,#dedbd2 72%)}
+:root[data-theme=dark] .thumb.di.r-w,:root[data-theme=dark] .thumb.we.r-w{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.25),transparent 30%),radial-gradient(circle,#6a6760,#47453f 72%)}
+.d-hero.r-b{background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--r-b) 26%,var(--paper2)),var(--paper2) 70%)}
 .thumb img{filter:drop-shadow(0 3px 3px rgba(40,40,80,.25))}
 .no{font-family:var(--f-num);font-weight:700}
 .tags>span,.ing{border-radius:999px}
@@ -696,6 +699,7 @@ img.rank{width:1.15em;height:1.15em;vertical-align:-.2em;object-fit:contain}
 .ingpic.grp{background:none;box-shadow:none;outline:2px dashed color-mix(in srgb,var(--ink2) 40%,transparent);outline-offset:-2px}
 
 .ingpic .gly{width:28px;height:28px;background:var(--ink);-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.gly.g-any{-webkit-mask-image:url(../img/ing/any.webp);mask-image:url(../img/ing/any.webp)}
 .gly.g-fish{-webkit-mask-image:url(../img/ing/fish.webp);mask-image:url(../img/ing/fish.webp)}
 .gly.g-sea{-webkit-mask-image:url(../img/ing/sea.webp);mask-image:url(../img/ing/sea.webp)}
 .gly.g-crab{-webkit-mask-image:url(../img/ing/crab.webp);mask-image:url(../img/ing/crab.webp)}
@@ -755,6 +759,7 @@ img.cur{display:inline-block;width:14px;height:14px;object-fit:contain;vertical-
 .ic-dish{-webkit-mask-image:url(../img/ui/cat-dish.webp);mask-image:url(../img/ui/cat-dish.webp)}
 .ic-furn{-webkit-mask-image:url(../img/ui/cat-furn.webp);mask-image:url(../img/ui/cat-furn.webp)}
 .ic-other{-webkit-mask-image:url(../img/ui/cat-other.webp);mask-image:url(../img/ui/cat-other.webp)}
+.ic-wear{-webkit-mask-image:url(../img/ui/cat-wear.webp);mask-image:url(../img/ui/cat-wear.webp)}
 .tile.tci::before{display:none}
 .tile .tic{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#3b302b;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .tile .tic .sgi{width:20px;height:20px;margin:0;background:#fff6e2}
@@ -909,3 +914,18 @@ img.dsi{width:20px;height:20px;vertical-align:-4px;margin-right:4px;object-fit:c
 .isle-map summary{cursor:pointer;font-weight:700;font-size:15px;min-height:28px;display:flex;align-items:center}
 .isle-map img{display:block;width:100%;height:auto;border-radius:12px;margin-top:10px}
 .isle-map .note{margin:8px 0 0}
+/* 服とコーデ：ミラクル（虹）の品質 */
+.thumb.r-r{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.9),transparent 30%),conic-gradient(from 210deg,#ffd3de,#ffe5c4,#fff4bd,#d3f3d9,#cfe8ff,#e6d8ff,#ffd3de)}
+:root[data-theme=dark] .thumb.r-r{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.25),transparent 30%),conic-gradient(from 210deg,#7a3b55,#7a5a2e,#6f6a2a,#2f6a4a,#2c5684,#56408a,#7a3b55)}
+.d-hero.r-r{--tint:#c58cff;background:radial-gradient(circle at 50% 54%,rgba(255,255,255,.55) 0 18%,transparent 52%),conic-gradient(from 210deg,#ffe3ea,#fff0dc,#fffad9,#e3f8e6,#e0f0ff,#efe6ff,#ffe3ea)}
+:root[data-theme=dark] .d-hero.r-r{background:radial-gradient(circle at 50% 54%,rgba(255,255,255,.14) 0 18%,transparent 52%),conic-gradient(from 210deg,#4a2a3a,#4a3a22,#45421f,#21432f,#1f3752,#372a57,#4a2a3a)}
+.rar.r-r{color:#a4368a}:root[data-theme=dark] .rar.r-r{color:#ffb0e6}
+/* ヴィネット */
+.thumb.vg{width:96px;height:64px;border-radius:12px;background:var(--paper2)}
+.thumb.vg img{width:96px;height:48px;object-fit:contain}
+.d-hero.vg img{width:224px;height:112px}
+.vstar{color:#e0a400;font-size:13px;letter-spacing:1px;font-weight:700}
+.mats li>.vn{flex:1}
+.card.n2 .name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:16px}
+.mats .thumb.vgx{background:var(--paper2);border:1.5px dashed var(--line)}.mats .thumb.vgx .sgi{width:20px;height:20px;margin:0;background:var(--ink2);opacity:.55}
+.vrw{display:inline-flex;align-items:center;gap:3px}.vrw .cur{width:18px;height:18px}
