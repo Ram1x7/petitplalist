@@ -464,7 +464,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     {id:'season',t:'雪見シーズンのデイリートレイルを進める',s:'「スノースプリングのアーキボ」を集める',i:'season/s-archibo',ev:'ev-001'},
     {id:'memo',t:'メインメモのストーリーを進める',s:'新しいお話が出ていたら、進めておこう',i:'ui/daily-memo'},
     {id:'farm',t:'作物と花に水やりをする',s:'花の交配や、大きな作物・夢幻の王様作物づくりも進めよう',i:'ui/bond-water'},
-    {id:'nb',t:'ご近所さんと話す・プレゼントをわたす',s:'仲よくなりたい人からがおすすめ',i:'ui/app-friend'},
+    {id:'nb',t:'ご近所さんと話す・プレゼントをわたす',s:'1人1日1回。顔をおすと、その人の分をチェックできる',i:'ui/app-friend'},
     {id:'quiz',t:'モルスの知識クイズに答える',s:'1日1回。正解すると、万象チケットが1枚もらえる',i:'neighbor/103'},
     {id:'shop',t:'グレンマートの日がわり商品を見る',s:'作物の種も、ここで買える',i:'ui/bond-farm'},
     {id:'anchor',t:'ルミーテレショップでスターアンカーを買う',s:'日がわり商品の「旅行用グッズ」で、毎日3つまで',i:'ui/daily-anchor'},
@@ -483,18 +483,26 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   const dayLeft=()=>{const n=Date.now(),t=new Date(n+2*36e5);t.setUTCHours(0,0,0,0);const r=t.getTime()-2*36e5+864e5-n;const h=Math.floor(r/36e5),m=Math.floor(r%36e5/6e4);return h?`${h}時間${m}分`:`${m}分`;};
   const dailyItems=()=>DAILY.filter(x=>{if(!x.ev)return true;const e=EVENTS.find(v=>v.id===x.ev);return e&&evState(e)==='now';});
   const dailyDone=()=>{const v=ls.get('daily',null);return new Set(v&&v.d===dayKey()&&Array.isArray(v.done)?v.done:[]);};
+  /* ご近所さん：1人ずつ1日1回。まだ呼べない住民（フロスティア・ネレイナ）はのせない */
+  const DAILY_NB_SKIP=[9,12];
+  const dailyNbList=()=>{const all=NB.filter(x=>x.type==='招待'&&!DAILY_NB_SKIP.includes(x.id)),mine=all.filter(x=>R.n.has(x.id));return mine.length?mine:all;};
+  const dailyNbDone=()=>{const v=ls.get('dailyNb',null);return new Set(v&&v.d===dayKey()&&Array.isArray(v.done)?v.done:[]);};
+  const dailyNbHtml=()=>{const dn=dailyNbDone();return `<div class="dl-nb" role="group" aria-label="ご近所さんごとのチェック">${dailyNbList().map(x=>`<button type="button" class="dl-nbi${dn.has(x.id)?' on':''}" data-dlnb="${x.id}" aria-pressed="${dn.has(x.id)}" title="${esc(x.name)}"><img src="${AS}img/neighbor/${x.id}.webp" alt="${esc(x.name)}" width="30" height="30" loading="lazy"><i aria-hidden="true">${ic('check')}</i></button>`).join('')}</div>`;};
   const dailyHtml=()=>{const it=dailyItems(),dn=dailyDone(),c=it.filter(x=>dn.has(x.id)).length;
     const fold=ls.get('dailyFold',false);
     return `<section class="panel rv daily${fold?' fold':''}" id="daily" aria-labelledby="daily-h"><div class="dl-top"><h2 class="dl-h" id="daily-h">${ic('check')}今日やること</h2><span class="dl-c${c===it.length?' all':''}"><b>${c}</b>/${it.length}</span><button type="button" class="dl-fold" aria-expanded="${!fold}" aria-controls="daily-body">${fold?'ひらく':'たたむ'}</button></div><div class="dl-body" id="daily-body">
       <p class="note">全部やらなくても大丈夫。できるものから進めよう。毎朝7時（日本時間）に新しい日になり、チェックが外れます（のこり ${dayLeft()}）。</p>
-      <ul class="dl-list">${it.map(x=>`<li><label class="dl-i${dn.has(x.id)?' on':''}"><input type="checkbox" data-dl="${x.id}"${dn.has(x.id)?' checked':''}><img src="${AS}img/${x.i}.webp" alt="" width="36" height="36" loading="lazy"><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><i class="dl-box" aria-hidden="true">${ic('check')}</i></label></li>`).join('')}</ul>
+      <ul class="dl-list">${it.map(x=>`<li><label class="dl-i${dn.has(x.id)?' on':''}"><input type="checkbox" data-dl="${x.id}"${dn.has(x.id)?' checked':''}><img src="${AS}img/${x.i}.webp" alt="" width="36" height="36" loading="lazy"><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><i class="dl-box" aria-hidden="true">${ic('check')}</i></label>${x.id==='nb'?dailyNbHtml():''}</li>`).join('')}</ul>
       <div class="dl-foot"><a href="#/guide/daily-routine">毎日やることのくわしいガイド →</a><button type="button" class="dl-clear">チェックを全部はずす</button></div></div></section>`;};
   const bindDaily=el=>{const box=el.querySelector('#daily');if(!box)return;
     const save=()=>{const done=[...box.querySelectorAll('[data-dl]:checked')].map(i=>i.dataset.dl);ls.set('daily',{d:dayKey(),done});
       box.querySelectorAll('[data-dl]').forEach(i=>i.closest('.dl-i').classList.toggle('on',i.checked));
       const c=box.querySelector('.dl-c');c.querySelector('b').textContent=done.length;c.classList.toggle('all',done.length===box.querySelectorAll('[data-dl]').length);};
     box.addEventListener('change',e=>{if(e.target.matches('[data-dl]'))save();});
-    box.querySelector('.dl-clear').addEventListener('click',()=>{box.querySelectorAll('[data-dl]').forEach(i=>i.checked=false);save();});
+    const saveNb=()=>{const btn=[...box.querySelectorAll('[data-dlnb]')],done=btn.filter(b=>b.classList.contains('on')).map(b=>+b.dataset.dlnb);ls.set('dailyNb',{d:dayKey(),done});
+      const main=box.querySelector('[data-dl="nb"]');if(main&&btn.length&&done.length===btn.length&&!main.checked){main.checked=true;save();}};
+    box.addEventListener('click',e=>{const b=e.target.closest('[data-dlnb]');if(!b)return;const on=b.classList.toggle('on');b.setAttribute('aria-pressed',String(on));saveNb();});
+    box.querySelector('.dl-clear').addEventListener('click',()=>{box.querySelectorAll('[data-dl]').forEach(i=>i.checked=false);box.querySelectorAll('[data-dlnb]').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false');});saveNb();save();});
     box.querySelector('.dl-fold').addEventListener('click',e=>{const f=box.classList.toggle('fold');ls.set('dailyFold',f);e.currentTarget.textContent=f?'ひらく':'たたむ';e.currentTarget.setAttribute('aria-expanded',String(!f));});};
   const homePage=(el,animate)=>{const t=totals(),all=t.reduce((s,x)=>s+x[1],0),den=t.reduce((s,x)=>s+x[2],0);
     const code=CODES.filter(c=>codeLive(c)&&!R.code.has(c.code)).sort((a,b)=>codeT(a)-codeT(b))[0];

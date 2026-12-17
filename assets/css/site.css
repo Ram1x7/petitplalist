@@ -896,6 +896,15 @@ img.dsi{width:20px;height:20px;vertical-align:-4px;margin-right:4px;object-fit:c
 .dl-i input:focus-visible~.dl-box{outline:2px solid var(--acc);outline-offset:2px}
 .dl-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:13px}
 .dl-foot a{color:var(--acc2);font-weight:700}
+.dl-nb{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px 2px 54px}
+.dl-nbi{position:relative;width:34px;height:34px;border-radius:50%;background:var(--paper2);border:2px solid var(--line);padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:border-color .2s,background .2s}
+.dl-nbi img{width:28px;height:28px;object-fit:contain;border-radius:50%;transition:opacity .2s}
+.dl-nbi i{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:var(--acc);display:grid;place-items:center;opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s var(--ease)}
+.dl-nbi i .ic{width:11px;height:11px;color:#fff}
+.dl-nbi.on{border-color:var(--acc)}
+.dl-nbi.on img{opacity:.55}
+.dl-nbi.on i{opacity:1;transform:none}
+.dl-nbi:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .dl-clear{font-size:12.5px;color:var(--ink2);padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
 .isle-map summary{cursor:pointer;font-weight:700;font-size:15px;min-height:28px;display:flex;align-items:center}
 .isle-map img{display:block;width:100%;height:auto;border-radius:12px;margin-top:10px}
