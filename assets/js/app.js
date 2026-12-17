@@ -63,12 +63,12 @@
   const GLYPH={c:'check',cmax:'star',rainbow:'rainbow',p:'check',d:'check',n:'check',m:'check',code:'check',f:'check',w:'check',v:'check'};
   const appIc=(k,w=34)=>`<img class="appi" src="${AS}img/ui/${k}.webp" alt="" width="${w}" height="${w}" loading="lazy">`;
   const RANKI='<img class="rank" src="'+AS+'img/ui/rank.webp" alt="" width="16" height="16">',rank=(n=1)=>RANKI.repeat(n);
-  const rec=(kind,id,on,label,cls='')=>`<button type="button" class="rec rec-${kind} ${cls}${on?' on':''}" data-rec="${kind}:${id}" aria-pressed="${on}"${kind==='cmax'?' aria-label="大きさMAX"':''}><span class="mk" aria-hidden="true">${kind==='cmax'?RANKI:ic(GLYPH[kind])}</span><small>${label}</small></button>`;
+  const rec=(kind,id,on,label,cls='')=>`<button type="button" class="rec rec-${kind} ${cls}${on?' on':''}" data-rec="${kind}:${id}" aria-pressed="${on}"${kind==='cmax'?' aria-label="サイズ3"':''}><span class="mk${kind==='cmax'?' rk3':''}" aria-hidden="true">${kind==='cmax'?rank(3):ic(GLYPH[kind])}</span><small>${label}</small></button>`;
 
   /* ページの見かた */
   const HELP={
     'guide':[['このページで分かること','星での暮らしをはじめるときや、栽培・家具づくり・図鑑集めで迷ったときに、やり方を記事で見られます。'],['記事のさがし方','上のボタンで、読みたいジャンルをえらべます。検索のらんでは、記事の名前のほか、本文や画像に出てくる道具・素材の名前でもさがせます。'],['記事を開いたら','目次の項目をおすと、読みたいところに進めます。記事の下にある「関連する図鑑・ページ」や「関連記事」から、くわしい情報も見られます。']],
-    'zukan/creatures':[['このページで分かること','ゲームの生き物を、水生生物・陸生生物・沿岸生物に分けてのせています。いる場所、出やすい季節・時間帯・天気、売ったときの値段が分かります。'],['使い方','カードをおすと、くわしい情報が出ます。「入手」「MAX」「レインボー」のボタンで記録できます。捕まえたときのサイズと虹色の光を見て、MAXとレインボーをそれぞれ記録してください。検索のらんの横のボタンで、季節や時間帯、地域（ヘシャ・タファ）、いる場所、まだ記録していないものなどにしぼりこめます。シーズン限定の生き物を外すこともできます。並べかえもできます。'],['知っておくとよいこと','記録は、このブラウザの中だけに残ります。「記録とバックアップ」のページで、記録をファイルにして残しておけます。']],
+    'zukan/creatures':[['このページで分かること','ゲームの生き物を、水生生物・陸生生物・沿岸生物に分けてのせています。いる場所、出やすい季節・時間帯・天気、売ったときの値段が分かります。'],['使い方','カードをおすと、くわしい情報が出ます。「入手」「サイズ3」「レインボー」のボタンで記録できます。捕まえたときのサイズと虹色の光を見て、サイズ3とレインボーをそれぞれ記録してください。検索のらんの横のボタンで、季節や時間帯、地域（ヘシャ・タファ）、いる場所、まだ記録していないものなどにしぼりこめます。シーズン限定の生き物を外すこともできます。並べかえもできます。'],['知っておくとよいこと','記録は、このブラウザの中だけに残ります。「記録とバックアップ」のページで、記録をファイルにして残しておけます。']],
     'zukan/plants':[['このページで分かること','ゲームの中と同じように、作物・花・環境植物・素材採集の4つに分けてのせています。色や品質のちがいも見られます。作物には、畑で育てるくだものや野菜が入ります。環境植物は、木や低木など、星をかざる植物です。素材採集は、キノコや草など、とって素材にするものです。「木の実」は、ゲームの図鑑（万象フォリオ）にはのっていない、木などになる実です。'],['使い方','カードをおすと、くわしい情報が出ます。手に入れたものは、ボタンをおして記録できます。上のボタンで、作物・花・環境植物・素材採集・木の実に分けて見られます。木の詳しい画面からは、その木になる実へ進めます。']],
     'zukan/dishes':[['このページで分かること','料理ごとに、使う道具・材料・体力の回復・食べたときの効果が分かります。'],['使い方','カードをおすと、材料などがくわしく出ます。作った料理は「作成」をおして記録できます。検索のらんの横のボタンで、材料や食べたときの効果から探せます。'],['知っておくとよいこと','材料の点線の丸は、そのなかまの食材なら、どれを使ってもよいところです。「青以上」などは、その色か、それより上の品質の材料が必要という意味です。']],
     'zukan/furniture':[['このページで分かること','家具の手に入れ方と、作るのに使う素材が見られます。'],['使い方','カードをおすと、くわしい情報が出ます。持っている家具は記録できます。検索のらんの横のボタンで、手に入れ方や「自分で作れる」家具だけを出せます。'],['知っておくとよいこと','作れる家具は「材料計算のリストに入れる」をおすと、「材料計算」のページで必要な素材をまとめて計算できます。']],
@@ -158,7 +158,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const limTag=x=>x.limited==='snow'?`<span class="lim">${ic('snowflake')}雪見シーズン限定</span>`:'';
   const condTags=x=>[x.place,tIc(x.time),sIc(x.season),x.weather!=='指定なし'?wIc(x.weather):null].filter(Boolean).map(t=>`<span>${t}</span>`).join('');
   const creatureRecords=(id,cls='')=>rec('c',id,R.c.has(id),'入手',cls)
-    +rec('cmax',id,R.cmax.has(id),'MAX','gold '+cls)
+    +rec('cmax',id,R.cmax.has(id),'サイズ3','gold '+cls)
     +rec('rainbow',id,R.rainbow.has(id),'レインボー','rainbow '+cls);
   function creCard(x,i){
     return `<li class="card cre rv${R.c.has(x.id)?' got':''}${R.cmax.has(x.id)?' max':''}${R.rainbow.has(x.id)?' rb':''}" style="--i:${i%12}"><button type="button" class="hit" data-open="${x.id}" aria-label="${esc(x.name.ja)}の詳細を見る"></button>
@@ -172,11 +172,10 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <p class="d-no">${CATN[x.cat]} ・ No.${CNO[x.id]}</p><h2 class="d-name">${esc(x.name.ja)}</h2><div class="d-badges">${rarBadge(x.rarity)}${limTag(x)}</div>
       <div class="d-recs">${creatureRecords(x.id,'lg')}</div>
       <dl class="d-grid"><div><dt>生息環境</dt><dd>${x.place}</dd></div><div><dt>時間帯</dt><dd>${tIc(x.time)}</dd></div><div><dt>季節</dt><dd>${sIc(x.season)}</dd></div><div><dt>天気</dt><dd>${x.weather==='指定なし'?wxImg('晴れ')+'指定なし':wIc(x.weather)}</dd></div><div><dt>地域</dt><dd>${x.area}</dd></div><div><dt>サイズ</dt><dd>${x.size||'しらべ中'}</dd></div></dl>
-      <h3 class="d-h">売ったときの値段（大きさのランク別）</h3><div class="stars">${['1','2','3','MAX'].map((s,i)=>`<div class="${i===3?'mx':''}"><span aria-label="${i<3?'ランク'+s:'MAX'}">${i<3?rank(i+1):RANKI+s}</span>${i<3&&P[i]!=null?`<b>${P[i]}</b>`:'<b class="tbd">しらべ中</b>'}</div>`).join('')}</div>
-      <p class="note">※ MAXの大きさのときの売値は、しらべ中です。</p>${twinNote(x)}${creIslets(x)}`;}
-  const creChips=[['記録',[['un','','入手まだ'],['nomax','',RANKI+'MAXまだ'],['rainbow','got',ic('rainbow')+'レインボー入手済み'],['rainbow','missing',ic('rainbow')+'レインボーまだ']]],['季節',[['season','春',sIc(['春'])],['season','夏',sIc(['夏'])],['season','冬',sIc(['冬'])]]],...(CRE.some(x=>x.limited)?[['イベント',[['lim','',ic('snowflake')+'シーズン限定だけ'],['lim','no','シーズン限定を除く']]]]:[]),['地域',[['area','ヘシャ','ヘシャ'],['area','タファ','タファ'],['area','star','スターランド特産']]],['生息環境',[['place','潮間帯','潮間帯'],['place','近海','近海'],['place','川','川'],['place','山の湖','山の湖'],['place','平原の湖','平原の湖'],['place','滝の下流','滝の下流'],['place','空中','空中'],['place','木の幹','木の幹'],['place','草地','草地'],['place','花のそば','花のそば'],['place','低木のそば','低木のそば'],['place','作物の近く','作物の近く'],['place','鉱石','鉱石'],['place','崖','崖']]],['時間帯',[['time','昼',tIc('昼')],['time','夜',tIc('夜')]]],['天気',[['weather','雨',wIc('雨')],['weather','雪',wIc('雪')]]]];
+      <h3 class="d-h">売ったときの値段（サイズ別）</h3><div class="stars s3">${['1','2','3'].map((s,i)=>`<div><span aria-label="${'サイズ'+s}">${rank(i+1)}</span>${P[i]!=null?`<b>${P[i]}</b>`:'<b class="tbd">しらべ中</b>'}</div>`).join('')}</div>${twinNote(x)}${creIslets(x)}`;}
+  const creChips=[['記録',[['un','','入手まだ'],['nomax','',rank(3)+'サイズ3まだ'],['rainbow','got',ic('rainbow')+'レインボー入手済み'],['rainbow','missing',ic('rainbow')+'レインボーまだ']]],['季節',[['season','春',sIc(['春'])],['season','夏',sIc(['夏'])],['season','冬',sIc(['冬'])]]],...(CRE.some(x=>x.limited)?[['イベント',[['lim','',ic('snowflake')+'シーズン限定だけ'],['lim','no','シーズン限定を除く']]]]:[]),['地域',[['area','ヘシャ','ヘシャ'],['area','タファ','タファ'],['area','star','スターランド特産']]],['生息環境',[['place','潮間帯','潮間帯'],['place','近海','近海'],['place','川','川'],['place','山の湖','山の湖'],['place','平原の湖','平原の湖'],['place','滝の下流','滝の下流'],['place','空中','空中'],['place','木の幹','木の幹'],['place','草地','草地'],['place','花のそば','花のそば'],['place','低木のそば','低木のそば'],['place','作物の近く','作物の近く'],['place','鉱石','鉱石'],['place','崖','崖']]],['時間帯',[['time','昼',tIc('昼')],['time','夜',tIc('夜')]]],['天気',[['weather','雨',wIc('雨')],['weather','雪',wIc('雪')]]]];
   const crePass=(x,f)=>(!f.un||!R.c.has(x.id))&&(!f.nomax||!R.cmax.has(x.id))&&(!f.rainbow||R.rainbow.has(x.id)===(f.rainbow==='got'))&&(!f.lim||(f.lim==='no'?!x.limited:x.limited))&&(!f.area||(f.area==='star'?x.area.includes('スターランド'):(x.area.startsWith('全地域')||x.area.includes(f.area))))&&(!f.place||x.place===f.place)&&(!f.season||x.season.includes(f.season)||x.season.includes('通年'))&&(!f.time||x.time===f.time||x.time==='終日')&&(!f.weather||x.weather===f.weather);
-  const creaturesPage=el=>{el.innerHTML=head('Creatures','生物図鑑','入手・大きさMAX・レインボーを記録できます。');
+  const creaturesPage=el=>{el.innerHTML=head('Creatures','生物図鑑','入手・サイズ3・レインボーを記録できます。');
     return listView(el,{items:CRE,cats:[['all','すべて'],['fish','水生生物'],['bug','陸生生物'],['shore','沿岸生物']],catOf:x=>x.cat,text:x=>x.name.ja+x.place,ph:'名前・場所で検索',chips:creChips,pass:crePass,
       sorts:[['no','図鑑順'],['rar','レア度順'],['price','高く売れる順']],sorter:{no:(a,b)=>a.id-b.id,rar:(a,b)=>(RAR[b.rarity]?.o||0)-(RAR[a.rarity]?.o||0)||a.id-b.id,price:(a,b)=>(b.price.at(-1)||0)-(a.price.at(-1)||0)},card:creCard,detail:creDetail});};
 
@@ -248,7 +247,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     '果実類':{i:'fruit'},'赤い果物':{i:'fruit',t:'r'},'黄色い果物':{i:'fruit',t:'y'},'緑の果物':{i:'fruit',t:'g'},'青い果物':{i:'fruit',t:'b'},
     '野菜類':{i:'veg'},'赤い野菜':{i:'veg',t:'r'},'黄色い野菜':{i:'veg',t:'y'},'緑の野菜':{i:'veg',t:'g'},'穀物類':{i:'grain'},'花':{i:'flower'},'花類':{i:'flower'},'キノコ':{i:'mushroom'},'キノコ類':{i:'mushroom'},
     'ナス':{p:31},'ドラゴンフルーツ':{p:33},'卵':{s:'egg'},'ミルク':{s:'milk'},'肉':{s:'meat'},'肉類':{s:'meat'},'なんでも':{i:'any'}};
-  const ingMatches=(n,q)=>n.includes(q)||(n==='イネ'&&q==='米')||(n==='米'&&q==='イネ');
+  const ingMatches=(n,q)=>n.includes(q)||(n==='イネ'&&q==='米')||(n==='米'&&q==='イネ')||(n==='小麦'&&q==='コムギ');
   const ingSrc=n=>{const m=ING_IMG[n];if(!m)return null;return m.s?AS+'img/ing/'+m.s+'.webp':m.p?(PLi[m.p]&&pImg(PLi[m.p])):(CREi[m.c]&&CREi[m.c].img)||null;};
   const ingPic=n=>n.split('/').map(k=>{const m=ING_IMG[k];if(m&&m.i)return `<span class="ingpic grp"><i class="gly g-${m.i}${m.t?' t-'+m.t:''}"></i></span>`;const src=ingSrc(k);return `<span class="ingpic${m&&m.g?' grp':''}">${src?`<img src="${src}" alt="" loading="lazy" width="40" height="40">`:`<img class="noimg" src="${NOIMG}" alt="" width="40" height="40">`}</span>`;}).join('');
   const ing=g=>`<span class="ing${g.q?' q':''}">${esc(g.n)}${g.q?`<em class="q-${RAR[g.q].c}">${QL[g.q]}</em>`:''}</span>`;
@@ -283,8 +282,8 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <h3 class="d-h">材料（${x.ing.length}枠）</h3>${x.ing.length?`<ol class="ings">${x.ing.map(g=>`<li><span class="ingpics">${ingPic(g.n)}</span>${ing(g)}</li>`).join('')}</ol>${x.ing.some(g=>g.n.split('/').some(k=>ING_IMG[k]&&(ING_IMG[k].g||ING_IMG[k].i)))?'<p class="note">点線の丸は、そのなかまの食材なら、どれを使ってもよいところです。（中の絵や写真は、なかまの目じるしです）</p>':''}`:'<p class="note">しらべ中</p>'}
       ${x.ingNote?`<p class="note">${esc(x.ingNote)}</p>`:''}<p class="note">「青以上」「紫以上」「金以上」は、その色の品質か、それより上の材料が必要なところです。「なんでも」は、どの食材でも使えるところです。</p>${x.add?`<p class="note tmp">※ この料理は、${x.img?'':'画像をじゅんび中です。'}料理の道具・材料・体力の回復は、仮の情報です。</p>`:''}`;}
   const dishesPage=el=>{el.innerHTML=head('Recipes','料理','料理の道具・材料・食べたときの効果から探せます。');
-    return listView(el,{items:DISH,cats:[['all','すべて'],['鍋','鍋'],['オーブン','オーブン'],['ミキサー','ミキサー'],['その他','その他']],catOf:x=>x.tool,sorts:[['no','番号順'],['hp','体力の回復が多い順']],sorter:{no:(a,b)=>a.id-b.id,hp:(a,b)=>(b.hp??-1)-(a.hp??-1)||a.id-b.id},text:x=>x.name.ja+(x.oldName||'')+x.ing.map(g=>g.n+({'イネ':'米','米':'イネ'}[g.n]||'')).join(''),ph:'料理名・材料で検索',
-      chips:[['記録',[['un','','未作成']]],['材料',[['ing','魚','魚'],['ing','果','果物'],['ing','野菜','野菜'],['ing','米','米']]],['品質',[['q','','品質の決まりあり']]],['食べたときの効果',[...Object.keys(BUFF).filter(k=>k!=='にじ色の水').map(k=>['eff',k,bIc(k)+k]),['eff','なし','効果なし']]]],top:BUFFHELP,pass:(x,f)=>(!f.eff||(f.eff==='なし'?x.eff==='':!!x.eff&&x.eff.startsWith(f.eff)))&&(!f.un||!R.d.has(x.id))&&(!f.ing||x.ing.some(g=>ingMatches(g.n,f.ing)))&&(!f.q||x.ing.some(g=>g.q)),card:diCard,detail:diDetail});};
+    return listView(el,{items:DISH,cats:[['all','すべて'],['鍋','鍋'],['オーブン','オーブン'],['ミキサー','ミキサー'],['その他','その他']],catOf:x=>x.tool,sorts:[['no','番号順'],['hp','体力の回復が多い順']],sorter:{no:(a,b)=>a.id-b.id,hp:(a,b)=>(b.hp??-1)-(a.hp??-1)||a.id-b.id},text:x=>x.name.ja+(x.oldName||'')+x.ing.map(g=>g.n+({'イネ':'米','米':'イネ','小麦':'コムギ','コムギ':'小麦'}[g.n]||'')).join(''),ph:'料理名・材料で検索',
+      chips:[['記録',[['un','','未作成']]],['材料',[['ing','魚','魚'],['ing','果','果物'],['ing','野菜','野菜'],['ing','イネ','イネ']]],['品質',[['q','','品質の決まりあり']]],['食べたときの効果',[...Object.keys(BUFF).filter(k=>k!=='にじ色の水').map(k=>['eff',k,bIc(k)+k]),['eff','なし','効果なし']]]],top:BUFFHELP,pass:(x,f)=>(!f.eff||(f.eff==='なし'?x.eff==='':!!x.eff&&x.eff.startsWith(f.eff)))&&(!f.un||!R.d.has(x.id))&&(!f.ing||x.ing.some(g=>ingMatches(g.n,f.ing)))&&(!f.q||x.ing.some(g=>g.q)),card:diCard,detail:diDetail});};
 
   /* ================= neighbors / motions / trail ================= */
   const nbCard=(x,i)=>{const g=R.n.has(x.id);return `<li class="card rv nb${g?' got':''}" style="--i:${i%12}"><button type="button" class="hit" data-open="${x.id}" aria-label="${esc(x.name)}の詳細を見る"></button>${thumbOr(IMG.nb[x.id]?.icon,x.name,'round')}
@@ -432,7 +431,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   /* Q&A：新しく足すものは、いちばん下に足す（ページでは新しい順に上から出る） */
   const FAQ=[
     ['質問','記録はどこに保存されますか？','このスマホやパソコンのブラウザの中にだけ保存されます。ほかの場所には送られません。スマホを買いかえる前などは、「記録」ページからバックアップをファイルに書き出してください。'],
-    ['質問','MAXとレインボーは何がちがいますか？','「MAX」は大きさがいちばん大きいときの表示で、「レインボー」は虹色に光る個体です。レインボー個体がMAXだった報告はありますが、MAXならいつもレインボーかはしらべ中です。図鑑ではそれぞれ記録できます。以前MAXにまとめた記録は残っています。レインボーの記録が入った古いバックアップがあれば、読み込んで復元できます。'],
+    ['質問','サイズ3（前の「MAX」）とレインボーは何がちがいますか？','「サイズ3」はサイズがいちばん大きい（マークが3つ）ときで、「レインボー」は虹色に光る個体です。図鑑ではそれぞれ記録できます。前に「MAX」として記録したものは、そのまま「サイズ3」の記録として残っています。レインボーの記録が入った古いバックアップがあれば、読み込んで復元できます。'],
     ['不具合報告','「いまとれる生き物」の時間帯が自動で変わりません','「いまとれる生き物」は生物図鑑に移りました。ゲームの中の様子を見て、生物図鑑の「絞り込み」で時間帯・季節・天気をえらべます。'],
     ['質問','のっている情報は、いつ新しくなりますか？','ゲームでたしかめたものから、じゅんばんに直していきます。'],
     ['その他','公式のサイトですか？','いいえ、ファンが個人で作った非公式のサイトです。お金をもうけるためのサイトではありません。画像や名前などの権利は、HoYoverseにあります（© All rights reserved by miHoYo. Other properties belong to their respective owners.）。'],
@@ -451,7 +450,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     ['要望','生物図鑑で「いまとれる、まだ持っていない魚」をしぼりこみたい','<a href="#/zukan/creatures">生物図鑑</a>の「絞り込み」に、「シーズン限定を除く」「地域（ヘシャ・タファ・スターランド特産）」「生息環境（川・近海など）」を追加しました。「水生生物」のタブで、「入手まだ」「シーズン限定を除く」と、自分の地域、いまの季節・時間帯・天気をえらぶと、いまとれるまだ持っていない魚だけが出ます。お知らせありがとうございました。'],
     ['要望','ヴィネットや服（コーデ）も、生き物のように手に入れたかを記録したい','「図鑑」に<a href="#/zukan/clothes">服とコーデ</a>のページを、「一覧」に<a href="#/list/vignettes">ヴィネット</a>のページを作りました。どちらも、カードの右のボタンをおすと「持ってる」「できた」を記録できます。お知らせありがとうございました。'],
     ['要望','料理「具だくさん煮込み」と「彩り野菜のピザ」を図鑑に入れてほしい','どちらも<a href="#/zukan/dishes">料理図鑑</a>に追加しました。料理名で検索すると、材料や食べたときの効果が見られます。お知らせありがとうございました。'],
-    ['要望','ページを新しいタブで開きたい','ホームのボタンや、上と下にあるメニュー、図鑑の上にあるタブは、どれもリンクになっています。パソコンでは右クリックして「新しいタブで開く」を、スマホではおしたままにして「新しいタブで開く」をえらぶと、別のタブで開けます。お知らせありがとうございました。'],
+    ['要望','ページを新しいタブで開きたい','ホームのボタンや、上と下にあるメニュー、図鑑の上にあるタブは、どれもリンクになっています。パソコンでは右クリックして「新しいタブで開く」を、スマホではおしたままにして「新しいタブで開く」をえらぶと、別のタブで開けます。生き物などのカードと、「水生生物」のような小さいタブは、同じページの中で切りかえるボタンなので、新しいタブでは開けません。お知らせありがとうございました。'],
     ['不具合報告','「シンプルな魚のグリル」は、紫の魚と灰色の魚でも作れました','材料を「紫以上の魚類」と「魚類（品質の決まりなし）」に直しました。料理のレア度は紫のままです。お知らせありがとうございました。']];
   const FAQK=['質問','要望','不具合報告','その他'];
   const faqPage=el=>{let cur=ls.get('faqcat','all');if(cur!=='all'&&!FAQK.includes(cur))cur='all';
@@ -463,7 +462,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
 
   /* ================= home & record ================= */
   function totals(){const trTot=TR.reduce((s,x)=>s+x.stages.length,0),trDone=TR.reduce((s,x)=>s+trailDone(x),0);
-    return [['生物（入手）',R.c.size,CRE.length,'#/zukan/creatures'],[`生物（${RANKI}MAX）`,R.cmax.size,CRE.length,'#/zukan/creatures','gold'],[`生物（${ic('rainbow')}レインボー）`,R.rainbow.size,CRE.length,'#/zukan/creatures','rainbow'],['植物',R.p.size,PL.length,'#/zukan/plants'],['料理',R.d.size,DISH.length,'#/zukan/dishes'],['家具',R.f.size,FU.length,'#/zukan/furniture'],['服とコーデ',R.w.size,WE.length,'#/zukan/clothes'],['住民',R.n.size,NB.length,'#/list/neighbors'],['ヴィネット',R.v.size,VG.length,'#/list/vignettes'],['モーション',R.m.size,MO.length,'#/list/motions'],['ルミートレイル',trDone,trTot,'#/list/trail']];}
+    return [['生物（入手）',R.c.size,CRE.length,'#/zukan/creatures'],[`生物（${rank(3)}サイズ3）`,R.cmax.size,CRE.length,'#/zukan/creatures','gold'],[`生物（${ic('rainbow')}レインボー）`,R.rainbow.size,CRE.length,'#/zukan/creatures','rainbow'],['植物',R.p.size,PL.length,'#/zukan/plants'],['料理',R.d.size,DISH.length,'#/zukan/dishes'],['家具',R.f.size,FU.length,'#/zukan/furniture'],['服とコーデ',R.w.size,WE.length,'#/zukan/clothes'],['住民',R.n.size,NB.length,'#/list/neighbors'],['ヴィネット',R.v.size,VG.length,'#/list/vignettes'],['モーション',R.m.size,MO.length,'#/list/motions'],['ルミートレイル',trDone,trTot,'#/list/trail']];}
   /* ================= daily checklist ================= */
   const DAILY=[
     {id:'login',t:'ログインの報酬を受け取る',s:'イベントセンターの「樹の下でお茶を7杯」など',i:'ui/app-event'},
@@ -744,7 +743,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
 
   /* ヴィネット */
   const FUn={};FU.forEach(f=>{if(!FUn[f.name])FUn[f.name]=f;});
-  const stars=n=>`<span class="vstar" aria-label="星${n}">${'★'.repeat(n)}</span>`;
+  const stars=n=>`<span class="vstar" role="img" aria-label="星${n}">${rank(n)}</span>`;
   const vgKind=n=>/食べ物|料理|スイーツ|飲み物|焼き物|ケーキ/.test(n)?'dish':/株$|^木$|低木|植物|花木|木に成る実|農作物|王様作物|^花$|ヨシ原/.test(n)?'plant':'furn';
   const vgNeed=([n,q,im])=>{const f=FUn[n];return `<li>${f||im?thumbOr(f?.img||im,n,'fu'):`<div class="thumb vgx"><i class="sgi ic-${vgKind(n)}" aria-hidden="true"></i></div>`}${f?go('f',f.id,n,'plain'):`<span class="vn">${esc(n)}</span>`}<b>×${q}</b></li>`;};
   const vgCre=n=>CRE.find(c=>c.name.ja===n);
@@ -758,8 +757,8 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
       <h3 class="d-h">置くもの</h3><ul class="mats">${x.need.map(vgNeed).join('')}</ul><p class="note">「テーブル」「イス・チェア」「木」のように、種類の名前で書いてあるものは、その種類ならどれを置いてもだいじょうぶです。</p>
       <h3 class="d-h">置き方の決まり</h3><ul class="dots">${x.cond.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><p class="note tmp">※ 広さ（何マスまでか）は、まだゲームでたしかめられていません。</p>`;}
   const vignettesPage=el=>{el.innerHTML=head('Vignettes','ヴィネット',`${VG.length}こ のヴィネットの、置くものと置き方の決まりが見られます。`);
-    return listView(el,{items:VG,cats:[['all','すべて'],['1','★1'],['2','★2'],['3','★3']],catOf:x=>String(x.stars),text:x=>x.name+x.need.map(n=>n[0]).join('')+(x.cre||'')+(x.nb||''),ph:'名前・置くもので検索',
-      sorts:[['no','番号順'],['star','★の多い順']],sorter:{no:(a,b)=>a.id.localeCompare(b.id),star:(a,b)=>b.stars-a.stars||a.id.localeCompare(b.id)},
+    return listView(el,{items:VG,cats:[['all','すべて'],['1',stars(1)],['2',stars(2)],['3',stars(3)]],catOf:x=>String(x.stars),text:x=>x.name+x.need.map(n=>n[0]).join('')+(x.cre||'')+(x.nb||''),ph:'名前・置くもので検索',
+      sorts:[['no','番号順'],['star','星の多い順']],sorter:{no:(a,b)=>a.id.localeCompare(b.id),star:(a,b)=>b.stars-a.stars||a.id.localeCompare(b.id)},
       chips:[['記録',[['un','','まだできていない']]],['生き物',[['cre','','生き物がやってくる']]],['ご近所さん',[['nb','','ご近所さんと仲よくなると出てくる']]]],pass:(x,f)=>(!f.un||!R.v.has(x.id))&&(!f.cre||x.cre)&&(!f.nb||x.nb),card:vgCard,detail:vgDetail});};
 
   /* 素材 */
@@ -906,7 +905,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     if(openFn) $('#detailBody').innerHTML=openFn();
     if(focus)scope.querySelector(selector)?.focus({preventScroll:true});
     if(!was){document.querySelectorAll(selector).forEach(fx);document.dispatchEvent(new CustomEvent('zukan:got'));}
-    toast(was?'記録を外しました':({c:'入手を記録しました',cmax:'MAXを記録しました（入手も記録）',rainbow:'レインボーを記録しました（入手も記録）',n:'入居を記録しました',code:'受け取ったことにしました'}[k]||'記録しました'));});
+    toast(was?'記録を外しました':({c:'入手を記録しました',cmax:'サイズ3を記録しました（入手も記録）',rainbow:'レインボーを記録しました（入手も記録）',n:'入居を記録しました',code:'受け取ったことにしました'}[k]||'記録しました'));});
 
   /* ================= detail ================= */
   const sheet=$('#detail'),scrim=$('#scrim');let openFn=null,lastFocus=null;
@@ -945,7 +944,7 @@ e.style.transform=`translate(${(x*c-y*s).toFixed(1)}px,${(x*s+y*c).toFixed(1)}px
 if(RM){document.addEventListener('zukan:route',()=>place(0));place(0);}else requestAnimationFrame(place);})();
 /* 画像の保存・文字のコピーを防ぐ（入力欄と交換コードは除く） */
 (function(){const ok=t=>t&&t.closest&&t.closest('input,textarea,select,.code code');
-  document.addEventListener('contextmenu',e=>{if(!ok(e.target))e.preventDefault();});
+  document.addEventListener('contextmenu',e=>{const t=e.target;if(!ok(t)&&!(t.tagName!=='IMG'&&t.closest?.('a[href]')))e.preventDefault();});
   document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG'||e.target.closest?.('a,img'))e.preventDefault();});
   ['copy','cut'].forEach(t=>document.addEventListener(t,e=>{const s=document.getSelection(),n=s&&s.anchorNode;const el=n&&(n.nodeType===1?n:n.parentElement);if(!ok(el)&&!ok(document.activeElement))e.preventDefault();}));
 })();
