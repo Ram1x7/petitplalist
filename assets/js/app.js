@@ -171,12 +171,12 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     return `<div class="d-hero ${RAR[x.rarity]?.c||''}"><img src="${x.img}" alt="" width="128" height="128"></div>
       <p class="d-no">${CATN[x.cat]} ・ No.${CNO[x.id]}</p><h2 class="d-name">${esc(x.name.ja)}</h2><div class="d-badges">${rarBadge(x.rarity)}${limTag(x)}</div>
       <div class="d-recs">${creatureRecords(x.id,'lg')}</div>
-      <dl class="d-grid"><div><dt>生息環境</dt><dd>${x.place}</dd></div><div><dt>時間帯</dt><dd>${tIc(x.time)}</dd></div><div><dt>季節</dt><dd>${sIc(x.season)}</dd></div><div><dt>天気</dt><dd>${x.weather==='指定なし'?wxImg('晴れ')+'指定なし':wIc(x.weather)}</dd></div><div><dt>地域</dt><dd>${x.area}</dd></div><div><dt>サイズ</dt><dd>${x.size||'しらべ中'}</dd></div></dl>
+      <dl class="d-grid"><div><dt>生息環境</dt><dd>${x.place}</dd></div><div><dt>時間帯</dt><dd>${tIc(x.time)}</dd></div><div><dt>季節</dt><dd>${sIc(x.season)}</dd></div><div><dt>天気</dt><dd>${x.weather==='指定なし'?wxImg('晴れ')+'指定なし':wIc(x.weather)}</dd></div><div><dt>地域</dt><dd>${x.area}</dd></div><div><dt>サイズ</dt><dd>${x.size||'しらべ中'}</dd></div></dl>${x.note?`<p class="note">※ ${esc(x.note)}</p>`:''}
       <h3 class="d-h">売ったときの値段（サイズ別）</h3><div class="stars s3">${['1','2','3'].map((s,i)=>`<div><span aria-label="${'サイズ'+s}">${rank(i+1)}</span>${P[i]!=null?`<b>${P[i]}</b>`:'<b class="tbd">しらべ中</b>'}</div>`).join('')}</div>${twinNote(x)}${creIslets(x)}`;}
   const creChips=[['記録',[['un','','入手まだ'],['nomax','',rank(3)+'サイズ3まだ'],['rainbow','got',ic('rainbow')+'レインボー入手済み'],['rainbow','missing',ic('rainbow')+'レインボーまだ']]],['季節',[['season','春',sIc(['春'])],['season','夏',sIc(['夏'])],['season','冬',sIc(['冬'])]]],...(CRE.some(x=>x.limited)?[['イベント',[['lim','',ic('snowflake')+'シーズン限定だけ'],['lim','no','シーズン限定を除く']]]]:[]),['地域',[['area','ヘシャ','ヘシャ'],['area','タファ','タファ'],['area','star','スターランド特産']]],['生息環境',[['place','潮間帯','潮間帯'],['place','近海','近海'],['place','川','川'],['place','山の湖','山の湖'],['place','平原の湖','平原の湖'],['place','滝の下流','滝の下流'],['place','空中','空中'],['place','木の幹','木の幹'],['place','草地','草地'],['place','花のそば','花のそば'],['place','低木のそば','低木のそば'],['place','作物の近く','作物の近く'],['place','鉱石','鉱石'],['place','崖','崖']]],['時間帯',[['time','昼',tIc('昼')],['time','夜',tIc('夜')]]],['天気',[['weather','雨',wIc('雨')],['weather','雪',wIc('雪')]]]];
   const crePass=(x,f)=>(!f.un||!R.c.has(x.id))&&(!f.nomax||!R.cmax.has(x.id))&&(!f.rainbow||R.rainbow.has(x.id)===(f.rainbow==='got'))&&(!f.lim||(f.lim==='no'?!x.limited:x.limited))&&(!f.area||(f.area==='star'?x.area.includes('スターランド'):(x.area.startsWith('全地域')||x.area.includes(f.area))))&&(!f.place||x.place===f.place)&&(!f.season||x.season.includes(f.season)||x.season.includes('通年'))&&(!f.time||x.time===f.time||x.time==='終日')&&(!f.weather||x.weather===f.weather);
   const creaturesPage=el=>{el.innerHTML=head('Creatures','生物図鑑','入手・サイズ3・レインボーを記録できます。');
-    return listView(el,{items:CRE,cats:[['all','すべて'],['fish','水生生物'],['bug','陸生生物'],['shore','沿岸生物']],catOf:x=>x.cat,text:x=>x.name.ja+x.place,ph:'名前・場所で検索',chips:creChips,pass:crePass,
+    return listView(el,{items:CRE,cats:[['all','すべて'],['fish','水生生物'],['bug','陸生生物'],['shore','沿岸生物']],catOf:x=>x.cat,text:x=>x.name.ja+(x.oldName||'')+x.place,ph:'名前・場所で検索',chips:creChips,pass:crePass,
       sorts:[['no','図鑑順'],['rar','レア度順'],['price','高く売れる順']],sorter:{no:(a,b)=>a.id-b.id,rar:(a,b)=>(RAR[b.rarity]?.o||0)-(RAR[a.rarity]?.o||0)||a.id-b.id,price:(a,b)=>(b.price.at(-1)||0)-(a.price.at(-1)||0)},card:creCard,detail:creDetail});};
 
   /* ================= plants ================= */
@@ -347,7 +347,9 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
       <h2 class="name">${esc(x.name)}</h2><p class="how">${esc(x.how)}</p>
       <ol class="steps" aria-label="段階の記録">${x.stages.map((g,k)=>`<li><button type="button" class="step${k<d?' on':''}" data-step="${x.id}:${k+1}" aria-pressed="${k<d}" aria-label="${k+1}段階目${g?`（目標${g}）`:''}">${k<d?'<img class="paw" src="'+AS+'img/ui/step-on.webp" alt="" width="30" height="30">':'<i class="paw-off"></i>'}${g!=null?`<small>${g}</small>`:''}</button>${(x.rewards&&x.rewards[k]!=null)||(x.luka&&x.luka[k]!=null)?`<span class="trw">${x.rewards&&x.rewards[k]!=null?`<span>${TRI}${x.rewards[k]}</span>`:''}${x.luka&&x.luka[k]!=null?`<span>${LUKA}${x.luka[k]}</span>`:''}</span>`:''}</li>`).join('')}</ol></div></li>`;}
   const trIc=(id,b)=>/^(0[1-9]|1[0-4])$/.test(id)?`<i class="tri${b?' bub':''}" aria-hidden="true"><i class="sgi" style="-webkit-mask-image:url(${AS}img/ui/trail-${id}.webp);mask-image:url(${AS}img/ui/trail-${id}.webp)"></i></i>`:'';
-  const trailPage=el=>{el.innerHTML=head('Lumi Trail','ルミートレイル','実績を段階ごとに記録できます。段階をおすと、そこまでクリアしたことになります。')+`<main class="wrap"><section class="panel trw-note"><p>${TRI}<b>トレイル</b>は、星の生活で使うお金です。段階をクリアすると、トレイルと${LUKA}<b>ルカ</b>（ルカの樹を育てるのに使うもの）がもらえます。段階の下の数字は、もらえるトレイルとルカの数です。まだ分からないところは、出していません。「仮」がついているものは、正式な名前がわかるまでの仮の名前です。</p></section></main>`;
+  const trailPage=el=>{el.innerHTML=head('Lumi Trail','ルミートレイル','実績を段階ごとに記録できます。段階をおすと、そこまでクリアしたことになります。')+`<main class="wrap"><section class="panel trw-note"><p>${TRI}<b>トレイル</b>は、星の生活で使うお金です。段階をクリアすると、トレイルと${LUKA}<b>ルカ</b>（ルカの樹を育てるのに使うもの）がもらえます。段階の下の数字は、もらえるトレイルとルカの数です。まだ分からないところは、出していません。「仮」がついているものは、正式な名前がわかるまでの仮の名前です。</p><div class="trw-sum" aria-live="polite"></div></section></main>`;
+    const sumEl=el.querySelector('.trw-sum'),left=k=>TR.reduce((s,x)=>s+(x[k]||[]).slice(trailDone(x)).reduce((a,b)=>a+(b||0),0),0),all=k=>TR.reduce((s,x)=>s+(x[k]||[]).reduce((a,b)=>a+(b||0),0),0);
+    const drawSum=()=>{sumEl.innerHTML=`<div><span>${LUKA}のこりのルカ</span><b>${left('luka').toLocaleString('ja-JP')}</b><small>/ ${all('luka').toLocaleString('ja-JP')}</small></div><div><span>${TRI}のこりのトレイル</span><b>${left('rewards').toLocaleString('ja-JP')}</b><small>/ ${all('rewards').toLocaleString('ja-JP')}</small></div>`;};drawSum();
     const draw=listView(el,{items:TR,cats:[['all','すべて'],...TC.filter(c=>TR.some(x=>x.cat===c.id)).map(c=>[c.id,trIc(c.id)+c.name.replace('トレイル・','').replace('のトレイル','')])],catOf:x=>x.cat,text:x=>x.name+x.how,ph:'名前・内容で検索',
       chips:[['un','','未完了'],['started','','進行中']],pass:(x,f)=>(!f.un||trailDone(x)<x.stages.length)&&(!f.started||(trailDone(x)>0&&trailDone(x)<x.stages.length)),card:trCard,cls:'trail'});
     const list=el.querySelector('.list');
@@ -355,7 +357,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
       const b=e.target.closest('[data-step]');if(!b)return;
       const [id,k]=b.dataset.step.split(':').map(Number),was=trailDone({id});
       const focus=document.activeElement===b,y=scrollY;
-      R.tr[id]=was===k?k-1:k;save();draw(false);scrollTo(0,y);
+      R.tr[id]=was===k?k-1:k;save();draw(false);drawSum();scrollTo(0,y);
       if(focus)list.querySelector(`[data-step="${id}:${k}"]`)?.focus({preventScroll:true});
     });
     return draw;};
