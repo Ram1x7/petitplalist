@@ -196,9 +196,9 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const bGrid=()=>{const c=24,r=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++){const inn=x>0&&x<4&&y>0&&y<4,ctr=x===2&&y===2,k=inn&&!ctr?((x+y)%2?'b':'a'):'e';r.push(`<rect x="${x*c+1}" y="${y*c+1}" width="${c-2}" height="${c-2}" rx="5" class="bg-${k}"/>`);}return `<svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="2色の花を3×3にたがいちがいに植え、まん中とまわりのマスをあけた図">${r.join('')}</svg>`;};
   const qGrid=mix=>{const c=36,r=[];for(let y=0;y<3;y++)for(let x=0;x<3;x++){const k=mix&&(x+y)%2?'b':'a';r.push(`<rect x="${x*c+2}" y="${y*c+2}" width="${c-4}" height="${c-4}" rx="7" class="q-${k}"/>`);}return `<svg viewBox="0 0 112 112" width="104" height="104" role="img" aria-label="${mix?'2種類の作物をたがいちがいに植えた図':'同じ作物をまとめて植えた図'}">${r.join('')}</svg>`;};
   const flTag=n=>{const pl=PL.filter(x=>n.endsWith(x.name)).sort((a,b)=>b.name.length-a.name.length)[0];if(!pl)return `<span class="ptag">${esc(n)}</span>`;
-    const c=n.slice(0,-pl.name.length).replace(/の$/,'').replace(/い$/,'').replace(/色$/,'')||({ストック:'紫'})[n],v=c&&((IMG.plant[pl.id]||{}).colors||[]).find(y=>y.label===c);
+    const c=n.slice(0,-pl.name.length).replace(/の$/,'').replace(/い$/,'').replace(/色$/,'')||({ストック:'紫'})[n],v=c&&((IMG.plant[pl.id]||{}).colors||[]).find(y=>y.label===c||y.label===c+'色');
     return goI('p',pl.id,n,'',v?v.src:pImg(pl));};
-  const CROWN_FL={'赤':'ピンクのコウシンバラ・ピンクのストック・赤いヒマワリ・赤いキングプロテア・ヘシャの花木','黄':'黄色いユリ・黄色いデイジー・黄色いダリア・オレンジのダリア・イチョウの木','青':'青いコウシンバラ・青いアガパンサス・バイオレットパープルのデイジー・スカイブルーのフウリンソウ','水色':'青いフウリンソウ・青いユリ・青いデイジー・水色のコウシンバラ','緑か水色':'緑のヒマワリ・ライムカラーのデイジー・ライムカラーのアマリリス・スギの木・青いフウリンソウ','紫':'ストック・紫のキングプロテア・紫のマツバボタン・紫のアガパンサス'};
+  const CROWN_FL={'赤':'ピンクのコウシンバラ・ピンクのストック・赤いヒマワリ・赤いキングプロテア・ヘシャの花木','黄':'黄色いユリ・黄色いデイジー・黄色いダリア・オレンジのダリア・イチョウの木','青':'青いコウシンバラ・青いアガパンサス・バイオレットパープルのデイジー・スカイブルーのフウリンソウ','水色':'水色のフウリンソウ・水色のユリ・水色のデイジー・水色のコウシンバラ','緑か水色':'緑のヒマワリ・ライムカラーのデイジー・ライムカラーのアマリリス・スギの木・水色のフウリンソウ','紫':'ストック・紫のキングプロテア・紫のマツバボタン・紫のアガパンサス'};
   const cropBox=(x,m)=>{const c=x.crop,sd=c.seed||{},ci=m.crowns||[],price=Object.fromEntries(c.sell);
     const used=[...new Set((c.crowns||[]).map(r=>r.c))];
     const ft=(src,l)=>`<li><div class="vimg">${src?`<img src="${src}" alt="" width="64" height="64" loading="lazy">`:''}</div><span>${esc(l)}</span>${price[l]!=null?`<b class="vp">${price[l]}</b>`:''}</li>`;
