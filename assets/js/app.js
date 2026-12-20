@@ -173,8 +173,21 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       <div class="d-recs">${creatureRecords(x.id,'lg')}</div>
       <dl class="d-grid"><div><dt>生息環境</dt><dd>${x.place}</dd></div><div><dt>時間帯</dt><dd>${tIc(x.time)}</dd></div><div><dt>季節</dt><dd>${sIc(x.season)}</dd></div><div><dt>天気</dt><dd>${x.weather==='指定なし'?wxImg('晴れ')+'指定なし':wIc(x.weather)}</dd></div><div><dt>地域</dt><dd>${x.area}</dd></div><div><dt>サイズ</dt><dd>${x.size||'しらべ中'}</dd></div></dl>${x.note?`<p class="note">※ ${esc(x.note)}</p>`:''}
       <h3 class="d-h">売ったときの値段（サイズ別）</h3><div class="stars s3">${['1','2','3'].map((s,i)=>`<div><span aria-label="${'サイズ'+s}">${rank(i+1)}</span>${P[i]!=null?`<b>${P[i]}</b>`:'<b class="tbd">しらべ中</b>'}</div>`).join('')}</div>${twinNote(x)}${creIslets(x)}`;}
-  const creChips=[['記録',[['un','','入手まだ'],['nomax','',rank(3)+'サイズ3まだ'],['rainbow','got',ic('rainbow')+'レインボー入手済み'],['rainbow','missing',ic('rainbow')+'レインボーまだ']]],['季節',[['season','春',sIc(['春'])],['season','夏',sIc(['夏'])],['season','冬',sIc(['冬'])]]],...(CRE.some(x=>x.limited)?[['イベント',[['lim','',ic('snowflake')+'シーズン限定だけ'],['lim','no','シーズン限定を除く']]]]:[]),['地域',[['area','ヘシャ','ヘシャ'],['area','タファ','タファ'],['area','star','スターランド特産']]],['生息環境',[['place','潮間帯','潮間帯'],['place','近海','近海'],['place','川','川'],['place','山の湖','山の湖'],['place','平原の湖','平原の湖'],['place','滝の下流','滝の下流'],['place','空中','空中'],['place','木の幹','木の幹'],['place','草地','草地'],['place','花のそば','花のそば'],['place','低木のそば','低木のそば'],['place','作物の近く','作物の近く'],['place','鉱石','鉱石'],['place','崖','崖']]],['時間帯',[['time','昼',tIc('昼')],['time','夜',tIc('夜')]]],['天気',[['weather','雨',wIc('雨')],['weather','雪',wIc('雪')]]]];
-  const crePass=(x,f)=>(!f.un||!R.c.has(x.id))&&(!f.nomax||!R.cmax.has(x.id))&&(!f.rainbow||R.rainbow.has(x.id)===(f.rainbow==='got'))&&(!f.lim||(f.lim==='no'?!x.limited:x.limited))&&(!f.area||(f.area==='star'?x.area.includes('スターランド'):(x.area.startsWith('全地域')||x.area.includes(f.area))))&&(!f.place||x.place===f.place)&&(!f.season||x.season.includes(f.season)||x.season.includes('通年'))&&(!f.time||x.time===f.time||x.time==='終日')&&(!f.weather||x.weather===f.weather);
+  const creAreas=[
+    ['area','ヘシャ','ヘシャの星'],
+    ['area','タファ','タファの星'],
+    ['area','ヘシャ・スターランド特産','ヘシャのスターランド'],
+    ['area','タファ・スターランド特産','タファのスターランド'],
+    ['area','star','スターランド特産すべて'],
+  ];
+  const creAreaMatches=(area,choice)=>{
+    if(choice==='star')return area.endsWith('スターランド特産');
+    if(area===choice)return true;
+    if(choice.endsWith('スターランド特産'))return area==='全地域・スターランド特産';
+    return area==='全地域';
+  };
+  const creChips=[['記録',[['un','','入手まだ'],['nomax','',rank(3)+'サイズ3まだ'],['rainbow','got',ic('rainbow')+'レインボー入手済み'],['rainbow','missing',ic('rainbow')+'レインボーまだ']]],['季節',[['season','春',sIc(['春'])],['season','夏',sIc(['夏'])],['season','冬',sIc(['冬'])]]],...(CRE.some(x=>x.limited)?[['イベント',[['lim','',ic('snowflake')+'シーズン限定だけ'],['lim','no','シーズン限定を除く']]]]:[]),['地域',creAreas],['生息環境',[['place','潮間帯','潮間帯'],['place','近海','近海'],['place','川','川'],['place','山の湖','山の湖'],['place','平原の湖','平原の湖'],['place','滝の下流','滝の下流'],['place','空中','空中'],['place','木の幹','木の幹'],['place','草地','草地'],['place','花のそば','花のそば'],['place','低木のそば','低木のそば'],['place','作物の近く','作物の近く'],['place','鉱石','鉱石'],['place','崖','崖']]],['時間帯',['昼','夜','終日'].map(t=>['time',t,tIc(t)])],['天気',[['weather','雨',wIc('雨')],['weather','雪',wIc('雪')]]]];
+  const crePass=(x,f)=>(!f.un||!R.c.has(x.id))&&(!f.nomax||!R.cmax.has(x.id))&&(!f.rainbow||R.rainbow.has(x.id)===(f.rainbow==='got'))&&(!f.lim||(f.lim==='no'?!x.limited:x.limited))&&(!f.area||creAreaMatches(x.area,f.area))&&(!f.place||x.place===f.place)&&(!f.season||x.season.includes(f.season)||x.season.includes('通年'))&&(!f.time||x.time===f.time)&&(!f.weather||x.weather===f.weather);
   const creaturesPage=el=>{el.innerHTML=head('Creatures','生物図鑑','入手・サイズ3・レインボーを記録できます。');
     return listView(el,{items:CRE,cats:[['all','すべて'],['fish','水生生物'],['bug','陸生生物'],['shore','沿岸生物']],catOf:x=>x.cat,text:x=>x.name.ja+(x.oldName||'')+x.place,ph:'名前・場所で検索',chips:creChips,pass:crePass,
       sorts:[['no','図鑑順'],['rar','レア度順'],['price','高く売れる順']],sorter:{no:(a,b)=>a.id-b.id,rar:(a,b)=>(RAR[b.rarity]?.o||0)-(RAR[a.rarity]?.o||0)||a.id-b.id,price:(a,b)=>(b.price.at(-1)||0)-(a.price.at(-1)||0)},card:creCard,detail:creDetail});};
@@ -449,13 +462,18 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     ['要望','「入手」を押すと図鑑の一覧がちらつきます','「入手」などの記録ボタンを押したとき、一覧が出直すアニメーションを省くようにしました。記録や絞り込みの結果はすぐに更新されます。お知らせありがとうございました。'],
     ['不具合報告','料理図鑑に「タファのフルーツドリンク」がありません','材料と体力の回復量が一致したため、<a href="#/zukan/dishes">料理図鑑</a>の「タファフルーツ1杯」を「タファのフルーツドリンク」に変え、画像も更新しました。作成の記録は引き継がれ、前の名前でも探せます。お知らせありがとうございました。'],
     ['不具合報告','「フローラルメロンティー」の名前と材料がちがいます','ゲームと同じ「鮮やかなフローラルメロンティー」に名前を直し、材料を「メロン・メロン・紫以上の花」にしました。作成の記録はそのまま残っていて、前の名前でも探せます。お知らせありがとうございました。'],
-    ['要望','生物図鑑で「いまとれる、まだ持っていない魚」をしぼりこみたい','<a href="#/zukan/creatures">生物図鑑</a>の「絞り込み」に、「シーズン限定を除く」「地域（ヘシャ・タファ・スターランド特産）」「生息環境（川・近海など）」を追加しました。「水生生物」のタブで、「入手まだ」「シーズン限定を除く」と、自分の地域、いまの季節・時間帯・天気をえらぶと、いまとれるまだ持っていない魚だけが出ます。お知らせありがとうございました。'],
+    ['要望','生物図鑑で「いまとれる、まだ持っていない魚」をしぼりこみたい','<a href="#/zukan/creatures">生物図鑑</a>の「水生生物」タブを開き、「絞り込み」で「入手まだ」と、いまいる地域・季節・天気をえらびます。通常の魚をさがすときは「シーズン限定を除く」も使えます。いまの時間帯にとれる魚は、「昼」または「夜」と「終日」をそれぞれえらんで確認してください。'],
     ['要望','ヴィネットや服（コーデ）も、生き物のように手に入れたかを記録したい','「図鑑」に<a href="#/zukan/clothes">服とコーデ</a>のページを、「一覧」に<a href="#/list/vignettes">ヴィネット</a>のページを作りました。どちらも、カードの右のボタンをおすと「持ってる」「できた」を記録できます。お知らせありがとうございました。'],
     ['要望','料理「具だくさん煮込み」と「彩り野菜のピザ」を図鑑に入れてほしい','どちらも<a href="#/zukan/dishes">料理図鑑</a>に追加しました。料理名で検索すると、材料や食べたときの効果が見られます。お知らせありがとうございました。'],
     ['要望','ページを新しいタブで開きたい','ホームのボタンや、上と下にあるメニュー、図鑑の上にあるタブは、どれもリンクになっています。パソコンでは右クリックして「新しいタブで開く」を、スマホではおしたままにして「新しいタブで開く」をえらぶと、別のタブで開けます。生き物などのカードと、「水生生物」のような小さいタブは、同じページの中で切りかえるボタンなので、新しいタブでは開けません。お知らせありがとうございました。'],
     ['不具合報告','「シンプルな魚のグリル」は、紫の魚と灰色の魚でも作れました','材料を「紫以上の魚類」と「魚類（品質の決まりなし）」に直しました。料理のレア度は紫のままです。お知らせありがとうございました。'],
     ['要望','ご近所さん一覧で、いま住んでいるご近所さんだけを見たい','<a href="#/list/neighbors">ご近所さん一覧</a>の「絞り込み」に「入居中」を足しました。カードの「入居」ボタンで記録したご近所さんだけが出るので、好きなものをすぐに見られます。「未入居」をえらぶと、まだ住んでいないご近所さんだけが出ます。'],
-    ['その他','「フルーツと野菜のサラダ」の材料がちがいます','材料を「果実類・ニンジン・キュウリ」に直しました。果実類は、どの果物でも使えます。お知らせありがとうございました。']];
+    ['その他','「フルーツと野菜のサラダ」の材料がちがいます','材料を「果実類・ニンジン・キュウリ」に直しました。果実類は、どの果物でも使えます。お知らせありがとうございました。'],
+    ['不具合報告','ユリとデイジーの花の色は「水色」です','お知らせありがとうございます。<a href="#/zukan/plants">植物図鑑</a>のユリとデイジーは、どちらも「水色」と表示しています。<a href="#/guide/flower-breeding">花の交配ガイド</a>に残っていた「青いユリ」の例文も「水色のユリ」に直しました。'],
+    ['要望','生物図鑑で、ふだんの星とスターランドを分けてさがしたい','<a href="#/zukan/creatures">生物図鑑</a>の「絞り込み」から「地域」をえらびます。ふだんの星は「ヘシャの星」「タファの星」、スターランドは「ヘシャのスターランド」「タファのスターランド」でさがせます。「スターランド特産すべて」では、シーズン限定も含め、スターランド特産をまとめて見られます。'],
+    ['要望','生物図鑑で、昼だけ・夜だけ出る生き物をさがしたい','<a href="#/zukan/creatures">生物図鑑</a>の「絞り込み」の「時間帯」で、「昼」は昼にだけ出る生き物、「夜」は夜にだけ出る生き物が表示されます。いつでも出る生き物は「終日」でさがせます。時間帯の条件を外すと、すべての時間帯が表示されます。'],
+    ['不具合報告','ホーユイの好きなものは「スイーツ」です','<a href="#/list/neighbors">ご近所さん一覧</a>で、ホーユイの好きなものを「デザート」からゲームと同じ「スイーツ」に直しました。表記を教えていただき、「入居中」の絞り込みも使っていただいて、ありがとうございます。'],
+  ];
   const FAQK=['質問','要望','不具合報告','その他'];
   const faqPage=el=>{let cur=ls.get('faqcat','all');if(cur!=='all'&&!FAQK.includes(cur))cur='all';
     el.innerHTML=head('Q&A','よくある質問','サイトの使い方や、いただいたお問い合わせへの答えをのせています。')+`<div class="wrap"><div class="subcats" role="tablist" aria-label="Q&Aの種類">${[['all','すべて'],...FAQK.map(k=>[k,k])].map(([k,l])=>`<button type="button" role="tab" data-fq="${k}" class="${cur===k?'on':''}" aria-selected="${cur===k}">${l}<small class="fqn">${k==='all'?FAQ.length:FAQ.filter(x=>x[0]===k).length}</small></button>`).join('')}</div></div><main class="wrap">${window.SITE&&SITE.formUrl?`<a class="panel rv qa-form" href="${SITE.formUrl}" target="_blank" rel="noopener noreferrer"><b>質問・まちがいの連絡はこちら</b><span class="note">ここにない質問や、要望、まちがい・不具合の連絡は、お問い合わせフォーム（Google フォーム）から送れます。いただいたお問い合わせは、名前や連絡先をのせずに、ここで答えることがあります。</span><span class="go" aria-hidden="true">→</span></a>`:''}<ul class="stack one qa-list"></ul></main>`;
