@@ -301,7 +301,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   /* ================= neighbors / motions / trail ================= */
   const nbCard=(x,i)=>{const g=R.n.has(x.id);return `<li class="card rv nb${g?' got':''}" style="--i:${i%12}"><button type="button" class="hit" data-open="${x.id}" aria-label="${esc(x.name)}の詳細を見る"></button>${thumbOr(IMG.nb[x.id]?.icon,x.name,'round')}
     <div class="body"><div class="meta"><span class="no">${x.type==='招待'?'さそえる住民':'お話で仲間になる住民'}</span></div><h2 class="name">${esc(x.name)}</h2><p class="tags"><span>${esc(x.title)}</span>${x.galaxy!=='—'?`<span>${x.galaxy}</span>`:''}<span>${ic('cake')}${x.birthday}</span></p></div><div class="recs">${rec('n',x.id,g,'入居')}</div></li>`;};
-  const PREF_GLYPH={'魚':'fish','水生生物':'fish','沿岸生物':'sea','魚入りの料理':'fish','魚介入りの料理':'sea',
+  const PREF_GLYPH={'魚':'fish','水生生物':'fish','沿岸生物':'sea','海鮮':'sea','魚入りの料理':'fish','魚介入りの料理':'sea',
     '花':'flower','果物':'fruit','果物入りの料理':'fruit','木の実':'fruit','木に成る実':'fruit','野菜料理':'veg'};
   const PREF_COLOR={'白':'#fff','黒':'#292730','赤':'#d24e53','オレンジ':'#e98437','黄':'#e7bd35','緑':'#67a253',
     '青緑':'#449a94','青':'#4d83cb','紫':'#9a66b4','茶':'#986648','カラフル':'var(--rainbow)'};
