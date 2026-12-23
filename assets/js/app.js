@@ -846,7 +846,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   /* ================= guide ================= */
   const GUIDE=window.DEX_GUIDE;
   let guideSearch={},guideSearchRequest=null;
-  const GIC={'daily-routine':'app-order','visit-friends':'app-friend','farming':'app-farm','flower-breeding':'app-farm','creature-collection':'app-folio','starsea-travel':'app-compass','starsea-wishes':'app-wish','discord-quest':'app-coord','season-of-snowfall':'app-event','snowview-story':'daily-memo','star-gift-festival':'app-event','creative-fest':'app-gram','collaborations':'app-event','furniture-and-building':'app-vignette'};
+  const GIC={'daily-routine':'app-order','visit-friends':'app-friend','farming':'app-farm','flower-breeding':'app-farm','creature-collection':'app-folio','starsea-travel':'app-compass','starsea-wishes':'app-wish','discord-quest':'app-coord','season-of-snowfall':'app-event','snowview-story':'daily-memo','snowview-story-2':'daily-memo','star-gift-festival':'app-event','creative-fest':'app-gram','collaborations':'app-event','furniture-and-building':'app-vignette'};
   const guidePage=el=>{
     el.innerHTML=head('Guide','攻略ガイド','星での暮らしや、図鑑を集めるときのヒントをまとめました。');
     const draw=listView(el,{

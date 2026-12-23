@@ -858,6 +858,10 @@ main.guide-read{max-width:820px}
 .guide-copy .guide-illustrations li{display:grid;align-content:start;justify-items:center;gap:5px;margin:0;padding:8px 4px;border-radius:12px;background:var(--paper);text-align:center}
 .guide-illustrations img{display:block;width:clamp(52px,13vw,76px);height:auto;aspect-ratio:1;object-fit:contain}
 .guide-illustrations span{font-size:12px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.guide-copy .guide-posters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.guide-copy .guide-posters li{padding:6px}
+.guide-posters a{display:block;width:100%;font-weight:700}
+.guide-posters img{width:100%;aspect-ratio:3 / 4;border-radius:7px;margin-bottom:4px}
 .guide-banner{max-width:590px;margin-inline:auto}
 .guide-banner img{display:block;width:100%;height:auto;border-radius:10px}
 .guide-banner figcaption{margin:8px 0 0}

@@ -60,6 +60,15 @@ def guide_figure(figure, pre):
     if isinstance(figure, list):
         return ''.join(guide_figure(f, pre) for f in figure)
     caption = f'<figcaption>{esc(figure["caption"])}</figcaption>'
+    if 'posters' in figure:
+        tiles = ''.join(
+            f'<li><a href="{pre}assets/img/{esc(full)}">'
+            f'<img src="{pre}assets/img/{esc(preview)}" alt="" width="900" height="1200" loading="lazy">'
+            f'<span>{esc(label)}</span></a></li>'
+            for label, preview, full in figure['posters']
+        )
+        return (f'<figure class="guide-figure">{caption}'
+                f'<ul class="guide-illustrations guide-posters">{tiles}</ul></figure>')
     if figure.get('wide'):
         label, path = figure['images'][0]
         return (f'<figure class="guide-figure guide-banner">'
@@ -92,7 +101,8 @@ def write_guide_search():
         parts = [text(guide_intro(page)), *(text(body) for _, body in page['sections'])]
         for value in page.get('figures', {}).values():
             for figure in value if isinstance(value, list) else [value]:
-                parts.extend([figure['caption'], *(name for name, _ in figure['images'])])
+                tiles = figure.get('posters', figure.get('images', []))
+                parts.extend([figure['caption'], *(tile[0] for tile in tiles)])
         if slug == 'flower-breeding':
             for plant in DEX['plants']:
                 if plant.get('breed') or plant.get('breedPending'):
