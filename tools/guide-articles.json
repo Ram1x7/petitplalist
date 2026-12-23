@@ -930,7 +930,7 @@
       ],
       [
         "追記の謎解きレコード「『音』の階段を上って」",
-        "<ol><li>スノースプリングの海辺で、桃の花が咲く高台を探し、そばにあるニンジン型の謎解きレコードを調べます。</li><li>音楽タイルを<strong>do → re → mi → fa → so（ド → レ → ミ → ファ → ソ）</strong>の順に踏みます。</li><li>タイルのそばに現れた<strong>旅する漂流星</strong>を拾うと、<strong>ルカの芽×20</strong>がもらえます。</li></ol>"
+        "<ol><li>スノースプリングのマップで、下側にある島から見て左上の、陸地の先端へ向かいます。海辺にあるニンジン型の<strong>謎解きレコード</strong>を調べます。</li><li>レコードを調べたら、マップの下側にある<strong>ピンクの植物が並ぶ島</strong>へ。島にある音楽タイルを<strong>do → re → mi → fa → so（ド → レ → ミ → ファ → ソ）</strong>の順に踏みます。</li><li>島のタイルのそばに現れた<strong>旅する漂流星</strong>を拾うと、<strong>ルカの芽×20</strong>がもらえます。</li></ol>"
       ]
     ],
     "related": [
@@ -974,8 +974,8 @@
         "posters": [
           [
             "追記「『音』の階段を上って」",
-            "guide/snowview-story-2/snowview-v2-music.webp",
-            "guide/snowview-story-2/snowview-v2-music.png"
+            "guide/snowview-story-2/snowview-v2-music.webp?v=20261223c",
+            "guide/snowview-story-2/snowview-v2-music.png?v=20261223c"
           ]
         ]
       }
