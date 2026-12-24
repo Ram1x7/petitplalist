@@ -382,7 +382,7 @@
     }
   },
   "gift-codes": {
-    "intro": "<p>交換コードは、ゲーム内または公式のWeb交換ページで入力できます。</p>\n<table>\n<thead>\n<tr class=\"header\">\n<th>交換コード</th>\n<th>報酬</th>\n<th>期限・日本時間</th>\n</tr>\n</thead>\n<tbody>\n<tr class=\"odd\">\n<td><code>PTPL1204</code></td>\n<td>キュリオの海笛×10</td>\n<td>2027年1月3日11:00</td>\n</tr>\n<tr class=\"even\">\n<td><code>EB6BZW2FK4YV</code></td>\n<td>海笛×1、ルカの芽×60</td>\n<td>2027年2月25日0:59</td>\n</tr>\n</tbody>\n</table>",
+    "intro": "<p>交換コードは、ゲーム内または公式のWeb交換ページで入力できます。</p>\n<table>\n<thead>\n<tr class=\"header\">\n<th>交換コード</th>\n<th>報酬</th>\n<th>期限・日本時間</th>\n</tr>\n</thead>\n<tbody>\n<tr class=\"odd\">\n<td><code>PEPXMAS1225</code></td>\n<td>ルカの芽×20、緑の手持ち花火×2</td>\n<td>2027年1月1日0:59</td>\n</tr>\n<tr class=\"even\">\n<td><code>PTPL1204</code></td>\n<td>キュリオの海笛×10</td>\n<td>2027年1月3日11:00</td>\n</tr>\n<tr class=\"odd\">\n<td><code>EB6BZW2FK4YV</code></td>\n<td>海笛×1、ルカの芽×60</td>\n<td>2027年2月25日0:59</td>\n</tr>\n</tbody>\n</table>",
     "sections": [
       [
         "ゲーム内で入力する",

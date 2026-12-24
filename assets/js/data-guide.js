@@ -13,7 +13,7 @@ window.DEX_GUIDE={
     {"cat":"life","slug":"furniture-and-building","title":"家具の作り方と星の建築｜工作台・ルカの実・惑星建設","summary":"家具作り、屋外の配置、星の地形編集は使う機能が異なります。","updated":"2026-12-17","headings":["クリエイトカードから家具を作る","変えたいものに合わせて機能を使う"]},
     {"cat":"life","slug":"flower-breeding","title":"花の交配方法と交配色一覧｜親株の配置・水やり・新株の育て方","summary":"花の交配は、同じ品種の親株を隣に植え、水をやり、翌日の空きマスを確認する仕組みです。","updated":"2026-12-09","headings":["初めての交配を試す","報告されている数字","交配色一覧"]},
     {"cat":"rewards","slug":"free-rewards","title":"無料報酬の受け取り方｜ログイン・成長ギフト・事前登録報酬","summary":"同じ日に受け取れる無料報酬でも、イベントセンター、パフポスト、HoYoLABで受け取り先が分かれます。","updated":"2026-12-08","headings":["ホシミビトへの手紙の中身","海笛を見分ける"]},
-    {"cat":"rewards","slug":"gift-codes","title":"交換コード一覧と入力方法｜PTPL1204と生放送特典","summary":"交換コードは、ゲーム内または公式のWeb交換ページで入力できます。","updated":"2026-12-08","headings":["ゲーム内で入力する","公式Webから交換する"]},
+    {"cat":"rewards","slug":"gift-codes","title":"交換コード一覧と入力方法｜PTPL1204と生放送特典","summary":"交換コードは、ゲーム内または公式のWeb交換ページで入力できます。","updated":"2026-12-24","headings":["ゲーム内で入力する","公式Webから交換する"]},
     {"cat":"rewards","slug":"starsea-wishes","title":"星海の呼び舟の期間｜リリース時のコーデ・家具と海笛","summary":"星海の呼び舟は、セットによって消費する海笛と終了時刻が異なります。","updated":"2026-12-08","headings":["確定枠と重複アイテム"]},
     {"cat":"rewards","slug":"currencies","title":"通貨の使い道｜ルカ・ルカの芽・トレイル・2種類の海笛","summary":"プチプラネットでは、樹を育てる素材、買い物の通貨、星海の呼び舟のチケットで使い道が分かれています。","updated":"2026-12-08","headings":["足りないものから集める"]},
     {"cat":"rewards","slug":"discord-quest","title":"星トモでおそろコーデ・Discord Quest｜参加と報酬の受け取り方","summary":"「星トモでおそろコーデしよう」はゲーム内で着られるアーキボトップスの企画です。","updated":"2026-12-08","headings":["星トモでおそろコーデしよう","Discord Quest"]},
