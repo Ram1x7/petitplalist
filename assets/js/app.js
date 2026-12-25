@@ -283,17 +283,24 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const BUFFHELP=`<section class="panel qa bond"><details><summary><span class="qm" aria-hidden="true">?</span><span>料理を食べたときの効果 ${tmpTag}</span></summary>
     <p class="note">料理の中には、食べると少しのあいだ、とくべつな力がつくものがあります。Ⅰ・Ⅱ・Ⅲは強さで、数字が大きいほど長くつづきます。</p>
     <ul class="bhelp">${Object.entries(BUFF).filter(([k])=>k!=='にじ色の水').map(([k,b])=>`<li>${bIc(k)}<div><b>${k}</b><p>${b.t}</p><p class="bt">${Object.entries(b.lv).map(([l,v])=>`${k}${l}：${v}`).join(' ／ ')}</p></div></li>`).join('')}</ul></details></section>`;
+  const diTool=x=>x.kind==='至高の宴'?'どの道具でも':x.tool;
+  const MIRKEY={2140022:'主食',2140024:'スイーツ',2140027:'飲み物',2140021:'焼き物',2140020:'煮込み料理',2140025:'スープ',2140023:'炒め物',2140026:'揚げ物'};
+  function diMir(x){
+    if(x.kind==='至高の宴'){const src=DISH.filter(d=>d.mir===x.id);
+      return `<h3 class="d-h">作り方</h3><p class="note">レシピはなく、直接は作れません。料理レベル4になると、下の${MIRKEY[x.id]||''}のどれかを作ったときに、ときどき「完璧な仕上がり！」になって、この料理ができます。見た目もふつうの料理とちがいます。どれくらいの確率でできるかは、ゲームには書かれていません。</p><p class="tags dlinks">${src.map(d=>`<button type="button" class="ptag go" data-go="d:${d.id}">${esc(d.name.ja)}</button>`).join('')}</p>`;}
+    if(!x.mir)return '';const m=DISH.find(d=>d.id===x.mir);if(!m)return '';
+    return `<h3 class="d-h">完璧な仕上がり</h3><p class="note">料理レベル4から、この料理を作ると、ときどき「完璧な仕上がり！」になって、とくべつな料理に変わります。</p><p class="tags dlinks"><button type="button" class="ptag go" data-go="d:${m.id}">${esc(m.name.ja)}</button></p>`;}
   function diCard(x,i){const g=R.d.has(x.id);
     return `<li class="card rv${g?' got':''}" style="--i:${i%12}"><button type="button" class="hit" data-open="${x.id}" aria-label="${esc(x.name.ja)}の詳細を見る"></button>
-      ${thumbOr(x.img,x.name.ja,'di '+(RAR[x.rarity]?.c||''))}<div class="body"><div class="meta"><span class="no">${x.tool}${x.add?' '+tmpTag:''}</span>${x.hp!=null?`<span class="hp">体力 +${x.hp}</span>`:''}${x.eff?bTag(x.eff):''}</div><h2 class="name">${esc(x.name.ja)}</h2><p class="tags">${x.ing.length?x.ing.map(ing).join(''):'<span>材料はしらべ中</span>'}</p></div>
+      ${thumbOr(x.img,x.name.ja,'di '+(RAR[x.rarity]?.c||''))}<div class="body"><div class="meta"><span class="no">${diTool(x)}${x.add?' '+tmpTag:''}</span>${x.hp!=null?`<span class="hp">体力 +${x.hp}</span>`:''}${x.eff?bTag(x.eff):''}</div><h2 class="name">${esc(x.name.ja)}</h2><p class="tags">${x.ing.length?x.ing.map(ing).join(''):x.kind==='至高の宴'?'<span>ほかの料理から、運がよければできる</span>':'<span>材料はしらべ中</span>'}</p></div>
       <div class="recs">${rec('d',x.id,g,'作成')}</div></li>`;}
   function diDetail(x){const g=R.d.has(x.id);
-    return `<div class="d-hero di ${RAR[x.rarity]?.c||''}">${x.img?`<img src="${x.img}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">料理 ・ ${x.tool}${x.add?' '+tmpTag:''}</p><h2 class="d-name">${esc(x.name.ja)}</h2><div class="d-recs">${rec('d',x.id,g,'作成','lg')}</div>
+    return `<div class="d-hero di ${RAR[x.rarity]?.c||''}">${x.img?`<img src="${x.img}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">料理 ・ ${diTool(x)}${x.add?' '+tmpTag:''}</p><h2 class="d-name">${esc(x.name.ja)}</h2><div class="d-recs">${rec('d',x.id,g,'作成','lg')}</div>
       ${x.event?`<p class="note">「${esc(EVENTS.find(e=>e.id===x.event)?.name.ja)}」の特典リストにのっています。 ${eventLink(x.event)}</p>`:''}
-      <dl class="d-grid"><div><dt>体力の回復</dt><dd>${x.hp!=null?`+${x.hp}`:'しらべ中'}</dd></div><div><dt>料理の種類</dt><dd>${x.kind||'しらべ中'}</dd></div><div><dt>覚えられるレベル</dt><dd>${x.lv==='Free cooking'?'はじめから作れる':x.lv?`料理レベル ${x.lv} から`:x.kind==='秘伝レシピ'?'イベントなどで覚える':'しらべ中'}</dd></div><div><dt>売ったときの値段</dt><dd>材料しだい${x.bp?`（料理の分 ${x.bp}）`:''}</dd></div></dl><p class="note">売ったときの値段は、使った材料の売値を合わせた数に、料理の分の値段を足して決まります。同じ料理でも、使った材料によって値段が変わります。その料理を何回も作って上手になると、さらに上乗せされます（Lv.2 で1割、Lv.3 で1割5分、Lv.4 で2割）。</p>
+      <dl class="d-grid"><div><dt>体力の回復</dt><dd>${x.hp!=null?`+${x.hp}`:'しらべ中'}</dd></div><div><dt>料理の種類</dt><dd>${x.kind||'しらべ中'}</dd></div><div><dt>覚えられるレベル</dt><dd>${x.lv==='Free cooking'?'はじめから作れる':x.lv?`料理レベル ${x.lv} から`:x.kind==='秘伝レシピ'?'イベントなどで覚える':x.kind==='至高の宴'?'料理レベル 4 から（ほかの料理から変わる）':'しらべ中'}</dd></div><div><dt>売ったときの値段</dt><dd>材料しだい${x.bp?`（料理の分 ${x.bp}）`:''}</dd></div></dl><p class="note">売ったときの値段は、使った材料の売値を合わせた数に、料理の分の値段を足して決まります。同じ料理でも、使った材料によって値段が変わります。その料理を何回も作って上手になると、さらに上乗せされます（Lv.2 で1割、Lv.3 で1割5分、Lv.4 で2割）。</p>
       <h3 class="d-h">食べたときの効果</h3>${bBox(x)}
-      <h3 class="d-h">材料（${x.ing.length}枠）</h3>${x.ing.length?`<ol class="ings">${x.ing.map(g=>`<li><span class="ingpics">${ingPic(g.n)}</span>${ing(g)}</li>`).join('')}</ol>${x.ing.some(g=>g.n.split('/').some(k=>ING_IMG[k]&&(ING_IMG[k].g||ING_IMG[k].i)))?'<p class="note">点線の丸は、そのなかまの食材なら、どれを使ってもよいところです。（中の絵や写真は、なかまの目じるしです）</p>':''}`:'<p class="note">しらべ中</p>'}
-      ${x.ingNote?`<p class="note">${esc(x.ingNote)}</p>`:''}<p class="note">「青以上」「紫以上」「金以上」は、その色の品質か、それより上の材料が必要なところです。「なんでも」は、どの食材でも使えるところです。</p>${x.add?`<p class="note tmp">※ この料理は、${x.img?'':'画像をじゅんび中です。'}料理の道具・材料・体力の回復は、仮の情報です。</p>`:''}`;}
+      ${x.kind==='至高の宴'?diMir(x):`<h3 class="d-h">材料（${x.ing.length}枠）</h3>${x.ing.length?`<ol class="ings">${x.ing.map(g=>`<li><span class="ingpics">${ingPic(g.n)}</span>${ing(g)}</li>`).join('')}</ol>${x.ing.some(g=>g.n.split('/').some(k=>ING_IMG[k]&&(ING_IMG[k].g||ING_IMG[k].i)))?'<p class="note">点線の丸は、そのなかまの食材なら、どれを使ってもよいところです。（中の絵や写真は、なかまの目じるしです）</p>':''}`:'<p class="note">しらべ中</p>'}
+      ${x.ingNote?`<p class="note">${esc(x.ingNote)}</p>`:''}<p class="note">「青以上」「紫以上」「金以上」は、その色の品質か、それより上の材料が必要なところです。「なんでも」は、どの食材でも使えるところです。</p>${diMir(x)}`}${x.add?`<p class="note tmp">※ この料理は、${x.img?'':'画像をじゅんび中です。'}料理の道具・材料・体力の回復は、仮の情報です。</p>`:''}`;}
   const dishesPage=el=>{el.innerHTML=head('Recipes','料理','料理の道具・材料・食べたときの効果から探せます。');
     return listView(el,{items:DISH,cats:[['all','すべて'],['鍋','鍋'],['オーブン','オーブン'],['ミキサー','ミキサー'],['その他','その他']],catOf:x=>x.tool,sorts:[['no','番号順'],['hp','体力の回復が多い順']],sorter:{no:(a,b)=>a.id-b.id,hp:(a,b)=>(b.hp??-1)-(a.hp??-1)||a.id-b.id},text:x=>x.name.ja+(x.oldName||'')+x.ing.map(g=>g.n+({'イネ':'米','米':'イネ','小麦':'コムギ','コムギ':'小麦'}[g.n]||'')).join(''),ph:'料理名・材料で検索',
       chips:[['記録',[['un','','未作成']]],['材料',[['ing','魚','魚'],['ing','果','果物'],['ing','野菜','野菜'],['ing','イネ','イネ']]],['品質',[['q','','品質の決まりあり']]],['食べたときの効果',[...Object.keys(BUFF).filter(k=>k!=='にじ色の水').map(k=>['eff',k,bIc(k)+k]),['eff','なし','効果なし']]]],top:BUFFHELP,pass:(x,f)=>(!f.eff||(f.eff==='なし'?x.eff==='':!!x.eff&&x.eff.startsWith(f.eff)))&&(!f.un||!R.d.has(x.id))&&(!f.ing||x.ing.some(g=>ingMatches(g.n,f.ing)))&&(!f.q||x.ing.some(g=>g.q)),card:diCard,detail:diDetail});};
@@ -317,11 +324,11 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     return `<span class="ptag pref-tag ${cls}"${example&&src?` title="例：${esc(example)}"`:''}>${art}${esc(name)}</span>`;
   };
   const prefGroup=(label,items,cls)=>items.length?`<p class="pref"><b>${label}</b>${items.map(name=>prefTag(name,cls)).join('')}</p>`:'';
-  const NB_REWARD_ITEM={'コイン':1,'ルカの芽':6};
-  const nbReward=([level,label,qty,tmp])=>{
+  const NB_REWARD_ITEM={'コイン':1,'ルカの芽':6,'海笛':5};
+  const nbReward=([level,label,qty,tmp,pass])=>{
     const name=label.match(/「(.+)」$/)?.[1]||label;
-    const src=IMG.item[NB_REWARD_ITEM[label]]||giftImages.get(name)||(label.startsWith('モーション')?AS+'img/item/motion.webp':label.startsWith('ルカの実')?AS+'img/item/luka-fruit.webp':'');
-    return `<li><b>段階${level}</b>${src?`<img src="${esc(src)}" alt="" width="28" height="28" loading="lazy">`:''}<span>${esc(label)}${qty?' ×'+qty:''}${tmp?' '+tmpTag:''}</span></li>`;
+    const src=IMG.item[NB_REWARD_ITEM[label]]||giftImages.get(name)||(label.startsWith('モーション')?AS+'img/item/motion.webp':label.startsWith('ルカの実')?AS+'img/item/luka-fruit.webp':label==='ミラスターベル'?AS+'img/item/mirastar-bell.webp':'');
+    return `<li${pass?' class="pass"':''}><b>段階${level}</b>${src?`<img src="${esc(src)}" alt="" width="28" height="28" loading="lazy">`:''}<span>${esc(label)}${qty?' ×'+qty:''}${tmp?' '+tmpTag:''}${pass?' <em class="pill">シーズンパス</em>':''}</span></li>`;
   };
   const nbDetail=x=>`<div class="d-hero nb-hero">${IMG.nb[x.id]?.full?`<img class="full" src="${IMG.nb[x.id].full}" alt="${esc(x.name)}の立ち絵" width="300" height="300">`:IMG.nb[x.id]?.icon?`<img src="${IMG.nb[x.id].icon}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">住民 ・ ${x.type==='招待'?'さそえる住民':'お話で仲間になる住民'}</p><h2 class="d-name">${esc(x.name)}</h2><div class="d-recs">${rec('n',x.id,R.n.has(x.id),'入居','lg')}</div>
     <dl class="d-grid"><div><dt>肩書き${x.titleTmp?' '+tmpTag:''}</dt><dd>${esc(x.title)}</dd></div><div><dt>星系</dt><dd>${x.galaxy}</dd></div><div><dt>誕生日</dt><dd>${ic('cake')}${x.birthday}</dd></div><div><dt>声（声優）</dt><dd>${x.cv?esc(x.cv):'しらべ中'}</dd></div></dl>
@@ -332,7 +339,7 @@ const nbAbility=ab=>{if(!ab[0]||ab[0].length<4)return `<ul class="lvlist">${ab.m
     return `${head}<li><b>Lv.${l}</b><img src="${AS}img/ui/bond-${k}.webp" alt="" width="40" height="40" loading="lazy"><span><strong>${esc(h)}</strong><small>${esc(t)}</small></span></li>`;}).join('')}</ul>`;};
 const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].length?`<p class="pref"><b>${l}</b>${c[k].map(g=>`<span class="ptag ${cl}">${esc(g)}</span>`).join('')}</p>`:'';
     return `<h3 class="d-h">会える場所と、住んでもらう方法 ${tmpTag}</h3><dl class="d-grid"><div class="w"><dt>会える場所</dt><dd>${x.meet?esc(x.meet):'しらべ中'}</dd></div><div class="w"><dt>住んでもらう条件</dt><dd>${x.move?esc(x.move):'しらべ中'}</dd></div></dl>
-    <h3 class="d-h">仲よくなるとできること ${x.ok?'':tmpTag}</h3>${story?'<p class="note">お話で仲間になる住民には、親密度がありません。話しかけても、プレゼントをしても変わりません。</p>':x.ability&&x.ability.length?nbAbility(x.ability):'<p class="note">しらべ中</p>'}${x.keep?`<h3 class="d-h">親密度の段階ごとにもらえるもの</h3><ul class="lvlist nb-keep">${x.keep.map(nbReward).join('')}</ul>${x.keep.some(k=>k[3])?'<p class="note">「仮」がついているものは、ゲームの中での名前をしらべ中です。</p>':''}`:''}
+    <h3 class="d-h">仲よくなるとできること ${x.ok?'':tmpTag}</h3>${story?'<p class="note">お話で仲間になる住民には、親密度がありません。話しかけても、プレゼントをしても変わりません。</p>':x.ability&&x.ability.length?nbAbility(x.ability):'<p class="note">しらべ中</p>'}${x.keep?`<h3 class="d-h">ご近所さん記念ギフト</h3><p class="note nb-arc">${x.keep.some(k=>k[4])?`<img src="${AS}img/item/archibo-snow.webp" alt="" width="40" height="40">「スノースプリングのアーキボ」と交換して受け取ります。雪見シーズンだけのアーキボで、期限があります。段階1から、1つずつ順番に交換します。「シーズンパス」とついたものは、シーズンパスを買うと受け取れます。`:`<img src="${AS}img/item/archibo-white.webp" alt="" width="40" height="40">「白いアーキボ」と交換して受け取ります。白いアーキボは、デイリートレイルでもらえます。段階1から、1つずつ順番に交換します。`}</p><ul class="lvlist nb-keep">${x.keep.map(nbReward).join('')}</ul>${x.keep.some(k=>k[3])?'<p class="note">「仮」がついているものは、ゲームの中での名前をしらべ中です。</p>':''}`:''}
     ${story?'':`<h3 class="d-h">いっしょに出かけたときの得意・苦手 ${tmpTag}</h3>${c&&(c.ex.length||c.fan.length||c.weak.length)?cs('ex','とても得意','gift')+cs('fan','得意','like')+cs('weak','苦手','dis'):'<p class="note">しらべ中</p>'}`}${TMP}`;};
   const BOND=`<section class="panel qa bond"><details><summary><span class="qm" aria-hidden="true">?</span><span>親密度（仲よし度）の上げ方 ${tmpTag}</span></summary>
     <ul class="dots"><li>はじめて会うとLv.1。2回目に会うとLv.2になり、自分の星にさそえる。さそったあとの小さなお願いをかなえるとLv.3になり、住める人数にあきがあれば、引っこしをお願いできる。</li>
@@ -474,6 +481,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     ['要望','生物図鑑で、昼だけ・夜だけ出る生き物をさがしたい','<a href="#/zukan/creatures">生物図鑑</a>の「絞り込み」の「時間帯」で、「昼」は昼にだけ出る生き物、「夜」は夜にだけ出る生き物が表示されます。いつでも出る生き物は「終日」でさがせます。時間帯の条件を外すと、すべての時間帯が表示されます。'],
     ['不具合報告','ホーユイの好きなものは「スイーツ」です','<a href="#/list/neighbors">ご近所さん一覧</a>で、ホーユイの好きなものを「デザート」からゲームと同じ「スイーツ」に直しました。表記を教えていただき、「入居中」の絞り込みも使っていただいて、ありがとうございます。'],
     ['要望','料理図鑑の組み合わせで作っても、できない料理があります','<a href="#/zukan/dishes">料理図鑑</a>の作り方を、いまのゲームに合わせて見直しました。「潮汐ヨーグルト」は果物を紫以上に、「幻のイチゴクリームケーキ」はミルク2つを卵とミルクに、「おばあちゃんの特製炊き込みご飯」は穀物を紫以上に直しました。「エビとロブスターのフルーツ焼き」は「幻の果物とエビのグリルプレート」（金以上の果物とエビ2つ）に、「潮風ピザ」は「潮風のピザ」に名前を直しました。前の名前でも探せます。いまのゲームにない「焚き火の焼き魚」は外しました。なお、看板料理や饗宴料理は、料理レベルが上がるまで作れません。それぞれの料理の「覚えられるレベル」も見てみてください。お知らせありがとうございました。'],
+    ['質問','料理を作ったときに「完璧な仕上がり！」になる上位版の料理は、のせる予定はありますか？','のせました。料理レベル4になると、ふつうの料理を作ったときに、ときどき「完璧な仕上がり！」になって、見た目のちがう「至高の宴」の料理ができます。至高の宴は8種類で、主食・スイーツ・飲み物・焼き物・煮込み料理・スープ・炒め物・揚げ物のどれを作ったかで決まります。<a href="#/zukan/dishes">料理図鑑</a>のそれぞれの料理の画面に、どの至高の宴に変わるかを書きました。至高の宴の画面からは、もとになる料理を見られます。お知らせありがとうございました。'],
   ];
   const FAQK=['質問','要望','不具合報告','その他'];
   const faqPage=el=>{let cur=ls.get('faqcat','all');if(cur!=='all'&&!FAQK.includes(cur))cur='all';
@@ -702,6 +710,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     ...FU.map(x=>[x.name,x.img]),
     ...MA.map(x=>[x.name,matImg(x)]),
     ...MO.map(x=>[x.name,x.img]),
+    ...((window.DEX_WEAR||{}).wear||[]).map(x=>[x.name,x.img]),
     ...Object.entries(IMG.gift||{})
   ].filter(([,src])=>src));
   const go=(t,id,label,cls='')=>`<button type="button" class="ptag go ${cls}" data-go="${t}:${id}">${esc(label)}</button>`;

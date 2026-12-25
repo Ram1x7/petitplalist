@@ -619,6 +619,8 @@ a[href],a[href] :not(img){-webkit-touch-callout:default}
 .crown-fl summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--acc2);padding:6px 0}
 .crown-fl .d-grid{margin-top:4px}
 .nb-keep li{align-items:center}
+.nb-arc img{float:left;margin:0 8px 2px 0;object-fit:contain}
+.nb-keep .pill{font-style:normal;font-size:11px;padding:1px 6px;margin-left:4px;white-space:nowrap}
 .nb-ab li{align-items:center}
 .nb-ab img{flex:none;object-fit:contain}
 .nb-ab span{display:flex;flex-direction:column;gap:1px;min-width:0}
