@@ -514,7 +514,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     {id:'gather',t:'木を切る・石をほる',s:'木材や石は、家具づくりなどに使う',i:'material/m10'},
     {id:'star',t:'飛流星と漂流星を集める',s:'飛流星は空から1日3〜5こ（虫捕り網で）、漂流星は海岸に1日1〜3こ',i:'ui/daily-meteor'},
     {id:'snowman',t:'雪だるまを作る',s:'マイ星に雪がつもった日だけ・1日3体まで',i:'ui/wx-snow'},
-    {id:'hoyolab',t:'HoYoLABでチェックインする',s:'ゲームの外（HoYoLABのアプリやサイト）で',i:'ui/app-gram'}];
+    {id:'hoyolab',t:'HoYoLABでログインボーナスを受け取る',s:'ゲームの外（HoYoLABのアプリやサイト）で',i:'ui/app-gram'}];
   /* アジアサーバーは、日本時間の毎朝7時に新しい日になる */
   const dayKey=()=>new Date(Date.now()+2*36e5).toISOString().slice(0,10);
   const dayLeft=()=>{const n=Date.now(),t=new Date(n+2*36e5);t.setUTCHours(0,0,0,0);const r=t.getTime()-2*36e5+864e5-n;const h=Math.floor(r/36e5),m=Math.floor(r%36e5/6e4);return h?`${h}時間${m}分`:`${m}分`;};
@@ -856,7 +856,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   /* ================= guide ================= */
   const GUIDE=window.DEX_GUIDE;
   let guideSearch={},guideSearchRequest=null;
-  const GIC={'daily-routine':'app-order','visit-friends':'app-friend','farming':'app-farm','flower-breeding':'app-farm','creature-collection':'app-folio','starsea-travel':'app-compass','starsea-wishes':'app-wish','discord-quest':'app-coord','season-of-snowfall':'app-event','snowview-story':'daily-memo','snowview-story-2':'daily-memo','star-gift-festival':'app-event','creative-fest':'app-gram','collaborations':'app-event','furniture-and-building':'app-vignette'};
+  const GIC={'daily-routine':'app-order','visit-friends':'app-friend','farming':'app-farm','flower-breeding':'app-farm','creature-collection':'app-folio','starsea-travel':'app-compass','starsea-wishes':'app-wish','discord-quest':'app-coord','season-of-snowfall':'app-event','snowview-story':'daily-memo','snowview-story-2':'daily-memo','star-gift-festival':'app-event','creative-fest':'app-gram','collaborations':'app-event','furniture-and-building':'app-vignette','star-friends-market':'app-farm'};
   const guidePage=el=>{
     el.innerHTML=head('Guide','攻略ガイド','星での暮らしや、図鑑を集めるときのヒントをまとめました。');
     const draw=listView(el,{
