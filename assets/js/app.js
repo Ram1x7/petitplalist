@@ -220,7 +220,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     <h3 class="d-h">形と売値</h3><ul class="variants vprice">${forms.map(([src,l])=>ft(src,l)).join('')}</ul>
     <p class="note">数字は、グレンマートで売ったときの値段です。青果市では、日によって、この半分から2倍くらいまで変わります。</p>
     ${c.crowns?.length?`<h3 class="d-h">レインボーの王様作物</h3><ul class="crowns">${c.crowns.map((r,i)=>`<li>${ci[i]?`<img src="${ci[i]}" alt="" width="56" height="56" loading="lazy">`:''}<span><b>${esc(r.n)}の王様${esc(x.name)}</b><small>まわりに<em>${esc(r.c)}</em>の植物を${r.k}本以上</small></span><i>${r.p}</i></li>`).join('')}</ul>
-    <p class="note">栽培能力のレベルが最大になると、夢幻の王様作物のかわりに、レインボーの王様作物ができることがあります。育てているあいだ、まわり8マス（ななめもふくむ）にその色の植物を植えておくと、なりやすくなります。右の数字は売値です。</p>
+    <p class="note">栽培能力のレベルが最大になると、夢幻の王様作物のかわりに、レインボーの王様作物ができることがあります。育てているあいだ、まわりにその色の植物を植えておくと、なりやすくなります。右の数字は売値です。</p>
     <details class="crown-fl"><summary>何色の植物になるの？</summary><dl class="d-grid">${used.map(k=>`<div class="w"><dt>${k}の植物</dt><dd class="pref">${CROWN_FL[k].split('・').map(flTag).join('')}</dd></div>`).join('')}</dl></details>`:''}
     <h3 class="d-h">変わった作物・大きな作物・夢幻の王様作物の作り方</h3>
     <div class="qhow"><figure>${qGrid(1)}<figcaption><b>変わった作物</b>ちがう種類の作物を、となりどうしに植える</figcaption></figure><figure>${qGrid(0)}<figcaption><b>大きな作物</b>同じ種類の作物を、まとめて植える</figcaption></figure></div>
