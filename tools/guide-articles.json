@@ -382,7 +382,7 @@
     }
   },
   "gift-codes": {
-    "intro": "<p>交換コードは、ゲーム内または公式のWeb交換ページで入力できます。</p>\n<table>\n<thead>\n<tr class=\"header\">\n<th>交換コード</th>\n<th>報酬</th>\n<th>期限・日本時間</th>\n</tr>\n</thead>\n<tbody>\n<tr class=\"odd\">\n<td><code>QB6TGE3Q4R4V</code></td>\n<td>ルカの芽×40</td>\n<td>2027年1月1日0:59</td>\n</tr>\n<tr class=\"even\">\n<td><code>PEPXMAS1225</code></td>\n<td>ルカの芽×20、緑の手持ち花火×2</td>\n<td>2027年1月1日0:59</td>\n</tr>\n<tr class=\"odd\">\n<td><code>PTPL1204</code></td>\n<td>キュリオの海笛×10</td>\n<td>2027年1月3日11:00</td>\n</tr>\n<tr class=\"even\">\n<td><code>EB6BZW2FK4YV</code></td>\n<td>海笛×1、ルカの芽×60</td>\n<td>2027年2月25日0:59</td>\n</tr>\n</tbody>\n</table>",
+    "intro": "<p>交換コードは、ゲーム内または公式のWeb交換ページで入力できます。</p>\n<table>\n<thead>\n<tr class=\"header\">\n<th>交換コード</th>\n<th>報酬</th>\n<th>期限・日本時間</th>\n</tr>\n</thead>\n<tbody>\n<tr class=\"odd\">\n<td><code>QB6TGE3Q4R4V</code></td>\n<td>ルカの芽×40</td>\n<td>2027年1月1日0:59</td>\n</tr>\n<tr class=\"even\">\n<td><code>PEPXMAS1225</code></td>\n<td>ルカの芽×20、緑の手持ち花火×2</td>\n<td>2027年1月1日0:59</td>\n</tr>\n<tr class=\"odd\">\n<td><code>PTPL1204</code></td>\n<td>キュリオの海笛×10</td>\n<td>2027年1月3日11:00</td>\n</tr>\n<tr class=\"even\">\n<td><code>9ANAGW395R5Z</code></td>\n<td>ルカの芽×60</td>\n<td>2027年2月15日0:59</td>\n</tr>\n<tr class=\"odd\">\n<td><code>EB6BZW2FK4YV</code></td>\n<td>海笛×1、ルカの芽×60</td>\n<td>2027年2月25日0:59</td>\n</tr>\n</tbody>\n</table>",
     "sections": [
       [
         "ゲーム内で入力する",
@@ -1827,6 +1827,106 @@
           [
             "エビと魚のスタミナスープ",
             "dish/2110037.webp"
+          ]
+        ]
+      }
+    }
+  },
+  "lucky-dishes": {
+    "intro": "<p>料理を作ると、ときどき「完璧な仕上がり！」になって、作ろうとした料理とはべつの、もっといい料理ができることがあります。変わり方は「上位版」と「至高の宴」の2つです。このページでは、それぞれのしくみと、ためしやすい料理を紹介します。</p>",
+    "sections": [
+      [
+        "上位版に変わる",
+        "<p>料理レベル2から、料理を作ったときに、ときどきその料理の「上位版」に変わってできることがあります。料理レベル6になると、変わりやすくなります。</p><ul>\n<li>上位版は、<strong>同じ調理器具</strong>で作る料理です。たとえば、ミキサーで作るキラキラジュースは、同じミキサーで作るフルーツ香る小麦ミルクに変わります。</li>\n<li>上位版は、ふつうに作るときは<strong>「特選」の材料がいる料理</strong>です。変わったときは、特選の材料を使わずにできます。</li>\n<li>上位版は、もとの料理より体力が多く回復します。売ったときの料理の分の値段も、10から20に上がります。</li>\n</ul><p>上位版に変わることがある料理は43品です。<a href=\"../../zukan/dishes/\">料理図鑑</a>で料理を開くと、「ときどき変わる料理」と「ほかの料理から変わってできる」が出ます。</p>"
+      ],
+      [
+        "ためしやすい料理",
+        "<p>1種類の材料を2つ入れるだけで作れて、上位版に変わることがある料理です。材料が集めやすいので、たくさん作ってためせます。</p><table>\n<thead>\n<tr class=\"header\">\n<th>作る料理</th>\n<th>材料</th>\n<th>変わるかもしれない料理</th>\n<th>体力</th>\n</tr>\n</thead>\n<tbody>\n<tr class=\"odd\">\n<td>穀物粥</td>\n<td>穀物類×2</td>\n<td>彩りフルーツのまぜご飯（饗宴料理）</td>\n<td>40→110</td>\n</tr>\n<tr class=\"even\">\n<td>旬の魚のスープ</td>\n<td>魚類×2</td>\n<td>魚とタケノコのスープ</td>\n<td>40→80</td>\n</tr>\n<tr class=\"odd\">\n<td>野菜炒め</td>\n<td>野菜類×2</td>\n<td>トマトとタケノコのボルシチ</td>\n<td>40→70</td>\n</tr>\n<tr class=\"even\">\n<td>キラキラジュース</td>\n<td>果実類×2</td>\n<td>フルーツ香る小麦ミルク</td>\n<td>30→60</td>\n</tr>\n<tr class=\"odd\">\n<td>海鮮蒸し</td>\n<td>海鮮×2</td>\n<td>海鮮たっぷりラーメン</td>\n<td>45→70</td>\n</tr>\n<tr class=\"even\">\n<td>ぽかぽか太陽ラーメン</td>\n<td>小麦×2</td>\n<td>ひんやりフルーツ麺</td>\n<td>40→60</td>\n</tr>\n</tbody>\n</table><p>変わったときの体力の差がいちばん大きいのは、魚のトマト煮（45）がイセエビ鍋（120）に変わるときです。</p>"
+      ],
+      [
+        "至高の宴に変わる",
+        "<p>料理レベル4から、料理を作ったときに、ときどき「至高の宴」の料理ができることがあります。料理レベル9になると、できやすくなります。至高の宴は見た目もふつうの料理とちがい、体力が180回復します。</p><p>どの至高の宴になるかは、作った料理の種類で決まります。同じ種類なら、どの料理でもかまいません。</p><table>\n<thead>\n<tr class=\"header\">\n<th>作った料理の種類</th>\n<th>できる至高の宴</th>\n<th>作りやすい料理の例</th>\n</tr>\n</thead>\n<tbody>\n<tr class=\"odd\">\n<td>主食</td>\n<td>至高の宴の豊作祝いごはん</td>\n<td>穀物粥、海鮮粥</td>\n</tr>\n<tr class=\"even\">\n<td>スイーツ</td>\n<td>至高の宴のスイーツタワー</td>\n<td>スポンジケーキ、ライスプディング</td>\n</tr>\n<tr class=\"odd\">\n<td>飲み物</td>\n<td>至高の宴のシェアドリンク</td>\n<td>お日様フラワーティー、香り高いフルーツティー</td>\n</tr>\n<tr class=\"even\">\n<td>焼き物</td>\n<td>至高の宴の大串焼き</td>\n<td>魚と野菜のムニエル、果物のジューシー串焼き</td>\n</tr>\n<tr class=\"odd\">\n<td>煮込み料理</td>\n<td>至高の宴の大鍋煮込み</td>\n<td>海鮮蒸し、魚と果物のシチュー</td>\n</tr>\n<tr class=\"even\">\n<td>スープ</td>\n<td>至高の宴の壺スープ</td>\n<td>旬の魚のスープ、キノコのスープ</td>\n</tr>\n<tr class=\"odd\">\n<td>炒め物</td>\n<td>至高の宴の強火プレート</td>\n<td>カニと貝の炒め物、魚のトマト煮</td>\n</tr>\n<tr class=\"even\">\n<td>揚げ物</td>\n<td>至高の宴の串揚げ丼</td>\n<td>トマト入りハッシュドポテト、エビと魚のフリッター</td>\n</tr>\n</tbody>\n</table>"
+      ],
+      [
+        "まだ分かっていないこと",
+        "<ul>\n<li>上位版や至高の宴に、どれくらいの確率で変わるか（ゲームには書かれていません）</li>\n<li>「完璧な仕上がり！」のとき、上位版と至高の宴のどちらになるかの決まり</li>\n<li>上位版のレシピをまだ覚えていないときや、上位版を作れる料理レベルになっていないときでも変わるか</li>\n</ul><p>分かったら、このページに書き足します。</p>"
+      ]
+    ],
+    "related": [
+      "daily-routine",
+      "earn-coins",
+      "farming"
+    ],
+    "links": [
+      [
+        "zukan/dishes",
+        "料理図鑑"
+      ]
+    ],
+    "figures": {
+      "2": {
+        "caption": "ためしやすい料理と、変わるかもしれない料理",
+        "images": [
+          [
+            "穀物粥",
+            "dish/2110030.webp"
+          ],
+          [
+            "彩りフルーツのまぜご飯",
+            "dish/2110044.webp"
+          ],
+          [
+            "キラキラジュース",
+            "dish/2110100.webp"
+          ],
+          [
+            "フルーツ香る小麦ミルク",
+            "dish/2110101.webp"
+          ],
+          [
+            "魚のトマト煮",
+            "dish/2110046.webp"
+          ],
+          [
+            "イセエビ鍋",
+            "dish/2110031.webp"
+          ]
+        ]
+      },
+      "3": {
+        "caption": "8種類の至高の宴",
+        "images": [
+          [
+            "豊作祝いごはん",
+            "dish/2140022.webp"
+          ],
+          [
+            "スイーツタワー",
+            "dish/2140024.webp"
+          ],
+          [
+            "シェアドリンク",
+            "dish/2140027.webp"
+          ],
+          [
+            "大串焼き",
+            "dish/2140021.webp"
+          ],
+          [
+            "大鍋煮込み",
+            "dish/2140020.webp"
+          ],
+          [
+            "壺スープ",
+            "dish/2140025.webp"
+          ],
+          [
+            "強火プレート",
+            "dish/2140023.webp"
+          ],
+          [
+            "串揚げ丼",
+            "dish/2140026.webp"
           ]
         ]
       }

@@ -287,9 +287,14 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const MIRKEY={2140022:'主食',2140024:'スイーツ',2140027:'飲み物',2140021:'焼き物',2140020:'煮込み料理',2140025:'スープ',2140023:'炒め物',2140026:'揚げ物'};
   function diMir(x){
     if(x.kind==='至高の宴'){const src=DISH.filter(d=>d.mir===x.id);
-      return `<h3 class="d-h">作り方</h3><p class="note">レシピはなく、直接は作れません。料理レベル4になると、下の${MIRKEY[x.id]||''}のどれかを作ったときに、ときどき「完璧な仕上がり！」になって、この料理ができます。見た目もふつうの料理とちがいます。どれくらいの確率でできるかは、ゲームには書かれていません。</p><p class="tags dlinks">${src.map(d=>`<button type="button" class="ptag go" data-go="d:${d.id}">${esc(d.name.ja)}</button>`).join('')}</p>`;}
-    if(!x.mir)return '';const m=DISH.find(d=>d.id===x.mir);if(!m)return '';
-    return `<h3 class="d-h">完璧な仕上がり</h3><p class="note">料理レベル4から、この料理を作ると、ときどき「完璧な仕上がり！」になって、とくべつな料理に変わります。</p><p class="tags dlinks"><button type="button" class="ptag go" data-go="d:${m.id}">${esc(m.name.ja)}</button></p>`;}
+      return `<h3 class="d-h">作り方</h3><p class="note">レシピはなく、直接は作れません。料理レベル4になると、下の${MIRKEY[x.id]||''}のどれかを作ったときに、ときどき「完璧な仕上がり！」になって、この料理ができます。見た目もふつうの料理とちがいます。料理レベル9になると、できやすくなります。どれくらいの確率でできるかは、ゲームには書かれていません。</p><p class="tags dlinks">${src.map(d=>`<button type="button" class="ptag go" data-go="d:${d.id}">${esc(d.name.ja)}</button>`).join('')}</p>`;}
+    const go=d=>`<button type="button" class="ptag go" data-go="d:${d.id}">${esc(d.name.ja)}</button>`;
+    const u=x.up&&DISH.find(d=>d.id===x.up),from=DISH.filter(d=>d.up===x.id);let h='';
+    if(u)h+=`<h3 class="d-h">ときどき変わる料理</h3><p class="note">料理レベル2から、この料理を作ると、ときどき「完璧な仕上がり！」になって、下の料理（上位版）に変わってできることがあります。料理レベル6になると、変わりやすくなります。上位版は、同じ調理器具で作る、「特選」の材料がいる料理です。どれくらいの確率で変わるかは、ゲームには書かれていません。</p><p class="tags dlinks">${go(u)}</p>`;
+    if(from.length)h+=`<h3 class="d-h">ほかの料理から変わってできる</h3><p class="note">料理レベル2から、下の料理を作ったときに、ときどき「完璧な仕上がり！」になって、この料理に変わってできることがあります。料理レベル6になると、変わりやすくなります。</p><p class="tags dlinks">${from.map(go).join('')}</p>`;
+    const m=x.mir&&DISH.find(d=>d.id===x.mir);
+    if(m)h+=`<h3 class="d-h">完璧な仕上がり</h3><p class="note">料理レベル4から、この料理を作ると、ときどき「完璧な仕上がり！」になって、とくべつな料理に変わります。</p><p class="tags dlinks">${go(m)}</p>`;
+    return h;}
   function diCard(x,i){const g=R.d.has(x.id);
     return `<li class="card rv${g?' got':''}" style="--i:${i%12}"><button type="button" class="hit" data-open="${x.id}" aria-label="${esc(x.name.ja)}の詳細を見る"></button>
       ${thumbOr(x.img,x.name.ja,'di '+(RAR[x.rarity]?.c||''))}<div class="body"><div class="meta"><span class="no">${diTool(x)}${x.add?' '+tmpTag:''}</span>${x.hp!=null?`<span class="hp">体力 +${x.hp}</span>`:''}${x.eff?bTag(x.eff):''}</div><h2 class="name">${esc(x.name.ja)}</h2><p class="tags">${x.ing.length?x.ing.map(ing).join(''):x.kind==='至高の宴'?'<span>ほかの料理から、運がよければできる</span>':'<span>材料はしらべ中</span>'}</p></div>
@@ -482,6 +487,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     ['不具合報告','ホーユイの好きなものは「スイーツ」です','<a href="#/list/neighbors">ご近所さん一覧</a>で、ホーユイの好きなものを「デザート」からゲームと同じ「スイーツ」に直しました。表記を教えていただき、「入居中」の絞り込みも使っていただいて、ありがとうございます。'],
     ['要望','料理図鑑の組み合わせで作っても、できない料理があります','<a href="#/zukan/dishes">料理図鑑</a>の作り方を、いまのゲームに合わせて見直しました。「潮汐ヨーグルト」は果物を紫以上に、「幻のイチゴクリームケーキ」はミルク2つを卵とミルクに、「おばあちゃんの特製炊き込みご飯」は穀物を紫以上に直しました。「エビとロブスターのフルーツ焼き」は「幻の果物とエビのグリルプレート」（金以上の果物とエビ2つ）に、「潮風ピザ」は「潮風のピザ」に名前を直しました。前の名前でも探せます。いまのゲームにない「焚き火の焼き魚」は外しました。なお、看板料理や饗宴料理は、料理レベルが上がるまで作れません。それぞれの料理の「覚えられるレベル」も見てみてください。お知らせありがとうございました。'],
     ['質問','料理を作ったときに「完璧な仕上がり！」になる上位版の料理は、のせる予定はありますか？','のせました。料理レベル4になると、ふつうの料理を作ったときに、ときどき「完璧な仕上がり！」になって、見た目のちがう「至高の宴」の料理ができます。至高の宴は8種類で、主食・スイーツ・飲み物・焼き物・煮込み料理・スープ・炒め物・揚げ物のどれを作ったかで決まります。<a href="#/zukan/dishes">料理図鑑</a>のそれぞれの料理の画面に、どの至高の宴に変わるかを書きました。至高の宴の画面からは、もとになる料理を見られます。お知らせありがとうございました。'],
+    ['その他','料理を作ったとき、至高の宴のほかにも、べつの料理に変わることがあります（例：キラキラジュースがフルーツ香る小麦ミルクに変わる）','お知らせありがとうございます。<a href="#/zukan/dishes">料理図鑑</a>の料理のくわしい画面に「ときどき変わる料理」と「ほかの料理から変わってできる」をのせました。たとえば、キラキラジュースを作ると、ときどき「完璧な仕上がり！」になって、フルーツ香る小麦ミルクに変わってできることがあります。この変わり方がある料理は43品です。料理レベル2から変わることがあり、料理レベル6で変わりやすくなります。しくみと、ためしやすい料理は<a href="#/guide/lucky-dishes">料理が変わる「上位版」と「至高の宴」</a>にまとめました。どれくらいの確率で変わるかは、ゲームには書かれていません。'],
   ];
   const FAQK=['質問','要望','不具合報告','その他'];
   const faqPage=el=>{let cur=ls.get('faqcat','all');if(cur!=='all'&&!FAQK.includes(cur))cur='all';
@@ -856,7 +862,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   /* ================= guide ================= */
   const GUIDE=window.DEX_GUIDE;
   let guideSearch={},guideSearchRequest=null;
-  const GIC={'daily-routine':'app-order','visit-friends':'app-friend','farming':'app-farm','flower-breeding':'app-farm','creature-collection':'app-folio','starsea-travel':'app-compass','starsea-wishes':'app-wish','discord-quest':'app-coord','season-of-snowfall':'app-event','snowview-story':'daily-memo','snowview-story-2':'daily-memo','star-gift-festival':'app-event','creative-fest':'app-gram','collaborations':'app-event','furniture-and-building':'app-vignette','star-friends-market':'app-farm'};
+  const GIC={'daily-routine':'app-order','visit-friends':'app-friend','farming':'app-farm','flower-breeding':'app-farm','creature-collection':'app-folio','starsea-travel':'app-compass','starsea-wishes':'app-wish','discord-quest':'app-coord','season-of-snowfall':'app-event','snowview-story':'daily-memo','snowview-story-2':'daily-memo','star-gift-festival':'app-event','creative-fest':'app-gram','collaborations':'app-event','furniture-and-building':'app-vignette','star-friends-market':'app-farm','lucky-dishes':'daily-cook'};
   const guidePage=el=>{
     el.innerHTML=head('Guide','攻略ガイド','星での暮らしや、図鑑を集めるときのヒントをまとめました。');
     const draw=listView(el,{
