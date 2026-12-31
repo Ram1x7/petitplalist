@@ -14,7 +14,7 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ================= records ================= */
-  const SETS=['c','cmax','rainbow','p','d','n','m','code','f','w','v'];
+  const SETS=['c','cmax','rainbow','p','pv','d','n','m','code','f','w','v'];
   const R={tr:ls.get('tr',{})}; SETS.forEach(k=>R[k]=new Set(ls.get(k,[])));
   const restoreRainbow=ids=>{R.rainbow=new Set(ids);R.rainbow.forEach(id=>R.c.add(id));};
   /* 旧形式で端末に残っている虹色の記録を、初回だけ読み込む */
@@ -29,6 +29,8 @@
   function toggle(kind,id){
     if(kind==='cmax'||kind==='rainbow'){ if(R[kind].has(id)) R[kind].delete(id); else {R[kind].add(id); R.c.add(id);} }
     else if(kind==='c'){ if(R.c.has(id)){R.c.delete(id);R.cmax.delete(id);R.rainbow.delete(id);} else R.c.add(id); }
+    else if(kind==='pv'){ if(R.pv.has(id)) R.pv.delete(id); else {R.pv.add(id); R.p.add(+id.split('|')[0]);} }
+    else if(kind==='p'&&R.p.has(id)){ R.p.delete(id); [...R.pv].forEach(k=>{if(k.split('|')[0]===String(id))R.pv.delete(k);}); }
     else R[kind].has(id)?R[kind].delete(id):R[kind].add(id);
     save();
   }
@@ -202,7 +204,8 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const thumbOr=(src,txt,cls='')=>`<div class="thumb ${cls}"><img src="${src||NOIMG}" alt="" loading="lazy" width="56" height="56"${src?'':' class="noimg"'}></div>`;
   function plCard(x,i){const g=R.p.has(x.id),m=IMG.plant[x.id]||{forms:[],colors:[]};
     const growth=x.crop&&x.days?`${x.days}日`:x.grow?fmtH(x.grow.h):'';
-    const sub=(m.colors.length?`${m.colors.length}色`:m.forms.length?`品質${m.forms.length+1}段階`:esc(x.how||'手に入れ方はしらべ中'))+(growth?`</span><span>成長 ${growth}`:'');
+    const [pvn,pvt]=pvCount(x);
+    const sub=(m.colors.length?`${m.colors.length}色`:m.forms.length?`品質${m.forms.length+1}段階`:esc(x.how||'手に入れ方はしらべ中'))+(pvt&&pvn?`</span><span class="pvc">記録 ${pvn}/${pvt}`:'')+(growth?`</span><span>成長 ${growth}`:'');
     return `<li class="card rv${g?' got':''}" style="--i:${i%12}"><button type="button" class="hit" data-open="${x.id}" aria-label="${esc(x.name)}の詳細を見る"></button>
       ${thumbOr(pImg(x),x.name,x.rar.length?RAR[x.rar.at(-1)]?.c||'':'')}<div class="body"><div class="meta"><span class="no">${PCAT(x)}</span></div><h2 class="name">${esc(x.name)}</h2><p class="tags"><span>${sub}</span></p></div>
       <div class="recs">${rec('p',x.id,g,'入手')}</div></li>`;}
@@ -212,15 +215,20 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     const c=n.slice(0,-pl.name.length).replace(/の$/,'').replace(/い$/,'').replace(/色$/,'')||({ストック:'紫'})[n],v=c&&((IMG.plant[pl.id]||{}).colors||[]).find(y=>y.label===c||y.label===c+'色');
     return goI('p',pl.id,n,'',v?v.src:pImg(pl));};
   const CROWN_FL={'赤':'ピンクのコウシンバラ・ピンクのストック・赤いヒマワリ・赤いキングプロテア・ヘシャの花木','黄':'黄色いユリ・黄色いデイジー・黄色いダリア・オレンジのダリア・イチョウの木','青':'青いコウシンバラ・青いアガパンサス・バイオレットパープルのデイジー・スカイブルーのフウリンソウ','水色':'水色のフウリンソウ・水色のユリ・水色のデイジー・水色のコウシンバラ','緑か水色':'緑のヒマワリ・ライムカラーのデイジー・ライムカラーのアマリリス・スギの木・水色のフウリンソウ','紫':'ストック・紫のキングプロテア・紫のマツバボタン・紫のアガパンサス'};
+  /* 色・形・レインボーごとの入手記録（キー：植物の番号|種類|名前） */
+  const pvKey=(x,k,l)=>`${x.id}|${k}|${l}`;
+  const pvBtn=(x,k,l,inner)=>{const key=pvKey(x,k,l),on=R.pv.has(key);return `<button type="button" class="vbtn${on?' on':''}" data-rec="pv:${esc(key)}" aria-pressed="${on}" aria-label="${esc(l)}を${on?'入手済み':'まだ'}として記録">${inner}<span class="vck" aria-hidden="true">${ic('check')}</span></button>`;};
+  const pvKeys=x=>{const m=IMG.plant[x.id]||{forms:[],colors:[]};return [...(m.colors.length?m.colors.map(c=>pvKey(x,'c',c.label)):[]),...(x.crop||m.forms.length?[pvKey(x,'f',x.name),...m.forms.map(f=>pvKey(x,'f',f.label))]:[]),...((x.crop&&x.crop.crowns)||[]).map(r=>pvKey(x,'r',r.n))];};
+  const pvCount=x=>{const ks=pvKeys(x);return [ks.filter(k=>R.pv.has(k)).length,ks.length];};
   const cropBox=(x,m)=>{const c=x.crop,sd=c.seed||{},ci=m.crowns||[],price=Object.fromEntries(c.sell);
     const used=[...new Set((c.crowns||[]).map(r=>r.c))];
-    const ft=(src,l)=>`<li><div class="vimg">${src?`<img src="${src}" alt="" width="64" height="64" loading="lazy">`:''}</div><span>${esc(l)}</span>${price[l]!=null?`<b class="vp">${price[l]}</b>`:''}</li>`;
+    const ft=(src,l)=>`<li>${pvBtn(x,'f',l,`<div class="vimg">${src?`<img src="${src}" alt="" width="64" height="64" loading="lazy">`:''}</div><span>${esc(l)}</span>${price[l]!=null?`<b class="vp">${price[l]}</b>`:''}`)}</li>`;
     const forms=[[m.base,x.name],...m.forms.map(f=>[f.src,f.label])].sort((a,b)=>(price[a[1]]??0)-(price[b[1]]??0));
     return `<h3 class="d-h">種と育て方</h3><dl class="d-grid"><div class="w"><dt>種の手に入れ方</dt><dd>${esc(sd.from||'しらべ中')}</dd></div>${sd.price!=null?`<div><dt>種の値段</dt><dd>1こ ${sd.price}コイン</dd></div><div><dt>1日に買える種</dt><dd>${sd.day}こまで</dd></div>`:''}${sd.lv!=null?`<div><dt>育てられるレベル</dt><dd>${sd.lv?`栽培レベル ${sd.lv} から`:'最初から'}</dd></div>`:''}${x.days?`<div><dt>育つまでの日数</dt><dd>${x.days}日</dd></div>`:c.h?`<div><dt>育つまでの時間 ${tmpTag}</dt><dd>${fmtH(c.h)}</dd></div>`:''}<div><dt>とれる回数</dt><dd>${c.rounds>1?`${c.rounds}回とるとかれる`:'1回とると、なくなる'}</dd></div><div><dt>1回にとれる数</dt><dd>いちばん多くて${c.max}こ</dd></div></dl>
     <h3 class="d-h">形と売値</h3><ul class="variants vprice">${forms.map(([src,l])=>ft(src,l)).join('')}</ul>
     <p class="note">数字は、グレンマートで売ったときの値段です。青果市では、日によって、この半分から2倍くらいまで変わります。</p>
-    ${c.crowns?.length?`<h3 class="d-h">レインボーの王様作物</h3><ul class="crowns">${c.crowns.map((r,i)=>`<li>${ci[i]?`<img src="${ci[i]}" alt="" width="56" height="56" loading="lazy">`:''}<span><b>${esc(r.n)}の王様${esc(x.name)}</b><small>まわりに<em>${esc(r.c)}</em>の植物を${r.k}本以上</small></span><i>${r.p}</i></li>`).join('')}</ul>
-    <p class="note">栽培能力のレベルが最大になると、夢幻の王様作物のかわりに、レインボーの王様作物ができることがあります。育てているあいだ、まわりにその色の植物を植えておくと、なりやすくなります。右の数字は売値です。</p>
+    ${c.crowns?.length?`<h3 class="d-h">レインボーの王様作物</h3><ul class="crowns">${c.crowns.map((r,i)=>`<li>${pvBtn(x,'r',r.n,`${ci[i]?`<img src="${ci[i]}" alt="" width="56" height="56" loading="lazy">`:''}<span><b>${esc(r.n)}の王様${esc(x.name)}</b><small>まわりに<em>${esc(r.c)}</em>の植物${r.k}本が目安</small></span><i>${r.p}</i>`)}</li>`).join('')}</ul>
+    <p class="note">栽培能力レベル12のタスク（星で作物を350個収穫する・星で夢幻の王様作物を1個収穫する）を終えると、夢幻の王様作物のかわりに、レインボーの王様作物ができることがあります。夢幻の王様作物を育てているあいだ、まわりにその色の植物を植えておくと、その色ができる確率が上がります。かならずその色になるわけではありません。植物の本数と、花や木をどの色として数えるかは、まだゲームで確かめていない目安です。右の数字は売値です。</p>
     <details class="crown-fl"><summary>何色の植物になるの？</summary><dl class="d-grid">${used.map(k=>`<div class="w"><dt>${k}の植物</dt><dd class="pref">${CROWN_FL[k].split('・').map(flTag).join('')}</dd></div>`).join('')}</dl></details>`:''}
     <h3 class="d-h">変わった作物・大きな作物・夢幻の王様作物の作り方</h3>
     <div class="qhow"><figure>${qGrid(1)}<figcaption><b>変わった作物</b>ちがう種類の作物を、となりどうしに植える</figcaption></figure><figure>${qGrid(0)}<figcaption><b>大きな作物</b>同じ種類の作物を、まとめて植える</figcaption></figure></div>
@@ -237,18 +245,20 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const breedPending=x=>x.breedPending?.length?`<p class="note">報告のあった組み合わせです。ゲームでしらべています。</p>${breedRows(x,x.breedPending)}`:'';
   function plDetail(x){const g=R.p.has(x.id),m=IMG.plant[x.id]||{forms:[],colors:[]};
     const tile=(src,l)=>`<li><div class="vimg">${src?`<img src="${src}" alt="" width="64" height="64">`:''}</div><span>${esc(l)}</span></li>`;
+    const vtile=(k,src,l)=>`<li>${pvBtn(x,k,l,`<div class="vimg">${src?`<img src="${src}" alt="" width="64" height="64">`:''}</div><span>${esc(l)}</span>`)}</li>`;
+    const [pvn,pvt]=pvCount(x);
     return `<div class="d-hero ${x.rar.length?RAR[x.rar.at(-1)]?.c||'':''}">${pImg(x)?`<img src="${pImg(x)}" alt="" width="128" height="128">`:noImg()}</div><p class="d-no">植物 ・ ${PCAT(x)}</p><h2 class="d-name">${esc(x.name)}</h2>
-      <div class="d-recs">${rec('p',x.id,g,'入手','lg')}</div>
+      <div class="d-recs">${rec('p',x.id,g,'入手','lg')}</div>${pvt?`<p class="pv-sum">色・形の記録 <b>${pvn}</b> / ${pvt}　<small>下の画像をおすと、1つずつ記録できます</small></p>`:''}
       <dl class="d-grid"><div class="w"><dt>入手方法</dt><dd>${esc(x.how||'しらべ中')}</dd></div>${x.gal?`<div><dt>もとの星（原産星系）</dt><dd>${esc(x.gal)}</dd></div>`:''}${x.days&&!x.crop?`<div><dt>育つまでの日数</dt><dd>${x.days}日</dd></div>`:''}${x.eat?`<div class="w"><dt>食べたとき</dt><dd>${esc(x.eat)}</dd></div>`:''}</dl>
       ${x.mat&&MAi[x.mat]?`<h3 class="d-h">切るとときどき手に入る素材</h3><p class="pref">${go('m',x.mat,MAi[x.mat].name)}</p>`:''}
       ${x.fruit&&PLi[x.fruit]?`<h3 class="d-h">木になる実</h3><p class="pref">${go('p',x.fruit,PLi[x.fruit].name)}</p>`:''}${x.tree&&PLi[x.tree]?`<h3 class="d-h">この実がなる木</h3><p class="pref">${go('p',x.tree,PLi[x.tree].name)}</p>`:''}${x.stock?`<h3 class="d-h">${esc(x.stock.gal)}の星で育つ株</h3><ul class="variants">${tile(x.stock.img,x.stock.name)}</ul><p class="note">${esc(x.stock.name)}は、${esc(x.stock.how)}。</p>`:''}
       ${x.grow?`<h3 class="d-h">育て方 ${tmpTag}</h3><dl class="d-grid"><div><dt>育つまでの時間</dt><dd>${fmtH(x.grow.h)}</dd></div><div><dt>種の値段</dt><dd>${x.grow.seed}</dd></div><div><dt>売ったときの値段（目安）</dt><dd>${x.grow.price}</dd></div><div><dt>育てられるレベル</dt><dd>${x.grow.lv!=null?`栽培レベル ${x.grow.lv} から`:'しらべ中'}</dd></div></dl>${TMP}`:''}
-      ${x.crop?cropBox(x,m):m.forms.length?`<h3 class="d-h">品質のちがい</h3><ul class="variants">${tile(m.base,x.name)}${m.forms.map(f=>tile(f.src,f.label)).join('')}</ul>`:''}
-      ${m.colors.length?`<h3 class="d-h">色（${m.colors.length}色）</h3><ul class="variants">${m.colors.map(c=>tile(c.src,c.label)).join('')}</ul>`:''}
+      ${x.crop?cropBox(x,m):m.forms.length?`<h3 class="d-h">品質のちがい</h3><ul class="variants">${vtile('f',m.base,x.name)}${m.forms.map(f=>vtile('f',f.src,f.label)).join('')}</ul>`:''}
+      ${m.colors.length?`<h3 class="d-h">色（${m.colors.length}色）</h3><ul class="variants">${m.colors.map(c=>vtile('c',c.src,c.label)).join('')}</ul>`:''}
       ${x.breed?.length||x.breedPending?.length?`<h3 class="d-h">かけあわせ（交配）</h3>${x.breed.length?breedRows(x):''}${breedPending(x)}<p class="note">左の2色をかけ合わせると、右の色が生まれます。</p><h3 class="d-h">かけあわせの植え方</h3><figure class="bgrid">${bGrid()}<figcaption><span><i class="bg-a"></i>1つめの色</span><span><i class="bg-b"></i>2つめの色</span><span><i class="bg-e"></i>あけておくマス</span></figcaption></figure><p class="note">かけ合わせたい2色の花を、3×3のマスに、たがいちがいになるように植えます。まん中と、まわりのマスはあけておきます。あいているマスに、新しい色の花が生えてくることがあります。</p>`:''}
-      ${!pImg(x)?'<p class="note">※ 画像は準備中です。</p>':''}${x.nodex?'<p class="note">※ ゲームの図鑑（万象フォリオ）にはのっていません。手に入れたかどうかを記録できるように、このサイトでのせています。</p>':''}<p class="note">色や品質がちがっても、同じ種類はまとめて1つとして記録します。</p>`;}
+      ${!pImg(x)?'<p class="note">※ 画像は準備中です。</p>':''}${x.nodex?'<p class="note">※ ゲームの図鑑（万象フォリオ）にはのっていません。手に入れたかどうかを記録できるように、このサイトでのせています。</p>':''}<p class="note">いちばん上の「入手」は、色や形がちがっても同じ種類をまとめて1つとして記録します。色・形・レインボーは、それぞれの画像をおすと1つずつ記録できます。1つでも記録すると、「入手」も記録されます。</p>`;}
   const plantsPage=el=>{el.innerHTML=head('Plants','植物図鑑','色や品質がちがうものも、同じ種類ごとにまとめています。');
-    return listView(el,{items:PL,cats:[['all','すべて'],['作物','作物'],['花','花'],['環境植物','環境植物'],['素材採集','素材採集'],['木の実','木の実']],catOf:PCAT,text:x=>x.name+(x.oldName||'')+x.colors.join(''),ph:'名前・色で検索',chips:[['un','','入手まだ']],pass:(x,f)=>!f.un||!R.p.has(x.id),card:plCard,detail:plDetail});};
+    return listView(el,{items:PL,cats:[['all','すべて'],['作物','作物'],['花','花'],['環境植物','環境植物'],['素材採集','素材採集'],['木の実','木の実']],catOf:PCAT,text:x=>x.name+(x.oldName||'')+x.colors.join(''),ph:'名前・色で検索',chips:[['un','','入手まだ'],['pvun','','色・形がそろっていない']],pass:(x,f)=>(!f.un||!R.p.has(x.id))&&(!f.pvun||(([n,t])=>t&&n<t)(pvCount(x))),card:plCard,detail:plDetail});};
 
   /* ================= dishes ================= */
   const QL={'青':'青以上','紫':'紫以上','金':'金以上'};
@@ -466,6 +476,11 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     ['質問','のっている情報は、いつ新しくなりますか？','ゲームでたしかめたものから、じゅんばんに直していきます。'],
     ['その他','公式のサイトですか？','いいえ、ファンが個人で作った非公式のサイトです。お金をもうけるためのサイトではありません。画像や名前などの権利は、HoYoverseにあります（© All rights reserved by miHoYo. Other properties belong to their respective owners.）。'],
     ['質問','ホーム画面に追加するには？','スマホのホーム画面に追加すると、アプリのようにすぐに開けます。ホーム画面から開いたときと、ブラウザで開いたときでは、記録が別々になることがあります。追加したあとは、ホーム画面から開いて使ってください。<br><button type="button" class="btn a2-open" data-a2hs>追加のしかたを見る</button>'],
+    ['不具合報告','雪見シーズンの「交差する道の島」が、ゲームの中に見つかりません','ゲームと同じ「道路の島」に名前を直しました。島の一覧や、生き物のとれる場所も、この名前になっています。お知らせありがとうございました。'],
+    ['要望','ハーベスト・憩いのふわもこ・スノーライト・雪中寒梅・桃林義侠・ふわふわ雪山・陽の香・マンゴーシャワー・フラワーパッチワーク・バリディ・街頭・ハスの葉などの家具を入れてほしい','入れました。ゲームとちがう名前でのっていた家具は、ゲームと同じ名前とシリーズに直しました。足りなかった家具も足しています。<a href="#/zukan/furniture">家具図鑑</a>の検索に、シリーズの名前を入れると、まとめて見られます。前の名前で検索しても出てきます。お知らせありがとうございました。'],
+    ['不具合報告','「朝明かり」シリーズは、ゲームの「陽の香」シリーズのことですか？','はい。ゲームと同じ「陽の香」に直しました。家具の名前も、ゲームと同じにしています。お知らせありがとうございました。'],
+    ['不具合報告','「童心のウォールランプ」と「温室の壁掛けプランター・1」がのっていません','「童心のウォールランプ」は、ちがう名前でのっていたので、ゲームと同じ名前に直しました。「温室の壁掛けプランター・1」と「温室の壁掛けプランター・2」は、新しく足しました。お知らせありがとうございました。'],
+    ['要望','植物図鑑で、花の色や、作物の小さな・変わった・夢幻・レインボーも、1つずつ入手チェックしたい','できるようにしました。<a href="#/zukan/plants">植物図鑑</a>で植物をえらぶと、色・形・レインボーの画像が出ます。画像をおすと、1つずつ記録できます。1つでも記録すると、その植物の「入手」も記録されます。一覧の「色・形がそろっていない」で、まだのものがある植物だけを出せます。記録ページにも、色・形の数が出ます。お知らせありがとうございました。'],
     ['要望','「いまとれる生き物」にブラウンタイガーを入れてほしい','入れました。前は「ウシエビ」という名前でのっていましたが、ゲームと同じ「ブラウンタイガー」に名前を直しました。生物図鑑でも、この名前で出てきます。お知らせありがとうございました。'],
     ['要望','植物図鑑にマンゴーとスモモがありません','どちらも追加しました。植物図鑑の「木の実」から見られます。マンゴーの木・スモモの木の画面からも、その木になる実へ進めます。お知らせありがとうございました。'],
     ['不具合報告','「ショウジョウガイ」は、ゲームの中では「ウミギクガイ」という名前です','ゲームと同じ「ウミギクガイ」に名前を直しました。記録はそのまま残っています。お知らせありがとうございました。'],
@@ -492,6 +507,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     ['質問','料理を作ったときに「完璧な仕上がり！」になる上位版の料理は、のせる予定はありますか？','のせました。「完璧な仕上がり！」と出たときは、同じ調理器具で作る、もっといい料理（より高級な料理）に変わります。<a href="#/zukan/dishes">料理図鑑</a>の料理の画面に「ときどき変わる料理」としてのせています。また、料理レベル4になると、ときどき「ミラクルの宴！」と出て、見た目のちがう「至高の宴」の料理ができることもあります。至高の宴は8種類で、主食・スイーツ・飲み物・焼き物・煮込み料理・スープ・炒め物・揚げ物のどれを作ったかで決まります。<a href="#/zukan/dishes">料理図鑑</a>のそれぞれの料理の画面に、どの至高の宴に変わるかを書きました。至高の宴の画面からは、もとになる料理を見られます。2つのちがいは<a href="#/guide/lucky-dishes">料理が変わる「より高級な料理」と「至高の宴」</a>にまとめました。お知らせありがとうございました。'],
     ['その他','料理を作ったとき、至高の宴のほかにも、べつの料理に変わることがあります（例：キラキラジュースがフルーツ香る小麦ミルクに変わる）','お知らせありがとうございます。<a href="#/zukan/dishes">料理図鑑</a>の料理のくわしい画面に「ときどき変わる料理」と「ほかの料理から変わってできる」をのせました。たとえば、キラキラジュースを作ると、ときどき「完璧な仕上がり！」になって、フルーツ香る小麦ミルクに変わってできることがあります。この変わり方がある料理は43品です。料理レベル2から変わることがあり、料理レベル6で変わりやすくなります。しくみと、ためしやすい料理は<a href="#/guide/lucky-dishes">料理が変わる「より高級な料理」と「至高の宴」</a>にまとめました。どれくらいの確率で変わるかは、ゲームには書かれていません。'],
     ['その他','別の料理に変わることがある料理や、ほかの料理から変わってできる料理を、絞り込みで探せるようにしてほしい','<a href="#/zukan/dishes">料理図鑑</a>の「絞り込み」に「料理が変わる」を足しました。「ほかの料理に変わる」をえらぶと、作ったときにときどき「完璧な仕上がり！」になって、より高級な料理に変わることがある料理だけが出ます。「ほかの料理から変わる」をえらぶと、ほかの料理から変わってできる、より高級な料理だけが出ます。「至高の宴に変わる」では、「ミラクルの宴！」で至高の宴に変わることがある料理が出ます。どの料理に変わるかは、料理のくわしい画面で見られます。お知らせありがとうございました。'],
+    ['その他','ペチュニアの種は、ティカのイベント「卒論の新たな進展」を終えても、白い種が1袋もらえるだけで、グレンマートには出てきませんでした','お知らせありがとうございます。<a href="#/zukan/plants">植物図鑑</a>のペチュニアに、「白は、ティカのご近所さんイベント「ティカパタタ」を最後の「卒論の新たな進展」まで進めると、種が1袋もらえる」「グレンマートでは売られていない」と書きました。赤と紫の種の手に入れ方は、まだしらべ中です。'],
   ];
   const FAQK=['質問','要望','不具合報告','その他'];
   const faqPage=el=>{let cur=ls.get('faqcat','all');if(cur!=='all'&&!FAQK.includes(cur))cur='all';
@@ -503,7 +519,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
 
   /* ================= home & record ================= */
   function totals(){const trTot=TR.reduce((s,x)=>s+x.stages.length,0),trDone=TR.reduce((s,x)=>s+trailDone(x),0);
-    return [['生物（入手）',R.c.size,CRE.length,'#/zukan/creatures'],[`生物（${rank(3)}サイズ3）`,R.cmax.size,CRE.length,'#/zukan/creatures','gold'],[`生物（${ic('rainbow')}レインボー）`,R.rainbow.size,CRE.length,'#/zukan/creatures','rainbow'],['植物',R.p.size,PL.length,'#/zukan/plants'],['料理',R.d.size,DISH.length,'#/zukan/dishes'],['家具',R.f.size,FU.length,'#/zukan/furniture'],['服とコーデ',R.w.size,WE.length,'#/zukan/clothes'],['住民',R.n.size,NB.length,'#/list/neighbors'],['ヴィネット',R.v.size,VG.length,'#/list/vignettes'],['モーション',R.m.size,MO.length,'#/list/motions'],['ルミートレイル',trDone,trTot,'#/list/trail']];}
+    return [['生物（入手）',R.c.size,CRE.length,'#/zukan/creatures'],[`生物（${rank(3)}サイズ3）`,R.cmax.size,CRE.length,'#/zukan/creatures','gold'],[`生物（${ic('rainbow')}レインボー）`,R.rainbow.size,CRE.length,'#/zukan/creatures','rainbow'],['植物',R.p.size,PL.length,'#/zukan/plants'],['植物（色・形）',PL.reduce((n,x)=>n+pvCount(x)[0],0),PL.reduce((n,x)=>n+pvCount(x)[1],0),'#/zukan/plants'],['料理',R.d.size,DISH.length,'#/zukan/dishes'],['家具',R.f.size,FU.length,'#/zukan/furniture'],['服とコーデ',R.w.size,WE.length,'#/zukan/clothes'],['住民',R.n.size,NB.length,'#/list/neighbors'],['ヴィネット',R.v.size,VG.length,'#/list/vignettes'],['モーション',R.m.size,MO.length,'#/list/motions'],['ルミートレイル',trDone,trTot,'#/list/trail']];}
   /* ================= daily checklist ================= */
   const DAILY=[
     {id:'login',t:'ログインの報酬を受け取る',s:'イベントセンターの「樹の下でお茶を7杯」など',i:'ui/app-event'},
@@ -866,7 +882,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   /* ================= guide ================= */
   const GUIDE=window.DEX_GUIDE;
   let guideSearch={},guideSearchRequest=null;
-  const GIC={'daily-routine':'app-order','visit-friends':'app-friend','farming':'app-farm','flower-breeding':'app-farm','creature-collection':'app-folio','starsea-travel':'app-compass','starsea-wishes':'app-wish','discord-quest':'app-coord','season-of-snowfall':'app-event','snowview-story':'daily-memo','snowview-story-2':'daily-memo','star-gift-festival':'app-event','creative-fest':'app-gram','collaborations':'app-event','furniture-and-building':'app-vignette','star-friends-market':'app-farm','lucky-dishes':'daily-cook'};
+  const GIC={'daily-routine':'app-order','visit-friends':'app-friend','farming':'app-farm','flower-breeding':'app-farm','creature-collection':'app-folio','starsea-travel':'app-compass','starsea-wishes':'app-wish','discord-quest':'app-coord','season-of-snowfall':'app-event','snowview-story':'daily-memo','snowview-story-2':'daily-memo','snowview-story-3':'daily-memo','new-year-fireworks':'app-event','star-gift-festival':'app-event','creative-fest':'app-gram','collaborations':'app-event','furniture-and-building':'app-vignette','star-friends-market':'app-farm','lucky-dishes':'daily-cook'};
   const guidePage=el=>{
     el.innerHTML=head('Guide','攻略ガイド','星での暮らしや、図鑑を集めるときのヒントをまとめました。');
     const draw=listView(el,{
@@ -941,13 +957,13 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   /* ================= record clicks ================= */
   function fx(b){if(reduce||!b)return;b.classList.remove('fx');void b.offsetWidth;b.classList.add('fx');}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;e.preventDefault();
-    const [k,raw]=b.dataset.rec.split(':');const id=(k==='code'||k==='f'||k==='w'||k==='v')?raw:+raw;const was=b.classList.contains('on');toggle(k,id);
+    const [k,raw]=b.dataset.rec.split(':');const id=(k==='code'||k==='f'||k==='w'||k==='v'||k==='pv')?raw:+raw;const was=b.classList.contains('on');toggle(k,id);
     const focus=document.activeElement===b,scope=b.closest('#detailBody')||$('#page'),selector=`[data-rec="${CSS.escape(b.dataset.rec)}"]`;
     const y=scrollY; if(redraw)redraw(false); else if(shownKey!==guideArticleKey)route(false); scrollTo(0,y);
     if(openFn) $('#detailBody').innerHTML=openFn();
     if(focus)scope.querySelector(selector)?.focus({preventScroll:true});
     if(!was){document.querySelectorAll(selector).forEach(fx);document.dispatchEvent(new CustomEvent('zukan:got'));}
-    toast(was?'記録を外しました':({c:'入手を記録しました',cmax:'サイズ3を記録しました（入手も記録）',rainbow:'レインボーを記録しました（入手も記録）',n:'入居を記録しました',code:'受け取ったことにしました'}[k]||'記録しました'));});
+    toast(was?'記録を外しました':({c:'入手を記録しました',cmax:'サイズ3を記録しました（入手も記録）',rainbow:'レインボーを記録しました（入手も記録）',n:'入居を記録しました',code:'受け取ったことにしました',pv:'入手を記録しました（植物の入手も記録）'}[k]||'記録しました'));});
 
   /* ================= detail ================= */
   const sheet=$('#detail'),scrim=$('#scrim');let openFn=null,lastFocus=null;

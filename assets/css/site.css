@@ -956,3 +956,19 @@ img.dsi{width:20px;height:20px;vertical-align:-4px;margin-right:4px;object-fit:c
 .fchip img.rank+img.rank{margin-left:-2px}
 .guide-cta{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:14px 0 18px}
 .guide-copy .guide-cta .btn{text-decoration:none;color:var(--bg);min-height:48px;padding:0 24px;font-size:16px}
+/* 植物の色・形ごとの記録 */
+.variants li:has(>.vbtn),.crowns li:has(>.vbtn){padding:0;display:block}
+.vbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;height:100%;padding:8px 4px;border:0;border-radius:inherit;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
+.crowns .vbtn{flex-direction:row;gap:10px;padding:6px 36px 6px 6px;text-align:left}
+.vbtn .vck{position:absolute;top:5px;right:5px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--ink2) 45%,transparent);color:transparent;background:var(--paper)}
+.crowns .vbtn .vck{top:50%;transform:translateY(-50%);right:8px}
+.vbtn .vck .ic{width:14px;height:14px}
+.vbtn.on{background:linear-gradient(#f3fbe9,#dcf1c7);box-shadow:inset 0 0 0 1.5px #8cc865}
+.vbtn.on .vck{border:0;background:#5fae37;color:#fff}
+.vbtn.fx .vck{animation:recpop .5s cubic-bezier(.3,1.6,.5,1)}
+[data-theme=dark] .vbtn.on{background:linear-gradient(rgba(154,214,106,.26),rgba(154,214,106,.12));box-shadow:inset 0 0 0 1.5px #7fc552}
+.pv-sum{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--ink2)}
+.pv-sum b{font-family:var(--f-num);font-size:17px;color:var(--acc)}
+.pv-sum small{display:block;font-size:12px;font-weight:500}
+.tags .pvc{color:#3d7a1d}
+.vbtn:not(.on) .vck .ic{opacity:0}
