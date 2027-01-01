@@ -107,7 +107,10 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
   const FSVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
   const isGrouped=chips=>!!(chips&&chips.length&&Array.isArray(chips[0][1]));
   const kana=t=>t.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).toLowerCase();
-  function searchBar(ph,chips){const G=isGrouped(chips);return `<div class="toolbar"><div class="wrap"><div class="sbar"><label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sr">検索</span><input class="q" type="search" placeholder="${ph}" autocomplete="off"></label>${G?`<button type="button" class="fbtn" aria-haspopup="dialog">${FSVG}<span>絞り込み</span><b class="fbadge" hidden></b></button>`:''}</div>${!G&&chips&&chips.length?`<div class="fchips">${chips.map(fchip).join('')}</div>`:''}${G?'<div class="factive" hidden></div>':''}<div class="listhead"><span class="rc"><b>0</b> 件</span><span class="sortSlot"></span></div></div></div>`;}
+  /* 検索のことば：スペースで区切ると「ぜんぶふくむ」。前に「-」（スマホの「ー」も）をつけると、そのことばをふくむものをのぞく */
+  const qParse=v=>{const inc=[],exc=[];kana(v).split(/\s+/).forEach(w=>{const m=w.match(/^[-－−ー]+(.+)$/);if(m)exc.push(m[1]);else if(w&&!/^[-－−ー]+$/.test(w))inc.push(w);});return inc.length||exc.length?{inc,exc}:null;};
+  const qHit=(t,q)=>{t=kana(t);return q.inc.every(w=>t.includes(w))&&!q.exc.some(w=>t.includes(w));};
+  function searchBar(ph,chips){const G=isGrouped(chips);return `<div class="toolbar"><div class="wrap"><div class="sbar"><label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sr">検索</span><input class="q" type="search" placeholder="${ph}" autocomplete="off"></label>${G?`<button type="button" class="fbtn" aria-haspopup="dialog">${FSVG}<span>絞り込み</span><b class="fbadge" hidden></b></button>`:''}</div>${!G&&chips&&chips.length?`<div class="fchips">${chips.map(fchip).join('')}</div>`:''}${G?'<div class="factive" hidden></div>':''}<p class="qtip">スペースで区切ると、ぜんぶふくむものをさがせます。前に「-」をつけると、そのことばをふくむものを、のぞけます</p><div class="listhead"><span class="rc"><b>0</b> 件</span><span class="sortSlot"></span></div></div></div>`;}
 
   function listView(el,o){
     const st={q:'',f:{},cat:o.cats?o.cats[0][0]:null,sort:o.sorts?o.sorts[0][0]:null,n:60,cnt:0};
@@ -118,7 +121,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
     const L=el.querySelector('.list'), M=el.querySelector('.more-wrap');
     if(o.sorts){el.querySelector('.sortSlot').innerHTML=`<label class="sortbox">並び替え <select>${o.sorts.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('')}</select></label>`;el.querySelector('.sortbox select').onchange=e=>{st.sort=e.target.value;st.n=60;draw();};}
     function draw(animate=true){
-      let xs=o.items.filter(x=>(!st.cat||st.cat==='all'||o.catOf(x)===st.cat)&&(!st.q||kana(o.text(x)).includes(st.q))&&o.pass(x,st.f));
+      let xs=o.items.filter(x=>(!st.cat||st.cat==='all'||o.catOf(x)===st.cat)&&(!st.q||qHit(o.text(x),st.q))&&o.pass(x,st.f));
       if(o.sorter)xs=[...xs].sort(o.sorter[st.sort]);
       el.querySelector('.rc b').textContent=st.cnt=xs.length;sync();
       L.innerHTML=xs.length?xs.slice(0,st.n).map(o.card).join(''):`<li class="empty">条件に合うものがありません</li>`;
@@ -126,7 +129,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       reveal(L,animate);
     }
     M.onclick=e=>{if(e.target.closest('.more')){st.n+=60;draw();}};
-    el.querySelector('input.q').oninput=e=>{st.q=kana(e.target.value.trim());st.n=60;draw();};
+    el.querySelector('input.q').oninput=e=>{st.q=qParse(e.target.value.trim());el.querySelector('.toolbar').classList.toggle('has-q',!!e.target.value.trim());st.n=60;draw();};
     /* 絞り込み：チップ・シート・選択中の条件の表示をそろえる */
     const sheetOpen=()=>$('#detailBody').dataset.filter==='1';
     function sync(){
@@ -317,7 +320,7 @@ const seg=(items,cur,base)=>`<div class="wrap"><nav class="seg" aria-label="切�
       ${x.kind==='至高の宴'?diMir(x):`<h3 class="d-h">材料（${x.ing.length}枠）</h3>${x.ing.length?`<ol class="ings">${x.ing.map(g=>`<li><span class="ingpics">${ingPic(g.n)}</span>${ing(g)}</li>`).join('')}</ol>${x.ing.some(g=>g.n.split('/').some(k=>ING_IMG[k]&&(ING_IMG[k].g||ING_IMG[k].i)))?'<p class="note">点線の丸は、そのなかまの食材なら、どれを使ってもよいところです。（中の絵や写真は、なかまの目じるしです）</p>':''}`:'<p class="note">しらべ中</p>'}
       ${x.ingNote?`<p class="note">${esc(x.ingNote)}</p>`:''}<p class="note">「青以上」「紫以上」「金以上」は、その色の品質か、それより上の材料が必要なところです。「なんでも」は、どの食材でも使えるところです。</p>${diMir(x)}`}${x.add?`<p class="note tmp">※ この料理は、${x.img?'':'画像をじゅんび中です。'}料理の道具・材料・体力の回復は、仮の情報です。</p>`:''}`;}
   const dishesPage=el=>{const UPFROM=new Set(DISH.filter(d=>d.up).map(d=>d.up));el.innerHTML=head('Recipes','料理','料理の道具・材料・食べたときの効果から探せます。');
-    return listView(el,{items:DISH,cats:[['all','すべて'],['鍋','鍋'],['オーブン','オーブン'],['ミキサー','ミキサー'],['その他','その他']],catOf:x=>x.tool,sorts:[['no','番号順'],['hp','体力の回復が多い順']],sorter:{no:(a,b)=>a.id-b.id,hp:(a,b)=>(b.hp??-1)-(a.hp??-1)||a.id-b.id},text:x=>x.name.ja+(x.oldName||'')+x.ing.map(g=>g.n+({'イネ':'米','米':'イネ','小麦':'コムギ','コムギ':'小麦'}[g.n]||'')).join(''),ph:'料理名・材料で検索',
+    return listView(el,{items:DISH,cats:[['all','すべて'],['鍋','鍋'],['オーブン','オーブン'],['ミキサー','ミキサー'],['その他','その他']],catOf:x=>x.tool,sorts:[['no','番号順'],['hp','体力の回復が多い順']],sorter:{no:(a,b)=>a.id-b.id,hp:(a,b)=>(b.hp??-1)-(a.hp??-1)||a.id-b.id},text:x=>x.name.ja+(x.oldName||'')+(x.kind||'')+x.ing.map(g=>g.n+({'イネ':'米','米':'イネ','小麦':'コムギ','コムギ':'小麦'}[g.n]||'')).join(''),ph:'料理名・材料で検索',
       chips:[['記録',[['un','','未作成']]],['材料',[['ing','魚','魚'],['ing','果','果物'],['ing','野菜','野菜'],['ing','イネ','イネ']]],['品質',[['q','','品質の決まりあり']]],['料理が変わる',[['chg','up','ほかの料理に変わる'],['chg','from','ほかの料理から変わる'],['chg','mir','至高の宴に変わる']]],['食べたときの効果',[...Object.keys(BUFF).filter(k=>k!=='にじ色の水').map(k=>['eff',k,bIc(k)+k]),['eff','なし','効果なし']]]],top:BUFFHELP,pass:(x,f)=>(!f.eff||(f.eff==='なし'?x.eff==='':!!x.eff&&x.eff.startsWith(f.eff)))&&(!f.un||!R.d.has(x.id))&&(!f.ing||x.ing.some(g=>ingMatches(g.n,f.ing)))&&(!f.q||x.ing.some(g=>g.q))&&(!f.chg||(f.chg==='up'?!!x.up:f.chg==='from'?UPFROM.has(x.id):!!x.mir)),card:diCard,detail:diDetail});};
 
   /* ================= neighbors / motions / trail ================= */
@@ -509,6 +512,7 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
     ['その他','別の料理に変わることがある料理や、ほかの料理から変わってできる料理を、絞り込みで探せるようにしてほしい','<a href="#/zukan/dishes">料理図鑑</a>の「絞り込み」に「料理が変わる」を足しました。「ほかの料理に変わる」をえらぶと、作ったときにときどき「完璧な仕上がり！」になって、より高級な料理に変わることがある料理だけが出ます。「ほかの料理から変わる」をえらぶと、ほかの料理から変わってできる、より高級な料理だけが出ます。「至高の宴に変わる」では、「ミラクルの宴！」で至高の宴に変わることがある料理が出ます。どの料理に変わるかは、料理のくわしい画面で見られます。お知らせありがとうございました。'],
     ['その他','ペチュニアの種は、ティカのイベント「卒論の新たな進展」を終えても、白い種が1袋もらえるだけで、グレンマートには出てきませんでした','お知らせありがとうございます。<a href="#/zukan/plants">植物図鑑</a>のペチュニアに、「白は、ティカのご近所さんイベント「ティカパタタ」を最後の「卒論の新たな進展」まで進めると、種が1袋もらえる」「グレンマートでは売られていない」と書きました。赤と紫の種の手に入れ方は、まだしらべ中です。'],
     ['その他','夢幻の王様作物は、4マス全部に植えなくても、3マスでできました','ほかにも、3マスでできたという話がいくつもあったので、<a href="#/guide/farming">栽培のページ</a>と、植物図鑑の作物のページに書きました。種が1つだけでも、大きな作物・変わった作物・種の3マスを「L」の形にならべると、できることがあります。4マス目は空けておき、花や雑草が生えないようにしておきましょう。3マスと4マスのどちらができやすいかは、まだ分かっていません。お知らせありがとうございました。'],
+    ['要望','図鑑埋めをしているので、図鑑の検索で、のぞきたいものを外して検索したい（たとえば、フリーモードから作れない秘伝レシピをのぞく）','できるようにしました。図鑑の検索らんで、ことばの前に「-」をつけると、そのことばをふくむものを、のぞけます。たとえば<a href="#/zukan/dishes">料理</a>で「-秘伝」と入れると、秘伝レシピをのぞいた料理が出ます。スマホでは「ー」でも大丈夫です。スペースで区切ると、いくつかのことばを合わせて使えます（例：「トマト -看板」）。お知らせありがとうございました。'],
   ];
   const FAQK=['質問','要望','不具合報告','その他'];
   const faqPage=el=>{let cur=ls.get('faqcat','all');if(cur!=='all'&&!FAQK.includes(cur))cur='all';
@@ -547,8 +551,8 @@ const nbMore=x=>{const story=x.type!=='招待',c=x.comp,cs=(k,l,cl)=>c&&c[k].len
   const dayLeft=()=>{const n=Date.now(),t=new Date(n+2*36e5);t.setUTCHours(0,0,0,0);const r=t.getTime()-2*36e5+864e5-n;const h=Math.floor(r/36e5),m=Math.floor(r%36e5/6e4);return h?`${h}時間${m}分`:`${m}分`;};
   const dailyItems=()=>DAILY.filter(x=>{if(!x.ev)return true;const e=EVENTS.find(v=>v.id===x.ev);return e&&evState(e)==='now';});
   const dailyDone=()=>{const v=ls.get('daily',null);return new Set(v&&v.d===dayKey()&&Array.isArray(v.done)?v.done:[]);};
-  /* ご近所さん：1人ずつ1日1回。まだ呼べない住民（フロスティア・ネレイナ）はのせない */
-  const DAILY_NB_SKIP=[9,12];
+  /* ご近所さん：1人ずつ1日1回 */
+  const DAILY_NB_SKIP=[];
   const dailyNbList=()=>{const all=NB.filter(x=>x.type==='招待'&&!DAILY_NB_SKIP.includes(x.id)),mine=all.filter(x=>R.n.has(x.id));return mine.length?mine:all;};
   const dailyNbDone=()=>{const v=ls.get('dailyNb',null);return new Set(v&&v.d===dayKey()&&Array.isArray(v.done)?v.done:[]);};
   const dailyNbHtml=()=>{const dn=dailyNbDone();return `<div class="dl-nb" role="group" aria-label="ご近所さんごとのチェック">${dailyNbList().map(x=>`<button type="button" class="dl-nbi${dn.has(x.id)?' on':''}" data-dlnb="${x.id}" aria-pressed="${dn.has(x.id)}" title="${esc(x.name)}"><img src="${AS}img/neighbor/${x.id}.webp" alt="${esc(x.name)}" width="30" height="30" loading="lazy"><i aria-hidden="true">${ic('check')}</i></button>`).join('')}</div>`;};

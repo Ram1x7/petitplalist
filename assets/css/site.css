@@ -72,6 +72,8 @@ h1,h2,h3{margin:0}
 .fchip{flex:none;min-height:38px;padding:0 14px;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--paper);color:var(--ink2);border-radius:999px}
 .fchip.on{background:var(--acc2);border-color:var(--acc2);color:var(--acc2-ink)}
 
+.qtip{display:none;margin:6px 2px 0;font-size:12px;line-height:1.5;color:var(--ink2)}.qtip b{font-family:var(--f-num);color:var(--ink);background:var(--paper,#fff);border-radius:4px;padding:0 4px}
+.toolbar:focus-within .qtip,.toolbar.has-q .qtip{display:block}
 .listhead{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:var(--ink2)}
 .listhead b{font-family:var(--f-num);font-size:17px;color:var(--ink)}
 .sortbox{display:flex;align-items:center;gap:6px}
